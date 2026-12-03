@@ -1,5 +1,5 @@
 ﻿# Helper for the mod page's screenshots: the steps for a person are in tools/studio/README.md, the reasons in
-# docs/screenshots.md, the plan in docs/plans/2026-11-01-mod-page.md (P3).
+# docs/screenshots.md, the plan in docs/archive/plans-0.2/2026-11-01-mod-page.md (P3).
 # Run from the repo root in PowerShell. Windows PowerShell 5.1 is enough (System.Drawing).
 #
 #   .\tools\screenshots.ps1 -Action Prepare -Lang uk         (the client must be closed)

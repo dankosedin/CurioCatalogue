@@ -10,7 +10,7 @@ What may come after 0.1.0, and roughly when. Why the mod exists and what it will
 - **Done:** at the very bottom; what was released, with links to its plans.
 
 **Update** when an idea comes up (put it under a horizon, with a line on why) or a decision moves it. When an idea gets its own plan
-in `docs/plans/`, replace its line with a link. When a release or a plan is done, move its section to Done. Priorities follow
+in `docs/plans/`, replace its line with a link. When a release or a plan is done, move its section to Done; a released version's plans move to `docs/archive/plans-<release>/`. Priorities follow
 playtests and players' feedback.
 
 ## Next
@@ -21,95 +21,32 @@ Decided by the author (29.11.2026): the hygiene that has piled up, recipes into 
 books as a sum type, which change the data model together) and invoices, which the new planner touches anyway. Four plans,
 all written before any step is taken, in this order: recipes, invoices, config and the client, the release.
 
-**Plan 1. Recipes into a bill of materials** (the killer feature of the bill of materials):
-- **from the handbook:** a button on a recipe's page puts its ingredients into the bill of materials; pages of other mods' items
-  need a Harmony patch of the handbook (`docs/modding.md`, Handbook);
-- **into raw materials:** "5 barrels" becomes boards and hoops; needs a choice when an item has several recipes;
-- **template entries** ("any boards"): vanilla ingredients are often wildcards, so expanding recipes needs them. The deepest
-  change to the core (exact `ItemKey` matching, which stack a transfer takes), so it is done early, with this feature.
-- **The planner for it** (R1, G8): `Transfer.PlanWhatFits` takes an option whole from one key and a key to one line
-  (`InvoicePoster.FullyMoved` relies on it). A third planner, crediting by line index, comes with template lines (the
-  architect's probe: "5 planks" from 3 oak and 2 pine, or an exact and a template line on one item, are not planned right today).
-- **Books as a sum type** (28.10.2026): `LedgerBook | MaterialsBook | Album` instead of one `Ledger` with a `Mode` and an `AlbumInfo`
-  that only an album has. An album then cannot be asked for an invoice at all, and the `InvalidOperationException`s in `Ledger`
-  go. A deep change of the core and of how books are stored: done together with template entries, which change the data model
-  anyway (README warns that the model may change). Review, 28.10.2026: then also the variant (`book-album-*`) as the only sign of
-  an album (today the `album` attribute tree says it too, `docs/architecture.md` rejected two sources), and a typed sample instead
-  of `Entry.Sample` as `object` with casts to `ItemStack` all over the adapters.
-- **Editing a bill of materials in its window:** add, remove, change counts. An album is never edited (its collection decides).
-- **A new window for the bill of materials** (the album view plan, A2, 07.11.2026): a compact header as the album's (the name with
-  a pencil, the sheets as parchment, facts as elements), with what a bill of materials needs (counts, sorting by count, editing).
+**Plan 1. [Recipes into a bill of materials](docs/plans/2026-12-03-recipes.md)** (the killer feature of the bill of materials): the button in the
+handbook, breaking lines down in the book, template entries, books as a sum type, the planner by line, the window of the bill
+of materials. Decided 03.12.2026: the bill of materials works as the album (a plan with progress, one gesture takes what it
+lacks, no invoices of its own) and makes an order for a friend, which the owner pays off. Plan 2 is then about the ledger's
+invoices.
 
-**Plan 2. Invoices:**
-- **Names from the book.** A want list from the album "Danko's tapestries" is called "Want list for: Danko's tapestries"; the same
-  for invoices from a named book.
-- **No coordinates on an invoice** (players' round, 31.10.2026): its tooltip shows where it was made (coordinates from spawn)
-  to whoever holds it, which leaks a base's place on servers that hide coordinates. Show the chest's label if it has one,
-  else nothing.
-- **Partial posting for every invoice,** as the want list already does: what is there and fits moves, the invoice stays shorter.
-  Open: by default or with another gesture (today "missing, nothing moves" is a useful signal for an outgoing invoice); a partly
-  posted incoming invoice records only what moved.
+**Plan 2. [Invoices of the ledger, names and places](docs/plans/2026-12-03-invoices.md):** partial posting of the ledger's
+invoices, names from the book and no coordinates on every sheet.
 
-**Plan 3. Config and the client:**
-- **The server's config sent to clients** (review, 28.10.2026). Each side reads its own `ModConfig` file and the game does not
-  sync them (vsapi `ICoreAPI.cs:146#StoreModConfig`). The client then builds its own tapestry collection, item identity and sheet limits: album
-  progress, missing lists, tooltips and the recharge recipe differ from what the server does. Fix: one packet on join with the
-  gameplay settings, used by the client instead of its file. Until then README asks admins to hand out the same file.
-- **Settings in ConfigLib's window** (the author, 04.11.2026; research in the collections design plan, C5). A soft integration
-  with no code dependency: an asset `config/configlib-patches.json` with `"file": "curiocatalogue.json"` (ConfigLib edits our
-  file in place), the scalars first (`MaxSheets`, `SoftEntryLimit`, `ConsumeSheets`, `Diagnostics`), and a listener on the game's
-  event bus (`configlib:curiocatalogue:config-saved`) that rebuilds what the config feeds. After the server's config sent to
-  clients (above): ConfigLib does not change the file a client reads. A test that every path in the asset exists in
-  the config class. To check first: two writers of one file (our write-back on start, ConfigLib's) and what ConfigLib does
-  with a file that does not parse. Needs one `Reconfigure()` that rebuilds what the config feeds, and a second look at what a
-  restart still has to do: `Disabled`, `Exclude` and `Add` of a collection need one today (the recipes are changed once, at
-  `AssetsFinalize`), and the settings packet would be sent again to the players online (R1, G8).
-- **All player messages built by the client,** in its language and with its key bindings: the server sends a code, numbers and
-  stacks (as `ModNetwork.MissingItemsRefusal` does). Today the server translates our texts itself (`docs/architecture.md`,
-  principle 2); only rebound keys show wrong. Partial posting (plan 2) touches these messages anyway. Review, 28.10.2026: messages
-  are spread over `ItemLedger`, `ItemInvoice`, `ModNetwork` and `EmptyHandGesture`; one `Outcome` packet (handing out new items
-  is one helper since F2 of the fixes plan, `HandOut`). Code review of
-  0.1.1: the messages after making a list (`invoice-made`, `wantlist-made`) name "Shift" as written, while the tooltip follows a
-  rebinding; research how the client could name the key there.
-- **A hotkey for the book's window** (review, 28.10.2026): today it opens only on right click into the air, which is hard to
-  find in a cellar or at a workbench.
+**Plan 3. [Config and the client](docs/plans/2026-12-03-config-client.md):** the server's settings sent to clients, ConfigLib's
+window, every player message built by the client, a hotkey for the book's window.
 
-**Plan 4. The release** (written last: it gathers the steps of the other three):
-- **The golden stacks of 0.2.0, first** (the author, 11.11.2026): captured from the release zip of 0.2.0 before the sum type changes
-  how books are stored, with what the code review of the backward-compatibility plan (B6, 04.11.2026) left for that capture:
-  - **One file for the golden format:** the capture's records and id walk (`Golden.cs`) and the reader's (`GoldenStacks.cs`)
-    use only the game's types, so they can be one shared file; decided when the capture is rewritten for 0.2.0.
-  - **The tooltip of every golden stack** built by a test (`GetHeldItemInfo`, as `TooltipTests`): today U3 and U4 check the data
-    the tooltip and the window show, not that they are built from an old item without an error.
-  - **The capture built by CI** (not run): one cached download of the release zip, so that a change to a shared fixture file
-    that breaks the capture shows in the pull request, not at the release.
-- **A refactor by principle 8 before plans 1 and 2** (code review of 0.2, R1, G7): `AlbumDialog`, `AlbumPageElement`,
-  `DefinedCollection`, `AlbumPages` and the helpers of `ItemInvoice` have grown past what is read whole; split them (one job
-  each) as their own change, before recipes and invoices land in them. The server's config line in the log names the album
-  header too (a small change in the same pass).
-- **A clean log over the whole test run** (code review of the server tests, T18, 03.11.2026): today the server tests check the log of the
-  start and of a few actions; an error the mod logs in the middle of another test (e.g. `InvoicePoster`'s "Planned to move …") goes
-  unseen. A check at the end of the run, with the tests that make the mod log on purpose declaring their lines. First find out how xUnit
-  reports a failure in a collection fixture's `Dispose` and whether `dotnet test` turns red on it.
-- **The guide's config keys checked** (G6 of the mod description plan, 12.11.2026): `docs/guide/` lists every key of
-  `ModConfig/curiocatalogue.json`, written by hand; a test that the keys named there are the fields of the config class, so a new or
-  renamed setting cannot go unseen.
-- **Wrappers in `docs/tests.md`** (22.11.2026): it says concrete game classes without virtual members are wrapped "behind a small
-  interface of our own", but the only such wrapper is a delegate (`ModSystemBlockReinforcement.IsLockedForInteract` passed as
-  `Func<BlockPos, IPlayer, bool>` into `ContainerAccess`). Fix the doc, or the code if an interface is the intended rule.
-- **The dedicated server pass of 0.2** (R4f of the 0.2 release plan, skipped): the main gestures with a `uk` client, a switched-off
-  collection, a claimed chest as a real access check; taken into the functional pass of 0.3.
-- Then as for 0.2: code review, texts, screenshots, the in-game pass, the players' round, the release.
+**Plan 4. [The release](docs/plans/2026-12-03-release-0.3.md):** first the golden stacks of 0.2.0 and a refactor by principle 8
+(before plans 1 and 2), the hygiene (a clean log over the test run, the guide's config keys checked, wrappers in
+`docs/tests.md`), then as for 0.2: code review, texts, screenshots, the in-game pass with the dedicated server pass that 0.2
+skipped, the players' round, the release.
 
 ### After 0.3
 
 1. **Custom collections.** The player writes what a full set is (search in the book's window, the handbook) and turns the book into
    an album of that collection: progress, taking only new items, want lists. Covers everything the mod has no built-in collection
    for. New: the collection lives in the item, not in `CollectionRegistry`. Brings **search in the book's window** with it.
-   To decide before its core (code review of 0.2, R1, G8): a want list stores only the collection id and the member ids, so one
+   To decide before its core (code review of 0.2, R1 of `docs/archive/plans-0.2/2026-11-04-release-0.2.md`, G8): a want list stores only the collection id and the member ids, so one
    made from a custom album loses "any of" at another player, whose game lacks that collection (decide the want list's format
    first); and a collection builder out of `CollectionRegistry.Build`, which builds only from a registered definition today.
-   Also by item 1: the by-id lookups (title, source, layout key, tooltip) are rerouted to the collection the item carries (G7).
+   Also by item 1: the by-id lookups (title, source, layout key, tooltip) are rerouted to the collection the item carries (R1 of `docs/archive/plans-0.2/2026-11-04-release-0.2.md`, G7).
 2. **Chests on boats** (an entity's inventory). The author loves boats. Costlier than it looks (review, 28.10.2026): "a container"
    is a block position everywhere (the network request, `InvoiceMaker` / `InvoicePoster`, `ContainerAccess`, hints as a
    `BlockBehavior`, the invoice's saved position). First a `ContainerTarget` (block | entity) behind `ContainerReader` and
@@ -122,9 +59,9 @@ all written before any step is taken, in this order: recipes, invoices, config a
   display cases, other wall-hung things, and mods that add display blocks. A lot of work: many block kinds. Pieces displayed by
   others count too: the collection is the items, the album only a way to look at it. Butterflies lie mostly in such blocks: a
   collector on the author's server keeps them both in chests and on wall plaques (Butterfly Displays, 04.11.2026); vanilla shelves,
-  display cases and all three butterfly display mods are `BlockEntityDisplay` inventories (the collections design plan, C3).
+  display cases and all three butterfly display mods are `BlockEntityDisplay` inventories (C3 of `docs/archive/plans-0.2/2026-11-04-collections-design.md`).
   Plants too: a planted berry bush or fruit tree is "a cutting on the wall", it keeps the cutting's type and traits (the author,
-  04.11.2026; the collections design plan, C4).
+  04.11.2026; C4 of `docs/archive/plans-0.2/2026-11-04-collections-design.md`).
 - **More collections,** from players' feedback. Noted by the author (31.10.2026): **fish**, **fruit trees** and **berry
   bushes**. Open for each: what one piece is (a species? a fruit or a sapling?) and whether it can lie in a chest at all.
   Suggested in the ModDB comments of 0.2 (20.11.2026): **clothing sets** (open: what a set is, a vanilla one or a mod's, and whether
@@ -134,13 +71,13 @@ all written before any step is taken, in this order: recipes, invoices, config a
   in `tapestryGroups` (lore tapestries: `aid-*`, `glider`, `symptoms` and others). If survival never gives them, "the collection
   is complete" is out of reach, while README promises 88 pieces. Research in game and in the worldgen schematics, together with
   butterflies (done in 0.2) and decorating a complete album.
-- **Tapestries of other mods** (found 02.11.2026, plan 2026-11-02-server-tests, T17). The album counts what extends `sizes` of
+- **Tapestries of other mods** (found 02.11.2026, T17 of `docs/archive/plans-0.2/2026-11-02-server-tests.md`). The album counts what extends `sizes` of
   `game:tapestry`, but the mods that add tapestries today add blocks of their own, class `BlockTapestry` with their own `sizes`:
   Craftable Companion (`craftablecompanion:tapestry-*`, one 2×2 picture sold by the artisan) and Astria Porta
   (`astriaporta:astriaportatapestry-*`, two pictures found in its ruins). Open: count every `BlockTapestry` block (one collection,
   or one per mod?), what such a stack drops as, and whether players want it. A pinned compatibility test then. The `tapestry` source would take the prefix of the names from the
   block's `FirstCodePart` and the flat image's path from the block's texture (today both are the game's: `game:tapestry-{value}`,
-  `game:textures/block/cloth/tapestry/`; R1, G3.1).
+  `game:textures/block/cloth/tapestry/`; R1 of `docs/archive/plans-0.2/2026-11-04-release-0.2.md`, G3.1).
 - **Decorating a complete album:** golden corners or a seal on the cover for a full collection, a decorated page for a complete
   picture, maybe steps (25 / 50 / 100 %). On the book itself it depends on our own book model (see Spin-off ideas); in the window it does not.
 
@@ -150,7 +87,7 @@ all written before any step is taken, in this order: recipes, invoices, config a
 
 - **Books from the creative inventory** (review, 28.10.2026). They have no data: a book has 0 sheets, an album follows no
   collection and says "the collection is complete". Defaults with sheets would break how the handbook shows the recipes, so 0.1.0
-  leaves it as it is. Open: hide them from the creative inventory, or defaults that keep the handbook working. Lists: out of the creative inventory in 0.2 (item 7, F3);
+  leaves it as it is. Open: hide them from the creative inventory, or defaults that keep the handbook working. Lists: out of the creative inventory in 0.2 (F3 of `docs/archive/plans-0.2/2026-11-04-fixes-0.2.md`);
   a blank list is refused and cancels to nothing since 0.1.1.
 
 **Containers**
@@ -170,7 +107,7 @@ all written before any step is taken, in this order: recipes, invoices, config a
     it takes an inventory slot or a clothing slot, and what it needs to be made.
   Open: where the album's data comes from when the book is not in the inventory (the data lives in the item, `DESIGN.md`).
 
-- **A new window for the ledger** (the album view plan, A2, 07.11.2026): the album gets a window of its own in 0.2, the ledger
+- **A new window for the ledger** (A2 of `docs/archive/plans-0.2/2026-11-04-album-view.md`, 07.11.2026): the album gets a window of its own in 0.2, the ledger
   keeps today's. Its turn: a compact header as the album's (the name with a pencil, the sheets as parchment, facts as elements),
   and what else a ledger's window needs, designed for it.
 
@@ -198,15 +135,15 @@ all written before any step is taken, in this order: recipes, invoices, config a
 - **Rarity in the album:** a frame by rarity in the stamp-album view, as real stamp and coin catalogues show it. Large design space:
   computed from the game (loot table weights, butterfly spawn by climate; needs research) or set in the collection's config.
   Rarity is a property of a cell, not a dimension; perhaps a sort key. Several tiers (e.g. rare, epic, legendary), decided with
-  the feature (the author, 04.11.2026). Butterflies carry it in their assets: six steps of spawn chance (the collections design
-  plan, C3); 0.2 shows them as a layout of the butterfly album by those steps (the album polish plan, L4a). The mark on a cell is a coloured corner, the tier its colour (the album view plan, A2, 07.11.2026); a frame or a foil
+  the feature (the author, 04.11.2026). Butterflies carry it in their assets: six steps of spawn chance
+  (C3 of `docs/archive/plans-0.2/2026-11-04-collections-design.md`); 0.2 shows them as a layout of the butterfly album by those steps (L4a of `docs/archive/plans-0.2/2026-11-09-album-polish.md`). The mark on a cell is a coloured corner, the tier its colour (A2 of `docs/archive/plans-0.2/2026-11-04-album-view.md`, 07.11.2026); a frame or a foil
   effect, as on MTG cards, are ideas for the feature.
 - **Butterflies by species:** a second level of the butterfly album, 109 members, any form of a species fills one (male,
-  female, a colour morph, a season). Data only once the species is a dimension (the album polish plan, L4a, 11.11.2026). With it an "other" bucket for the butterflies of mods that the family map does not
-  list: today each gets a tab of its own (R1, G3.9).
+  female, a colour morph, a season). Data only once the species is a dimension (L4a of `docs/archive/plans-0.2/2026-11-09-album-polish.md`, 11.11.2026). With it an "other" bucket for the butterflies of mods that the family map does not
+  list: today each gets a tab of its own (R1 of `docs/archive/plans-0.2/2026-11-04-release-0.2.md`, G3.9).
 - **An album that improves:** one cell per kind holding the best specimen, with a quality order: e.g. per berry bush type the
   cutting with the most good traits and no bad ones; a better one found replaces the one kept (the author, 04.11.2026). Another
-  kind of album beside "is it collected"; the berry bush traits in the collections design plan, C4.
+  kind of album beside "is it collected"; the berry bush traits in C4 of `docs/archive/plans-0.2/2026-11-04-collections-design.md`.
 - **Catch and Release: Butterflies** (integration target): an album of live butterflies, `game:creature-butterfly-{type}`, which
   that mod's net gives and its cages hold. A collection of its own, never mixed with the dead one (the collections design plan,
   Decisions). Not on the author's server (04.11.2026).
@@ -248,14 +185,14 @@ all written before any step is taken, in this order: recipes, invoices, config a
 ### 0.2: collections
 
 Released 2026-11-19 (the date of its `CHANGELOG.md` section). Its plans:
-- [backward compatibility](docs/plans/2026-11-04-backward-compat.md) and [the fixes](docs/plans/2026-11-04-fixes-0.2.md);
-- [collections designed](docs/plans/2026-11-04-collections-design.md), [the core](docs/plans/2026-11-07-collections-core.md);
-- [the stamp-album view](docs/plans/2026-11-04-album-view.md), [the vanilla collections](docs/plans/2026-11-09-vanilla-collections.md)
-  (ore crystals, seashells, butterflies) and [their polish](docs/plans/2026-11-09-album-polish.md);
-- [the description](docs/plans/2026-11-04-mod-description.md) and [the release](docs/plans/2026-11-04-release-0.2.md)
+- [backward compatibility](docs/archive/plans-0.2/2026-11-04-backward-compat.md) and [the fixes](docs/archive/plans-0.2/2026-11-04-fixes-0.2.md);
+- [collections designed](docs/archive/plans-0.2/2026-11-04-collections-design.md), [the core](docs/archive/plans-0.2/2026-11-07-collections-core.md);
+- [the stamp-album view](docs/archive/plans-0.2/2026-11-04-album-view.md), [the vanilla collections](docs/archive/plans-0.2/2026-11-09-vanilla-collections.md)
+  (ore crystals, seashells, butterflies) and [their polish](docs/archive/plans-0.2/2026-11-09-album-polish.md);
+- [the description](docs/archive/plans-0.2/2026-11-04-mod-description.md) and [the release](docs/archive/plans-0.2/2026-11-04-release-0.2.md)
   (code review, texts, screenshots, the in-game pass, the players' round, tapestries by size).
 
 ### 0.1.1: fixes
 
-[The 0.1.1 plan](docs/plans/2026-10-31-release-0.1.1.md): the aged covers' handbook pages, English names of the invoices, small fixes.
+[The 0.1.1 plan](docs/archive/plans-0.1/2026-10-31-release-0.1.1.md): the aged covers' handbook pages, English names of the invoices, small fixes.
 Released 01.11.2026.

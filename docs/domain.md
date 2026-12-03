@@ -36,7 +36,7 @@ Notation below: **B** is the book's set or multiset, **C** the container's conte
 Old names (before 26.10.2026), still found in the archive: the mod was "Warehouse Ledger", the album "catalog",
 the want list "collection invoice".
 
-English player-facing names (decided 31.10.2026, `docs/plans/2026-10-31-release-0.1.1.md`): "invoice" is **list**, incoming is
+English player-facing names (decided 31.10.2026, `docs/archive/plans-0.1/2026-10-31-release-0.1.1.md`): "invoice" is **list**, incoming is
 **intake list**, outgoing is **pick list**, "post" is **fill**. Item codes and C# identifiers keep the old words (`invoice-incoming`,
 `InvoicePoster.Post`): the codes live in saved worlds and recipes. Like `LedgerMode`, this page and the code say "invoice", "incoming",
 "outgoing" and "post"; the player sees the English names above. Ukrainian keeps its accounting terms.
@@ -156,7 +156,7 @@ A sheet is vanilla parchment; there is no separate blank item.
 
 A member kept at a level by `any` takes any of its items (a want list says "any colour", "any rock").
 
-**A member's name** is made of its values (`docs/plans/2026-11-09-album-polish.md`, L1): its value in each dimension the level
+**A member's name** is made of its values (`docs/archive/plans-0.2/2026-11-09-album-polish.md`, L1): its value in each dimension the level
 keeps, in `keep` order, then each other dimension not dropped as `max` in which all its items share a value (the richest native
 copper, found in basalt only, "Native copper, basalt"; a tapestry piece's place, "Nightfall, left third"), each by its `nameKey`
 when that has a translation; then what it leaves free ("any rock"). A level's `memberKey` words the whole name for a language's
@@ -229,7 +229,7 @@ mod brings its own; the item put in must be a member of that collection.
   Irreversible ones ask for confirmation.
 - **Book window:** name (editable, Save), mode, sheets (e.g. 27/32), entries and the limit; search by name in the player's language;
   sort by name, by mod, by count (bill of materials only); "Clear". The album has a window of its own since 0.2 (below).
-- **Album window** (agreed for 0.2, being built: `docs/plans/2026-11-04-album-view.md`, Decisions, "The view on paper"): a window of
+- **Album window** (agreed for 0.2, being built: `docs/archive/plans-0.2/2026-11-04-album-view.md`, Decisions, "The view on paper"): a window of
   its own, as a stamp album. Pages hold whole groups in order (a picture, an ore); collected pieces in their places, missing ones
   translucent, points of a table that do not exist left blank. A group of two dimensions is a table headed by icons (rock ×
   grade: stones and round marks; words for a dimension with no icon), each value's name on hover. The player switches the **layout** at any time (crystals by ore or by rock, tapestries by picture or by size); it is

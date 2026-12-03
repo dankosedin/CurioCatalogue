@@ -1,4 +1,4 @@
-# Generates the butterflies' collection definition from the game's assets (L4a of docs/plans/2026-11-09-album-polish.md).
+# Generates the butterflies' collection definition from the game's assets (L4a of docs/archive/plans-0.2/2026-11-09-album-polish.md).
 # Run from the repo root in PowerShell: & .\tools\butterflies.ps1
 #
 # Reads, from the game copy in $env:VINTAGE_STORY:

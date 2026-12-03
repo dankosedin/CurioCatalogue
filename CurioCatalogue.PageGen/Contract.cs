@@ -19,7 +19,7 @@ public static class Contract
     public const string GuideUkPath = "docs/guide/README.uk.md";
     public const string ReadmePath = "README.md";
 
-    /// <summary>The page's sections in its order: the showcase (docs/plans/2026-11-04-mod-description.md, "The showcase and the guide: the split").</summary>
+    /// <summary>The page's sections in its order: the showcase (docs/archive/plans-0.2/2026-11-04-mod-description.md, "The showcase and the guide: the split").</summary>
     public static readonly string[] SectionKeys =
     {
         "whats-new", InsideKey, "collections", "what-it-does-not-do", "similar-mods", "credits", "license",

@@ -35,7 +35,7 @@ public sealed record PageInput
     public int MaxBytes { get; init; } = Contract.MaxPageBytes;
 }
 
-/// <summary>The two descriptions + template → the HTML that is pasted into ModDB's editor (docs/plans/2026-11-01-mod-page.md, "The generator's shape").</summary>
+/// <summary>The two descriptions + template → the HTML that is pasted into ModDB's editor (docs/archive/plans-0.2/2026-11-01-mod-page.md, "The generator's shape").</summary>
 public static class ModDbPage
 {
     public static string Generate(PageInput input)

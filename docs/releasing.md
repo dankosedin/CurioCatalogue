@@ -39,7 +39,7 @@ The repository: github.com/dankosedin/CurioCatalogue. Its rulesets enforce the r
   - **The gallery** (uploaded by the author on the mod's page, not generated): the first image is the title card (`title.en.jpg`,
     the gallery's first place decides what a player sees without scrolling); then the rest in the order of the column "Gallery"
     of the shot list (`docs/screenshots.md`); the `en` files (the `uk` ones are used by `description.uk.md` and the Ukrainian guide).
-  - **The generator** (shape: "The generator's shape" in `docs/plans/2026-11-01-mod-page.md`): the CakeBuild task `ModDbPage`,
+  - **The generator** (shape: "The generator's shape" in `docs/archive/plans-0.2/2026-11-01-mod-page.md`): the CakeBuild task `ModDbPage`,
     `dotnet run --project CakeBuild/CakeBuild.csproj -- --target=ModDbPage` (`.\build.ps1 --target=ModDbPage` does the same where
     the execution policy allows scripts). It reads `docs/moddb/description.md`, `description.uk.md`, the two guide files (only for the headings the descriptions link to), `modinfo.json`, `lang/*.json` and the template
     `docs/moddb/template.html` (the page's look: its CSS in one `<style>`, Scriban); the code is `CurioCatalogue.PageGen`.
@@ -57,7 +57,7 @@ The repository: github.com/dankosedin/CurioCatalogue. Its rulesets enforce the r
   - **The description** lives in `docs/moddb/description.md` and `description.uk.md`, beside the template: the only source of
     the showcase text for players (what is new, what the mod does, the collections, what it does not do, similar mods, credits); the explaining texts are the guide in `docs/guide/`. GitHub shows
     the files to players; `README.md` is the project's README and links to them (decided in G1 of
-    `docs/plans/2026-11-04-mod-description.md`).
+    `docs/archive/plans-0.2/2026-11-04-mod-description.md`).
   - **The description contract** (the generator fails with a clear message when it is broken). Both files keep it, together:
     - **The head** (everything before the first `##`): the `#` title, the hook as the first paragraph, the early-development
       warning as one blockquote, one image (the hero's); nothing else, since the page would not show it.
@@ -95,7 +95,7 @@ The repository: github.com/dankosedin/CurioCatalogue. Its rulesets enforce the r
       ```
       The page shows a row of frames, one per width, turned by the scroll bar or a swipe; each frame is a `<figure>` with its
       caption under it (no arrows, no "n / N", no ids: ModDB's size limit, below). The look is the template's CSS (`.seq`, `.seq-row`, `.seq-frame`); the shape and what ModDB keeps:
-      "Sequences on ModDB" in `docs/plans/2026-11-04-mod-description.md`. GitHub shows the `:::` lines as text, the frames as
+      "Sequences on ModDB" in `docs/archive/plans-0.2/2026-11-04-mod-description.md`. GitHub shows the `:::` lines as text, the frames as
       images with paragraphs under them.
     - **Size:** ModDB refuses a description of about 65 000 bytes ("Excessive size"), counting bytes, not characters (Cyrillic is two
       a letter). The generator fails above `Contract.MaxPageBytes` (64 000, the reserve is for what the editor adds) and says the

@@ -6,7 +6,7 @@ using CurioCatalogue.Core;
 namespace CurioCatalogue.Adapters;
 
 /// <summary>
-/// Members and values by their names in the player's language (docs/plans/2026-11-09-album-polish.md, L1, "The rule and how
+/// Members and values by their names in the player's language (docs/archive/plans-0.2/2026-11-09-album-polish.md, L1, "The rule and how
 /// the definition carries it"): a want list's line, an album cell's tooltip, the want list window's slots, the album window's
 /// headings and tabs. On the client, or on the server in the server's language (docs/critical.md).
 /// </summary>

@@ -46,7 +46,8 @@ public static class Transfer
 {
     /// <param name="lines">The invoice lines; the same item on several lines is summed.</param>
     /// <param name="capacity">How many of the source's item the player slot can hold in total; 0 when it may not hold it
-    /// at all (bags with storage flags) or, for an occupied slot, when the game would not merge it with what is there.</param>
+    /// at all (bags with storage flags). Asked only of a slot that is empty or holds the same item of the same merge class
+    /// (<see cref="TargetSlot.Stack"/>), so whether the game would merge is not its question.</param>
     /// <param name="maxStack">How many of this item fit in an ordinary slot; only for estimating the slots short.</param>
     public static TransferPlan Plan(
         IEnumerable<Entry> lines,

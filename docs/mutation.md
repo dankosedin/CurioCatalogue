@@ -17,7 +17,9 @@ Stryker cannot judge the server tests: the game loads the mod from its own outpu
 mutated assembly, and a server per mutant would be too slow. The GUI has no unit tests.
 
 **By hand:** break the thing the test is meant to catch, see the test fail, restore. In the plan write
-"mutation-checked (what was broken)".
+"mutation-checked (what was broken)". Restore so that the file's time changes (an edit, or `touch` after a copy):
+`Copy-Item` of a backup keeps the backup's old time, MSBuild keeps the mutated assembly, and the next test run tests the
+mutant (X4d, 04.12.2026).
 
 ## The script
 
@@ -73,7 +75,10 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
      error already added, where any error drops the whole result (the definitions' reader); a `catch` kept as a guard that
      no input reaches (say which inputs were tried); `Block` of a `catch` is disabled by a comment before the `try`, as a
      comment inside the `catch` does not reach it (X4a, 04.12.2026); the order of a sort that only makes the bytes stable
-     (any fixed order does; X4c, 04.12.2026).
+     (any fixed order does; X4c, 04.12.2026); an argument for the game's and other mods' hooks that vanilla does not read
+     and a unit test cannot give (`ActingPlayer`: no `IPlayer` outside the game); `Sum()` to `Max()` of a group that has one
+     element (a line of a want list or an album takes one item); `Append` to `Prepend` where the order does not matter
+     (X4d, 04.12.2026).
    - The report keeps a reason up to the end of its first line: put the gist there.
    - A disable comment is a claim, and it hides the mutant from the tests: check it before writing it. A fallback "that always
      matches" did not (`StripOuter(…, "li")`, X3b): the run without the comment showed it.
@@ -81,7 +86,9 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
      out into a statement of its own first (`Slideshow.Tick`: `passed`), so the rest of the line stays mutated.
    - A guard that a called method repeats (`if (page.Count > 0) NewPage()`, where `NewPage` does nothing on an empty page)
      is redundant code, not an equivalent mutant: remove the outer one (X3). So is `next < 0 ? count : next` after a search
-     that returns -1: let the search return the count (`Description.IndexOfHeading`, X3b).
+     that returns -1: let the search return the count (`Description.IndexOfHeading`, X3b). So is a check of an adapter's
+     function that the core's caller makes anyway: `Transfer` asks a player slot's capacity only of an empty slot or one of
+     the same merge class, so the capacity no longer asks whether the game would merge (`InvoicePoster`, X4d).
 
 A survivor that shows a **real bug** (behaviour the player would see) goes to the author; it is not fixed on the way.
 

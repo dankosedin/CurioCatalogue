@@ -25,8 +25,10 @@ public class InvoicePosterTests
     private readonly Item invoiceItem;
     private readonly Item ledgerItem;
     private readonly Item parchment;
+    private LedgerLimits limits = Limits;
     private bool consumeSheets;
     private bool locked;
+    private readonly List<ItemSlot> dirty = []; // every MarkDirty, in order (Track)
     private bool disabled; // the server switched the collection off
     private DefinedCollection? collection; // what albums follow; set by the album tests
 
@@ -47,13 +49,29 @@ public class InvoicePosterTests
         invoiceItem = game.Item("curiocatalogue:invoice-outgoing", new ItemInvoice());
         ledgerItem = game.Item("curiocatalogue:book-materials-normal-teal", new ItemLedger());
         parchment = game.Item("paper-parchment");
+        Track(playerInventory);
+        Track([offhand]);
+    }
+
+    /// <summary>
+    /// Records every MarkDirty of these slots in <see cref="dirty"/>: what the game saves and sends to the client. Only an explicit
+    /// MarkDirty fires it, not a move (vsapi ItemSlot.cs:472#MarkDirty, 220#TryPutInto); false lets the slot go on as usual.
+    /// </summary>
+    private void Track(IEnumerable<ItemSlot> slots)
+    {
+        foreach (var slot in slots)
+            slot.MarkedDirty += () =>
+            {
+                dirty.Add(slot);
+                return false;
+            };
     }
 
     private InvoicePoster Poster(IHeldBag? bag = null) => new(
         game.World, store, keys,
         new ContainerReader(game.World, stack => bag != null && stack.Collectible?.Code?.Path == "backpack" ? bag : null, TestInventoryBlock.IsStorage),
         new ContainerAccess(game.World, (_, _) => locked),
-        () => Limits, () => consumeSheets);
+        () => limits, () => consumeSheets);
 
     private ItemStack Tapestry(string type, int size = 1)
     {
@@ -111,6 +129,9 @@ public class InvoicePosterTests
         Assert.Equal([TapestryKey("ambush3")], OffhandLedger.Entries.Keys.Select(k => k.ToString()));
         Assert.Equal([(TapestryKey("ambush1"), 1), (TapestryKey("ambush2"), 2)], PlayerItems().OrderBy(i => i.Item1));
         Assert.Equal([1], chest.Inventory.Where(s => s.Itemstack != null).Select(s => s.StackSize)); // 1 × ambush2 stays
+        // Every changed slot of the player is marked, so the game saves it and the client sees it.
+        Assert.Superset(new HashSet<ItemSlot>([offhand, InvoiceSlot, .. PlayerSlots.Where(s => s.Itemstack != null)]), dirty.ToHashSet());
+        game.World.Logger.DidNotReceiveWithAnyArgs().Error(default!, default(object[])!);
     }
 
     [Fact]
@@ -122,8 +143,36 @@ public class InvoicePosterTests
         var posted = Assert.IsType<PostInvoiceResult.Posted>(Post());
 
         Assert.Equal(InvoiceFate.Parchment, posted.Fate);
-        Assert.Null(posted.LedgerBefore);
+        Assert.Equal((null, null, false), (posted.LedgerBefore, posted.LedgerAfter, posted.OverLimit));
         Assert.Equal(parchment, InvoiceSlot.Itemstack!.Collectible);
+    }
+
+    [Fact]
+    public void An_item_in_the_off_hand_that_is_not_a_book_is_left_alone()
+    {
+        game.Place(pos, new TestChest(game.Api, Tapestry("ambush1")));
+        HoldInvoice(Tapestry("ambush1"));
+        offhand.Itemstack = new ItemStack(ingot, 3);
+
+        Assert.Equal(InvoiceFate.Parchment, Assert.IsType<PostInvoiceResult.Posted>(Post()).Fate);
+        HoldInvoice(Tapestry("ambush1"));
+        Assert.Equal(InvoiceFate.Parchment, Poster().Cancel(InvoiceSlot, offhand));
+
+        Assert.Equal((ingot, 3), (offhand.Itemstack.Collectible, offhand.StackSize));
+    }
+
+    [Fact]
+    public void A_ledger_at_its_soft_limit_after_posting_says_so()
+    {
+        // Ledger.Post: at or over the soft limit the player is warned (ItemInvoice).
+        limits = Limits with { SoftEntryLimit = 2 };
+        game.Place(pos, new TestChest(game.Api, Tapestry("a")));
+        HoldInvoice(Tapestry("a"));
+        HoldLedger(5, Tapestry("a"), Tapestry("b"), Tapestry("c"));
+
+        var posted = Assert.IsType<PostInvoiceResult.Posted>(Post());
+
+        Assert.Equal((3, 2, true), (posted.LedgerBefore!.Value, posted.LedgerAfter!.Value, posted.OverLimit));
     }
 
     [Fact]
@@ -192,6 +241,20 @@ public class InvoicePosterTests
         Assert.IsType<PostInvoiceResult.Posted>(Post());
         Assert.Equal(64, playerInventory[3]!.StackSize);
         Assert.Equal(6, PlayerSlots.Where(s => s.Itemstack?.Collectible == ingot).Sum(s => s.StackSize) - 64);
+    }
+
+    [Fact]
+    public void Items_top_up_stacks_also_when_the_invoice_leaves_its_slot()
+    {
+        // With a book in the off-hand the invoice's slot is free for items; the other slots keep what they hold.
+        game.Place(pos, new TestChest(game.Api, new ItemStack(ingot, 10)));
+        playerInventory[3].Itemstack = new ItemStack(ingot, 60);
+        HoldInvoice(new ItemStack(ingot, 10));
+        HoldLedger(5);
+
+        Assert.Equal(InvoiceFate.SheetReturned, Assert.IsType<PostInvoiceResult.Posted>(Post()).Fate);
+        Assert.Equal(64, playerInventory[3].StackSize);
+        Assert.Equal(6, playerInventory[1].StackSize);
     }
 
     [Fact]
@@ -319,6 +382,8 @@ public class InvoicePosterTests
         var posted = Assert.IsType<PostInvoiceResult.Posted>(PostWantList());
 
         Assert.Equal((2, 2, InvoiceFate.Kept, 1), (posted.Lines, posted.Items, posted.Fate, posted.ListLeft));
+        Assert.Equal((null, null, false), (posted.LedgerBefore, posted.LedgerAfter, posted.OverLimit));
+        Assert.Contains(InvoiceSlot, dirty);
         Assert.Equal([(TapestryKey("ambush1"), 1), (TapestryKey("notice"), 1)], PlayerItems().OrderBy(i => i.Item1));
         Assert.Equal([TapestryKey("ambush2")], store.ReadInvoice(InvoiceSlot.Itemstack!, InvoiceKind.WantList).Entries.Select(e => e.Key.ToString()));
         Assert.Equal((5, 1), (OffhandLedger.Sheets, OffhandLedger.Entries.Count)); // the off-hand ledger is not touched
@@ -435,6 +500,16 @@ public class InvoicePosterTests
 
         Assert.Equal(PostRefusal.NothingFromList, Assert.IsType<PostInvoiceResult.Refused>(PostWantList()).Reason);
         Assert.Equal(invoiceItem, InvoiceSlot.Itemstack!.Collectible);
+    }
+
+    [Fact]
+    public void A_stack_of_0_in_the_container_is_not_there()
+    {
+        // As in ContainerReaderTests: code that forgets to empty a slot leaves a stack of 0 (vsapi ItemSlot.cs:196#TakeOut).
+        game.Place(pos, new TestChest(game.Api, Tapestry("ambush1", 0)));
+        HoldWantList("ambush1");
+
+        Assert.Equal(PostRefusal.NothingFromList, Assert.IsType<PostInvoiceResult.Refused>(PostWantList()).Reason);
     }
 
     [Fact]
@@ -678,6 +753,7 @@ public class InvoicePosterTests
         Assert.Equal([(TapestryKey("a"), 1), (TapestryKey("b"), 1)], PlayerItems().OrderBy(i => i.Item1));
         Assert.Equal([TapestryKey("c")], Missing(albumSlot));
         Assert.Equal(4, store.ReadAlbum(albumSlot.Itemstack!).Sheets); // no sheet spent
+        Assert.Contains(albumSlot, dirty);
         Assert.Equal(2 + 5, chest.Inventory.Where(s => s.Itemstack != null).Sum(s => s.StackSize)); // duplicates and the rest stay
     }
 
@@ -795,6 +871,7 @@ public class InvoicePosterTests
         Assert.Equal(6, OffhandLedger.Sheets);
         Assert.Single(OffhandLedger.Entries); // entries untouched
         Assert.Single(chest.Inventory, s => s.Itemstack != null);
+        Assert.Equal([offhand, InvoiceSlot], dirty);
     }
 
     [Fact]
@@ -824,8 +901,8 @@ public class InvoicePosterTests
 
     // --- Bags on the ground ---
 
-    [Fact]
-    public void Bag_on_the_ground_gives_its_items_and_saves_its_slots()
+    /// <summary>A backpack on the ground holding 2 × ambush1; its slot is made when the poster opens it.</summary>
+    private (IHeldBag Bag, ItemStack BagStack, Func<ItemSlotBagContent> BagSlot) BagOnTheGround()
     {
         // Assumption: the bag's slots come from GetOrCreateSlots, made in the inventory passed to it, and a changed
         // slot is written back with Store (vsapi BagInventory.cs:128#SaveSlotIntoBag, 152; vsessentialsmod CollectibleBehaviorHeldBag.cs:142#ItemSlotBagContent).
@@ -845,13 +922,35 @@ public class InvoicePosterTests
             return [bagSlot];
         });
         game.Place(pos, ground);
+        return (bag, bagStack, () => bagSlot!);
+    }
+
+    [Fact]
+    public void Bag_on_the_ground_gives_its_items_and_saves_its_slots()
+    {
+        var (bag, bagStack, bagSlot) = BagOnTheGround();
         HoldInvoice(Tapestry("ambush1", 2));
 
         Assert.IsType<PostInvoiceResult.Posted>(Post(Poster(bag)));
 
-        Assert.Null(bagSlot!.Itemstack);
-        bag.Received().Store(bagStack, bagSlot);
+        Assert.Null(bagSlot().Itemstack);
+        bag.Received().Store(bagStack, bagSlot());
         Assert.Equal([(TapestryKey("ambush1"), 2)], PlayerItems());
+    }
+
+    [Fact]
+    public void Bag_on_the_ground_is_saved_again_when_a_move_is_put_back()
+    {
+        var (bag, bagStack, bagSlot) = BagOnTheGround();
+        ((RefusingSlot)playerInventory[1]).Refuses = true;
+        for (int i = 2; i < 6; i++) playerInventory[i].Itemstack = new ItemStack(parchment, 1);
+        HoldInvoice(Tapestry("ambush1", 2));
+
+        Assert.Equal(PostRefusal.MoveFailed, Assert.IsType<PostInvoiceResult.Refused>(Post(Poster(bag))).Reason);
+
+        Assert.Equal(2, bagSlot().StackSize);
+        bag.Received(2).Store(bagStack, bagSlot()); // after the move and after putting it back
+        Assert.Equal(invoiceItem, InvoiceSlot.Itemstack!.Collectible);
     }
 
     // --- When the game moves less than planned (code review 28.10.2026) ---
@@ -893,6 +992,26 @@ public class InvoicePosterTests
         Assert.Equal(invoiceBefore, InvoiceSlot.Itemstack!.ToBytes()); // the invoice is back in the hand, unchanged
         Assert.Equal((5, 1), (OffhandLedger.Sheets, OffhandLedger.Entries.Count));
         Assert.Empty(PlayerItems());
+        Assert.Contains(InvoiceSlot, dirty); // only putting back touches it: the client sees the invoice again
+        // A bug in the plan, worth knowing about: always in the server's log.
+        game.World.Logger.Received(1).Error("[CurioCatalogue] Planned to move {0} of {1}, moved {2}", 3, "game:ingot-iron", 0);
+    }
+
+    [Fact]
+    public void An_invoice_the_game_moves_in_part_is_put_back_whole()
+    {
+        // Slot 1 takes nothing, slot 2 takes the other line: that move is undone too.
+        var chest = new TestChest(game.Api, Tapestry("a"), Tapestry("b"));
+        game.Place(pos, chest);
+        OnlySlot2TakesItems();
+        HoldInvoice(Tapestry("a"), Tapestry("b"));
+        HoldLedger(5);
+
+        Assert.Equal(PostRefusal.MoveFailed, Assert.IsType<PostInvoiceResult.Refused>(Post()).Reason);
+
+        Assert.Empty(PlayerItems());
+        Assert.Equal([TapestryKey("a"), TapestryKey("b")], chest.Inventory.Where(s => s.Itemstack != null).Select(s => keys.KeyOf(s.Itemstack!).ToString()));
+        Assert.Equal(invoiceItem, InvoiceSlot.Itemstack!.Collectible);
     }
 
     [Fact]

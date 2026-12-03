@@ -51,6 +51,21 @@ when a structural decision is made. A decision that belongs to one feature goes 
   a downgrade of the mod) is read as well as we can and never written: every server action on it, and our recipes, refuse
   (`LedgerStore.IsNewer`, `PlayerMessages.RefuseNewer`). Alternative: read and write as is, which silently drops what the older
   build does not know.
+- **Books as a sum type, the variant the only sign** (12-03, author; built in 0.3, `docs/plans/2026-12-03-recipes.md`, M2):
+  `Book` closed over `LedgerBook`, `MaterialsBook` and `Album` instead of a `Ledger` with a `Mode`, so an album or a bill of
+  materials cannot be asked for an invoice at all and the `(kind, Mode)` switches need no `throw` arm. The item's variant picks
+  the reader; the `album` attribute tree is an album's data, not a sign of the kind. Alternative: keep `Mode` (two sources, and
+  impossible cases checked at run time).
+- **A typed sample behind a marker** (12-03, author): the core holds an opaque marker `Sample`; the adapter's one subtype
+  carries the `ItemStack`s (one, or the cycle of a template line) and one accessor is the only cast. Replaces `object Sample`
+  and its casts across the adapters. Alternative: generics on every core type (no cast, but a type parameter everywhere).
+- **A template line is a set of codes, resolved when made** (12-03, author): the adapter turns the game's ingredient (wildcard,
+  allowed and skipped variants, tags) into the codes it accepts; the core matches kind and code, attributes ignored, as the game
+  does for a pattern. Alternative: the game's pattern stored and matched in the core (wildcards and tags in the core; a folded
+  recipe is a set, not a pattern). Cost: a variant a mod adds later is not in a line made before.
+- **Format 3** (12-03, author): a bill of materials stores target and gathered per line (`count` stays the target, so an
+  older build reads the targets), the template's codes and the setting `take`; versions 1 and 2 are read with nothing
+  gathered. Written by the oldest-layout rule: a bill of materials with nothing new stays 1.
 - **modid renamed before the release** (`warehouseledger` → `curiocatalogue`, 10-26, author): after a release a modid cannot change
   without breaking worlds.
 

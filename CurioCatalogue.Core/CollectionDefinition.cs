@@ -71,7 +71,7 @@ public enum Drop
     Max,
 }
 
-/// <summary>How a group of members is laid out in the album (docs/plans/2026-11-04-album-view.md, A2).</summary>
+/// <summary>How a group of members is laid out in the album (docs/archive/plans-0.2/2026-11-04-album-view.md, A2).</summary>
 [Closed(typeof(Arrangement.Table), typeof(Arrangement.Shape), typeof(Arrangement.InOrder))]
 public abstract record Arrangement
 {

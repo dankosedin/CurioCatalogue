@@ -14,7 +14,7 @@ namespace CurioCatalogue.PageGen;
 /// <summary>
 /// The <c>::: sequence &lt;name&gt;</c> block of the description: frames, each an image paragraph and a caption paragraph under it,
 /// rendered as a row of frames one per width, turned by the scroll bar or a swipe, no arrows (Decisions, "Sequences on ModDB", of
-/// docs/plans/2026-11-04-mod-description.md). The look is the template's CSS (classes seq, seq-row, seq-frame).
+/// docs/archive/plans-0.2/2026-11-04-mod-description.md). The look is the template's CSS (classes seq, seq-row, seq-frame).
 /// </summary>
 public static class Sequence
 {

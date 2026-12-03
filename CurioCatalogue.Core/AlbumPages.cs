@@ -5,7 +5,7 @@ using ExhaustiveMatching;
 
 namespace CurioCatalogue.Core;
 
-// The album window's pages as data (docs/plans/2026-11-04-album-view.md, A2, "The view on paper"): which groups go on which
+// The album window's pages as data (docs/archive/plans-0.2/2026-11-04-album-view.md, A2, "The view on paper"): which groups go on which
 // page, where each cell and heading stands, the tabs and the pages each turns. Built when a page's size, the level or the layout changes; what is
 // collected is not part of it, so taking a piece while the window is open changes no position (A2: a refresh flips flags
 // without composing again). Positions are in the caller's units (the GUI's unscaled pixels); the core never draws.

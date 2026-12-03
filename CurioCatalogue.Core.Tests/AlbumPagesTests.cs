@@ -4,7 +4,7 @@ using CurioCatalogue.Core;
 namespace CurioCatalogue.Core.Tests;
 
 /// <summary>
-/// The album window's pages as data (docs/plans/2026-11-04-album-view.md, A2, "The view on paper"): whole groups in order, side
+/// The album window's pages as data (docs/archive/plans-0.2/2026-11-04-album-view.md, A2, "The view on paper"): whole groups in order, side
 /// by side then under each other; a group larger than a page cut by lines; tables of the values that occur; a picture's shape;
 /// tabs with pages of their own; search. On made-up collections with round sizes: a cell 10, a heading line 5, a gap 2.
 /// </summary>

@@ -3,7 +3,7 @@
 How we shoot the mod's screenshots (ModDB gallery, the description) so that a shot can be taken again, in `en` and `uk`, with the same
 framing. Facts checked in engine 1.22.7 (decompiled) and in game on 01.11.2026 (superflat creative world, `uk` → `en`).
 The studio (a WorldEdit schematic) and the macros live in `tools/studio/`; the plan behind them is
-`docs/plans/2026-11-01-mod-page.md`.
+`docs/archive/plans-0.2/2026-11-01-mod-page.md`.
 
 **Update when** the game surprises you while shooting.
 
@@ -102,7 +102,7 @@ it yet), so `materials` shows its intake list, not its window.
 
 ## Shot list
 
-The shot list of 0.2 (decided 13.11.2026, G5 of `docs/plans/2026-11-04-mod-description.md`). Each shot in `en` and `uk`, as
+The shot list of 0.2 (decided 13.11.2026, G5 of `docs/archive/plans-0.2/2026-11-04-mod-description.md`). Each shot in `en` and `uk`, as
 `<shot>.<lang>.<ext>` in `docs/images/`. The column "Gallery" is the order of the ModDB gallery (the `en` files only);
 `docs/releasing.md` follows it.
 
@@ -133,7 +133,7 @@ The shot list of 0.2 (decided 13.11.2026, G5 of `docs/plans/2026-11-04-mod-descr
 | `first-ledger` | 10 | the guide, Getting started | survival mode (the creative inventory has no grid); E; the ingredients into the 3×3 grid; F12 after the chat is gone (15 s: the game mode messages come after `.clearchat`) | the inventory, the first ledger's recipe in the grid and the ledger as the result |
 
 `album-window` of 0.1 is gone: the hero is `title`, the album's window is shown by the carousel. The props, the macros and
-the script for this list are made (R3a of `docs/plans/2026-11-04-release-0.2.md`), the camera points taken in the
+the script for this list are made (R3a of `docs/archive/plans-0.2/2026-11-04-release-0.2.md`), the camera points taken in the
 studio of 0.2 (19.11.2026).
 
 **Macros by camera, not by shot** (decided 18.11.2026): the shots share one camera point, so three macros do for 14 shots,

@@ -43,7 +43,7 @@ public class CreativeInventoryTests(GameServerFixture game)
     [Fact]
     public void The_lists_are_not_in_the_tabs_but_have_handbook_pages()
     {
-        // F3 (docs/plans/2026-11-04-fixes-0.2.md): a list taken from the creative tab is blank and useless, so the three leave the tabs;
+        // F3 (docs/archive/plans-0.2/2026-11-04-fixes-0.2.md): a list taken from the creative tab is blank and useless, so the three leave the tabs;
         // `handbook.include` keeps their pages (vsapi Collectible.cs:2474#GetHandBookStacks).
         var lists = Listed().Where(p => p.Key.StartsWith("invoice-")).ToList();
         Assert.Equal(["invoice-incoming", "invoice-outgoing", "invoice-wantlist"], lists.Select(p => p.Key).Order());

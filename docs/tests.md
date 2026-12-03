@@ -152,7 +152,7 @@ album of it chooses its level through the channel).
 ## Golden stacks
 
 Items made by a released version of the mod, kept in the repo, so the server tests can check that the current code still reads
-what players have (plan `docs/plans/2026-11-04-backward-compat.md`). A set per release: `CurioCatalogue.ServerTests/Golden/v<version>/`.
+what players have (plan `docs/archive/plans-0.2/2026-11-04-backward-compat.md`). A set per release: `CurioCatalogue.ServerTests/Golden/v<version>/`.
 
 - **What a set holds:** `stacks.json`: the game's and the mod's versions, the release zip's SHA-256, the date, and per stack its name,
   code, bytes (`ItemStack.ToBytes`, base64, with the numeric ids of the capture's world), the code of every id it holds (`"item:4505"`,

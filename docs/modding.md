@@ -398,7 +398,7 @@ In this order:
   `SlideshowTests`). The numbers depend on the JIT's tier: the same engine call allocated 45 KB cold and nothing once optimized,
   so compare with a reference measured the same way, not with a fixed number. In the client, `dotnet-counters` do not show a
   mod's few hundred KB/s against the game's 5–8 MB/s; `dotnet-trace collect -p <pid> --profile gc-verbose` records a sample
-  per ~100 KB allocated with its type (`GCAllocationTick`), which does (F4 of `docs/plans/2026-11-04-fixes-0.2.md`).
+  per ~100 KB allocated with its type (`GCAllocationTick`), which does (F4 of `docs/archive/plans-0.2/2026-11-04-fixes-0.2.md`).
 - **Debug logging costs nothing when off:** `ModLog.Debug` takes an interpolated string handler, so the text is not built
   unless diagnostics are on. Keep that signature for any new logging on a hot path.
 

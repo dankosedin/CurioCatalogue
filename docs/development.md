@@ -20,7 +20,7 @@ CurioCatalogue.PageGen/    the ModDB page generator (Markdig, Scriban, PreMailer
 CurioCatalogue.PageGen.Tests/ xUnit tests of the generator (no game needed)
 CakeBuild/, build.ps1      release zip (from the official mod template) and the task ModDbPage
 tools/                     scripts that generate assets (see below)
-docs/                      documentation; docs/plans/ holds the implementation plans
+docs/                      documentation; docs/plans/ holds the plans of the next release, docs/archive/plans-<release>/ the past ones
 docs/moddb/                the mod's description for players (en, uk) and the ModDB page's template
 ```
 
@@ -105,7 +105,7 @@ Python and Node are not required; scripts are PowerShell (or Perl from Git for W
 - `tools/modicon.ps1` makes `curiocatalogue/modicon.png` from `tools/modicon-source.png` (a pixelated in-game screenshot).
 - `tools/lang-table.pl` prints all texts of `lang/en.json` and `lang/uk.json` as Markdown tables, side by side, for proofreading.
 - `tools/butterflies.ps1` generates `butterflies.json` (species, families, steps of rarity) from the game's assets and prints the species' lang lines;
-  run it again when `ButterfliesTests` say the game moved a butterfly (L4a of `docs/plans/2026-11-09-album-polish.md`).
+  run it again when `ButterfliesTests` say the game moved a butterfly (L4a of `docs/archive/plans-0.2/2026-11-09-album-polish.md`).
 - For an AI agent: make multi-line or quote-heavy edits (backslashes, `\n` in JSON, apostrophes in Ukrainian text) with an
   editor tool, not perl or shell heredocs; those corrupted files several times.
 - `ConvertFrom-Json` validates strict JSON (lang files, recipes). Item and block types are JSON5 (unquoted keys, comments): it

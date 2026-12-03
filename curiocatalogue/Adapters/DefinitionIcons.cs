@@ -4,7 +4,7 @@ using CurioCatalogue.Core;
 namespace CurioCatalogue.Adapters;
 
 /// <summary>
-/// The icons a collection's definition names (docs/plans/2026-11-09-album-polish.md, L2b, L2c): a value's
+/// The icons a collection's definition names (docs/archive/plans-0.2/2026-11-09-album-polish.md, L2b, L2c): a value's
 /// (<see cref="DimensionDef.ValueIcon"/>), a level's (<see cref="LevelDef.Icon"/>) and a layout's (<see cref="LayoutDef.Icon"/>),
 /// all in the same forms. The album window draws what this finds; the server tests check with it that every icon is in the game.
 /// </summary>

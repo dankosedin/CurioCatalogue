@@ -144,7 +144,7 @@ public sealed class DefinedCollection
                 .ToList();
 
     /// <summary>
-    /// What a member's name is made of, by its values (docs/plans/2026-11-09-album-polish.md, L1): its value in each dimension the
+    /// What a member's name is made of, by its values (docs/archive/plans-0.2/2026-11-09-album-polish.md, L1): its value in each dimension the
     /// level keeps, in the level's <see cref="LevelDef.Keep"/> order ("Native copper, bountiful, andesite"), then each other
     /// dimension the level does not drop as <see cref="Drop.Max"/> in which all its items share a value, in the definition's order
     /// (the richest native copper, found in basalt only: "…, basalt"; a tapestry piece's place in its picture). Only dimensions

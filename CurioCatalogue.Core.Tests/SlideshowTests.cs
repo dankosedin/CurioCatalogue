@@ -4,7 +4,7 @@ namespace CurioCatalogue.Core.Tests;
 
 /// <summary>
 /// A missing member of several items cycles through their stacks once a second, held while the mouse is over it
-/// (docs/plans/2026-11-04-album-view.md, A2, "The cell"; as the handbook's slideshow).
+/// (docs/archive/plans-0.2/2026-11-04-album-view.md, A2, "The cell"; as the handbook's slideshow).
 /// </summary>
 public class SlideshowTests
 {
@@ -37,7 +37,7 @@ public class SlideshowTests
 
     /// <summary>
     /// The album and the invoice window tick every cycling cell every frame: a tick makes no garbage (F4 of
-    /// docs/plans/2026-11-04-fixes-0.2.md; docs/modding.md, "Memory and garbage").
+    /// docs/archive/plans-0.2/2026-11-04-fixes-0.2.md; docs/modding.md, "Memory and garbage").
     /// </summary>
     [Fact]
     public void A_tick_allocates_nothing()

@@ -26,8 +26,9 @@ in `docs/test-server.md`.
 - `GuideTests` checks the config section of both guides (`docs/guide/`) against `CurioCatalogueConfig` and `CollectionSettings`:
   a bullet per setting, the settings of a collection in the `Collections` bullet, and no unknown setting named anywhere in the
   guide. So a PascalCase word in backticks in a guide is read as a setting.
-- Concrete game classes without virtual members (e.g. `ModSystemBlockReinforcement`) cannot be mocked: wrap them behind a small
-  interface of our own.
+- Concrete game classes without virtual members (e.g. `ModSystemBlockReinforcement`) cannot be mocked: pass in only what we use
+  of them. A delegate for one method (`IsLockedForInteract` as `Func<BlockPos, IPlayer, bool>` into `ContainerAccess`), a small
+  interface of our own for several.
 
 ## Server tests
 

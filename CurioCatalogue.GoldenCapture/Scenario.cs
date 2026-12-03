@@ -12,7 +12,7 @@ namespace CurioCatalogue.GoldenCapture;
 /// <summary>
 /// The items of the golden set (plan backward-compat, B2), made the way a player makes them: books crafted in a real player's grid,
 /// lists made and posted by the gestures (<c>OnHeldInteractStart</c> on the server with Shift and Ctrl, as <c>BookTestBase</c> does),
-/// the window's actions sent as the release's own network requests. Each item is written with what went into it (<see cref="Inputs"/>),
+/// the window's actions sent as the release's own network requests. Each item is written with what went into it (<see cref="GoldenInputs"/>),
 /// and the run stops if the release itself does not read that back: then the scenario, not the set, is wrong.
 /// Written against the types of the release it captures (0.1.1); at the next release it is rewritten for that one, and this one
 /// stays in git history with its set.
@@ -67,25 +67,25 @@ sealed class Scenario(GameServerFixture game)
         Click(player, hand, pos);
         book = player.Entity.LeftHandItemSlot.Itemstack!;
         Clear(player);
-        Record("ledger", book, new Inputs(
+        Record("ledger", book, new GoldenInputs(
             "ledger-fallback from game:book-normal-teal (8 sheets); an intake list of a chest with 5 copper ingots, a tapestry and 3 iron ingots, posted with the book in the off-hand (the sheet back)",
             Ours + "book-ledger-normal-teal",
-            Book: new BookIn("Types", 8, "", Sorted(E("game:ingot-copper"), E("game:tapestry-north", pieces[0]), E("game:ingot-iron")))));
+            Book: new GoldenBook("Types", 8, "", Sorted(E("game:ingot-copper"), E("game:tapestry-north", pieces[0]), E("game:ingot-iron")))));
 
         pos = Chest(player, Vanilla("ingot-tin", 3), Tapestry(pieces[1]));
         hand.Itemstack = book;
         Click(player, hand, pos);
-        Record("intake-list", TakeOurs(player, "invoice-incoming"), new Inputs(
+        Record("intake-list", TakeOurs(player, "invoice-incoming"), new GoldenInputs(
             "Shift + RMB with the ledger above on a chest with 3 tin ingots and a tapestry it lacks; kept, not posted",
             Ours + "invoice-incoming",
-            Invoice: new InvoiceIn("Incoming", [E("game:ingot-tin", count: 3), E("game:tapestry-north", pieces[1])])));
+            Invoice: new GoldenInvoice("Incoming", [E("game:ingot-tin", count: 3), E("game:tapestry-north", pieces[1])])));
 
         pos = Chest(player, Vanilla("ingot-copper", 2), Vanilla("stick", 4), Vanilla("ingot-iron"));
         Click(player, hand, pos, ctrl: true);
-        Record("pick-list", TakeOurs(player, "invoice-outgoing"), new Inputs(
+        Record("pick-list", TakeOurs(player, "invoice-outgoing"), new GoldenInputs(
             "Shift + Ctrl + RMB with the same ledger on a chest with 2 copper ingots, 4 sticks and an iron ingot; kept, not posted",
             Ours + "invoice-outgoing",
-            Invoice: new InvoiceIn("Outgoing", [E("game:ingot-copper", count: 2), E("game:ingot-iron")])));
+            Invoice: new GoldenInvoice("Outgoing", [E("game:ingot-copper", count: 2), E("game:ingot-iron")])));
         Clear(player);
     }
 
@@ -105,16 +105,16 @@ sealed class Scenario(GameServerFixture game)
         book = player.Entity.LeftHandItemSlot.Itemstack!;
         Clear(player);
         var entries = Sorted(E("game:ingot-iron", count: 4), E("game:ingot-copper", count: 2));
-        Record("materials", book, new Inputs(
+        Record("materials", book, new GoldenInputs(
             "ledger-fallback from game:book-normal-brickred, then ledger-switchmode (8 sheets); an intake list of a chest with 4 iron and 2 copper ingots, posted with the book in the off-hand",
             Ours + "book-materials-normal-brickred",
-            Book: new BookIn("Counts", 8, "", entries)));
+            Book: new GoldenBook("Counts", 8, "", entries)));
 
         var recoloured = Craft(player, "ledger-recolor", (0, book.Clone()), (1, Vanilla("leather-normal-black")));
-        Record("recoloured", recoloured, new Inputs(
+        Record("recoloured", recoloured, new GoldenInputs(
             "the bill of materials above and game:leather-normal-black in the grid (ledger-recolor)",
             Ours + "book-materials-normal-darkgray",
-            Book: new BookIn("Counts", 8, "", entries)));
+            Book: new GoldenBook("Counts", 8, "", entries)));
     }
 
     /// <summary>An empty ledger aged with sulfuric acid.</summary>
@@ -122,10 +122,10 @@ sealed class Scenario(GameServerFixture game)
     {
         var ledger = Craft(player, "ledger-fallback", (0, Vanilla("metalnailsandstrips-iron")), (3, Vanilla("book-normal-orange")), (4, Vanilla("inkandquill")), (6, Vanilla("metalnailsandstrips-iron")));
         var aged = Craft(player, "ledger-age", (0, ledger), (1, Jug("acid-full-sulfuric", 1.5f)));
-        Record("aged", aged, new Inputs(
+        Record("aged", aged, new GoldenInputs(
             "ledger-fallback from game:book-normal-orange (8 sheets), then ledger-age with a jug of 1.5 l of sulfuric acid",
             Ours + "book-ledger-aged-orange",
-            Book: new BookIn("Types", 8, "", [])));
+            Book: new GoldenBook("Types", 8, "", [])));
     }
 
     /// <summary>A ledger of 32 sheets (restored from a ruins' book) that spent three sheets on lists.</summary>
@@ -142,10 +142,10 @@ sealed class Scenario(GameServerFixture game)
             Click(player, hand, pos);
             TakeOurs(player, "invoice-incoming"); // lost, as a player may lose them
         }
-        Record("spent", hand.Itemstack!, new Inputs(
+        Record("spent", hand.Itemstack!, new GoldenInputs(
             "ledger-restore from game:clutter bookshelves/large-book-closed, a jug of 1.5 l of lime water and ink (32 sheets); three intake lists made of a chest with a copper ingot and thrown away",
             Ours + "book-ledger-normal-darkgreen",
-            Book: new BookIn("Types", 29, "", [])));
+            Book: new GoldenBook("Types", 29, "", [])));
         Clear(player);
     }
 
@@ -163,10 +163,10 @@ sealed class Scenario(GameServerFixture game)
         client.WaitFor(() => client.Player.InventoryManager.ActiveHotbarSlot.Itemstack is { } book && LedgerStore.ReadName(book) == name, "the book renamed");
         game.OnMain(() =>
         {
-            Record("named", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!, new Inputs(
+            Record("named", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!, new GoldenInputs(
                 $"ledger-fallback from game:book-normal-purple (8 sheets), renamed \"{name}\" in its window",
                 Ours + "book-ledger-normal-purple",
-                Book: new BookIn("Types", 8, name, [])));
+                Book: new GoldenBook("Types", 8, name, [])));
             Clear(client.Player);
             return 0;
         });
@@ -193,15 +193,15 @@ sealed class Scenario(GameServerFixture game)
         game.OnMain(() =>
         {
             var player = client.Player;
-            Record("album-partial", player.InventoryManager.ActiveHotbarSlot.Itemstack!, new Inputs(
+            Record("album-partial", player.InventoryManager.ActiveHotbarSlot.Itemstack!, new GoldenInputs(
                 $"ledger-fallback from game:book-normal-olive, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on a chest with the pieces {string.Join(", ", collected)} (and a second {pieces[0]}, left there); then a want list made in its window (a sheet spent)",
                 Ours + "book-album-normal-olive",
-                Book: new BookIn("Album", 7, "", Sorted([.. missing.Select(p => E("game:tapestry-north", p))]),
-                    new AlbumIn(CollectionRegistry.TapestriesId, Sorted([.. collected.Select(p => E("game:tapestry-north", p))]), Full: false))));
-            Record("want-list", TakeOurs(player, "invoice-wantlist"), new Inputs(
+                Book: new GoldenBook("Album", 7, "", Sorted([.. missing.Select(p => E("game:tapestry-north", p))]),
+                    new GoldenAlbum(CollectionRegistry.TapestriesId, Sorted([.. collected.Select(p => E("game:tapestry-north", p))]), Full: false))));
+            Record("want-list", TakeOurs(player, "invoice-wantlist"), new GoldenInputs(
                 "the want list of the album above, made in its window; kept, not posted",
                 Ours + "invoice-wantlist",
-                Invoice: new InvoiceIn("WantList", [.. missing.Select(p => E("game:tapestry-north", p))])));
+                Invoice: new GoldenInvoice("WantList", [.. missing.Select(p => E("game:tapestry-north", p))])));
             Clear(player);
             return 0;
         });
@@ -227,10 +227,10 @@ sealed class Scenario(GameServerFixture game)
                 left = now;
             }
         }
-        Record("album-full", hand.Itemstack!, new Inputs(
+        Record("album-full", hand.Itemstack!, new GoldenInputs(
             $"ledger-fallback from game:book-normal-gray, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on chests with all {pieces.Count} pieces, 16 a chest, each clicked until empty (the inventory emptied in between)",
             Ours + "book-album-normal-gray",
-            Book: new BookIn("Album", 8, "", [], new AlbumIn(CollectionRegistry.TapestriesId, Sorted([.. pieces.Select(p => E("game:tapestry-north", p))]), Full: true))));
+            Book: new GoldenBook("Album", 8, "", [], new GoldenAlbum(CollectionRegistry.TapestriesId, Sorted([.. pieces.Select(p => E("game:tapestry-north", p))]), Full: true))));
         Clear(player);
     }
 
@@ -242,7 +242,7 @@ sealed class Scenario(GameServerFixture game)
 
     // ---- recording, checked by the release
 
-    void Record(string name, ItemStack? stack, Inputs inputs)
+    void Record(string name, ItemStack? stack, GoldenInputs inputs)
     {
         if (stack == null) throw new InvalidOperationException($"{name}: not made");
         Check(name, stack, inputs);
@@ -252,14 +252,14 @@ sealed class Scenario(GameServerFixture game)
     }
 
     /// <summary>The release reads the item as the inputs say; otherwise the scenario did not make what it meant to.</summary>
-    void Check(string name, ItemStack stack, Inputs inputs)
+    void Check(string name, ItemStack stack, GoldenInputs inputs)
     {
         var problems = new List<string>();
         void Same<T>(string what, T expected, T actual)
         {
             if (!EqualityComparer<T>.Default.Equals(expected, actual)) problems.Add($"{what}: expected {expected}, the release reads {actual}");
         }
-        static string Of(IEnumerable<EntryIn> entries) => "[" + string.Join(", ", entries) + "]";
+        static string Of(IEnumerable<GoldenEntry> entries) => "[" + string.Join(", ", entries) + "]";
 
         Same("code", inputs.Code, stack.Collectible.Code.ToString());
         if (inputs.Book is { } b)
@@ -268,28 +268,28 @@ sealed class Scenario(GameServerFixture game)
             Same("mode", b.Mode, book.Mode.ToString());
             Same("sheets", b.Sheets, book.Sheets);
             Same("name", b.Name, book.Name);
-            Same("entries", Of(b.Entries), Of(Sorted([.. book.Entries.Values.Select(e => EntryIn.Of((ItemStack)e.Sample, e.Count))])));
+            Same("entries", Of(b.Entries), Of(Sorted([.. book.Entries.Values.Select(e => GoldenEntry.Of((ItemStack)e.Sample, e.Count))])));
             Same("collection", b.Album?.Collection, book.Album?.CollectionId);
             if (b.Album is { } a)
             {
                 var collection = Mod.Store.CollectionOf(book) ?? throw new InvalidOperationException($"{name}: the release has no collection {a.Collection}");
                 Same("full", a.Full, book.IsEmpty);
                 var missing = book.Entries.Keys.ToHashSet();
-                Same("collected", Of(a.Collected), Of(Sorted([.. collection.Members.Where(m => !missing.Contains(m.Key)).Select(m => EntryIn.Of((ItemStack)m.Sample, 1))])));
+                Same("collected", Of(a.Collected), Of(Sorted([.. collection.Members.Where(m => !missing.Contains(m.Key)).Select(m => GoldenEntry.Of((ItemStack)m.Sample, 1))])));
             }
         }
         if (inputs.Invoice is { } i)
         {
             var invoice = Mod.Store.ReadInvoice(stack, ((ItemInvoice)stack.Collectible).InvoiceKind);
             Same("kind", i.Kind, invoice.Kind.ToString());
-            Same("lines", Of(i.Lines), Of(invoice.Entries.Select(e => EntryIn.Of((ItemStack)e.Sample, e.Count))));
+            Same("lines", Of(i.Lines), Of(invoice.Entries.Select(e => GoldenEntry.Of((ItemStack)e.Sample, e.Count))));
         }
         if (problems.Count > 0) throw new InvalidOperationException($"{name}:\n  " + string.Join("\n  ", problems));
     }
 
-    static EntryIn E(string code, string? type = null, int count = 1) => new(code, type, count);
+    static GoldenEntry E(string code, string? type = null, int count = 1) => new(code, type, count);
 
-    static List<EntryIn> Sorted(params EntryIn[] entries) => [.. entries.Order()];
+    static List<GoldenEntry> Sorted(params GoldenEntry[] entries) => [.. entries.Order()];
 
     // ---- the game's ways (the release's types only: BookTestBase belongs to the current build)
 

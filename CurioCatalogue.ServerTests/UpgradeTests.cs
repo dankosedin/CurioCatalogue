@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Text.Json.Nodes;
 using CurioCatalogue.Adapters;
 using CurioCatalogue.Core;
@@ -52,18 +54,27 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
             string album = "";
             if (book.Album is { } a)
             {
-                var collection = Mod.Collections.Defined(a.Collection) ?? throw new InvalidOperationException($"no collection {a.Collection}");
-                // 0.1 knew one level, the first; a member by its (only) item.
-                var members = collection.Levels[0].Members.Select(m => Line(m.Fillers[0], m.Stacks[0], 1)).ToList();
-                var collected = a.Collected.Select(e => e.ToString()).ToHashSet();
+                var (_, members, collected) = InThisWorld(a);
                 entries = members.Where(m => !collected.Contains(m));
-                int kept = members.Count(collected.Contains);
-                album = $"{a.Collection}: collected {kept} of {members.Count}, full {kept == members.Count}";
+                album = $"{a.Collection}: collected {collected.Count} of {members.Count}, full {collected.Count == members.Count}";
             }
             return new Seen(inputs.Code, book.Mode, book.Sheets, book.Name, entries.Order(StringComparer.Ordinal).ToList(), album);
         }
         var invoice = inputs.Invoice ?? throw new InvalidOperationException($"{golden.Name}: inputs have neither book nor invoice");
         return new Seen(inputs.Code, invoice.Kind, 0, "", invoice.Lines.Select(e => e.ToString()).ToList(), "");
+    }
+
+    /// <summary>
+    /// An album's inputs against the collection of this world: its level, the lines of the level's members, and the members it
+    /// collected that are members still (domain.md, An album follows its collection).
+    /// </summary>
+    (CollectionLevel Level, IReadOnlyList<string> Members, IReadOnlySet<string> Collected) InThisWorld(GoldenAlbum a)
+    {
+        var collection = Mod.Collections.Defined(a.Collection) ?? throw new InvalidOperationException($"no collection {a.Collection}");
+        // 0.1 knew one level, the first; a member by its (only) item.
+        var level = collection.Levels[0];
+        var members = level.Members.Select(m => Line(m.Fillers[0], m.Stacks[0], 1)).ToList();
+        return (level, members, a.Collected.Select(e => e.ToString()).Where(members.Contains).ToHashSet());
     }
 
     static string Line(Entry e) => Line(e.Key, e.Sample, e.Count);
@@ -173,6 +184,84 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
             return (invoice.Position.X, invoice.Position.Y, invoice.Position.Z, invoice.CreatedTotalDays);
         });
         Assert.Equal(expected, seen);
+    }
+
+    // ---- the tooltip: what the player reads about an old item is built from it without an error
+
+    /// <summary>The text of our lang key in English (the server's language), as <c>Lang</c> fills it.</summary>
+    static string En(string key, params object[] args) => LangText("en", key.StartsWith(CurioCatalogueModSystem.ModId + ":") ? key[(CurioCatalogueModSystem.ModId.Length + 1)..] : key, args);
+
+    /// <summary>A value of <see cref="EnLine"/> that may be any text.</summary>
+    static readonly object AnyText = new();
+
+    /// <summary>A line of our lang key with these values; null for a number not known here (any whole number), <see cref="AnyText"/> for any text.</summary>
+    static Regex EnLine(string key, params object?[] args)
+    {
+        var marks = args.Select((_, i) => $"\u0001{i}\u0001").ToArray<object>();
+        string pattern = Regex.Escape(En(key, marks));
+        for (int i = 0; i < args.Length; i++)
+            pattern = pattern.Replace(Regex.Escape($"\u0001{i}\u0001"),
+                args[i] == AnyText ? ".+" : args[i] is { } known ? Regex.Escape(known.ToString()!) : @"-?\d+");
+        return new Regex("^" + pattern + "$");
+    }
+
+    /// <summary>
+    /// The name (<c>GetHeldItemName</c>) and the tooltip (<c>GetHeldItemInfo</c>) of every golden stack, as the client builds them on a
+    /// mouse-over (here on the server, in English, as <see cref="TooltipTests"/>). The values come from the inputs: the name, the
+    /// sheets, an album's progress against this world's collection, a ledger's entries, an invoice's lines with their counts. The
+    /// rest of the wording is <see cref="TooltipTests"/>'s. No line may be a lang key left unfilled.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AllStacks))]
+    public void Every_golden_stack_has_its_name_and_tooltip(string version, string name)
+    {
+        var golden = GoldenStacks.Load(version).Stacks.Single(s => s.Name == name);
+        var inputs = golden.Inputs;
+        var (title, info, maxSheets, entryLimit, progressKey, collectionName, progress) = game.OnMain(() =>
+        {
+            var stack = GoldenStacks.Read(World, golden);
+            var text = new StringBuilder();
+            stack.Collectible.GetHeldItemInfo(new DummySlot(stack), text, World, false);
+            string? key = null, collection = null;
+            (int, int)? counts = null;
+            if (inputs.Book?.Album is { } a)
+            {
+                var (level, members, collected) = InThisWorld(a);
+                key = level.Definition.ProgressKey ?? "curiocatalogue:ledger-info-progress";
+                collection = Mod.Collections.Defined(a.Collection)!.Definition.NameKey;
+                counts = (collected.Count, members.Count);
+            }
+            return (stack.GetName(), text.ToString().Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
+                Mod.Config.MaxSheets, Mod.Config.SoftEntryLimit, key, collection, counts);
+        });
+
+        Assert.All(info.Prepend(title), line => Assert.DoesNotContain(CurioCatalogueModSystem.ModId + ":", line));
+        string path = inputs.Code.Split(':')[1];
+        if (inputs.Book is { } book)
+        {
+            // The kind's name: "item-book-ledger-*" for book-ledger-normal-teal.
+            string kind = En("item-book-" + path.Split('-')[1] + "-*");
+            Assert.Equal(book.Name.Length > 0 ? book.Name : collectionName != null ? En("album-name", En(collectionName)) : kind, title);
+            Assert.Contains(En("ledger-info-sheets", book.Sheets, maxSheets), info);
+            if (progress is { } p)
+                Assert.Contains(info, l => EnLine(progressKey!, p.Item1, p.Item2, null, null).IsMatch(l));
+            else
+                Assert.Contains(En("ledger-info-entries", book.Entries.Count, entryLimit), info);
+            return;
+        }
+
+        var lines = inputs.Invoice!.Lines;
+        Assert.Equal(En("item-" + path), title);
+        // Where and when it was made, then a line per entry ("3 × Tin ingot") up to five, then how many more.
+        int origin = Array.FindIndex(info, l => EnLine("invoice-info-origin", null, null, null, null).IsMatch(l));
+        Assert.True(origin >= 0, $"{name}: no origin line in\n  {string.Join("\n  ", info)}");
+        const int Shown = 5; // ItemInvoice.TooltipLines
+        var shown = info.Skip(origin + 1).Take(Math.Min(lines.Count, Shown)).ToList();
+        Assert.Equal(Math.Min(lines.Count, Shown), shown.Count);
+        for (int i = 0; i < shown.Count; i++)
+            Assert.Matches(EnLine("invoice-info-line", lines[i].Count, AnyText), shown[i]);
+        Assert.All(shown, l => Assert.DoesNotContain(En("unknown-item", "").Trim(), l));
+        if (lines.Count > Shown) Assert.Contains(En("invoice-info-more", lines.Count - Shown), info);
     }
 
     // ---- reading with the config the release wrote

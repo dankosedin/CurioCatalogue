@@ -35,7 +35,7 @@ the engine ran it. How it works and its traps: `docs/test-server.md`.
 - **One server per process**, shared by every test through `[Collection(ServerCollection.Name)]` (`GameServerFixture`); a second
   instance throws. `dotnet test` runs each test project in its own process, so the compatibility tests get a server of their own.
 - **The fixture is shared, not copied:** `CurioCatalogue.TestServer/` holds the fixture, `GameAssemblies`, `FakeClient`, `TestBlocks`,
-  `BookTestBase`, `GoldenStacks`, `LogProblems` and two props: `TestServer.Game.props` (the game's references, the Newtonsoft copy, `GameDir`, and those
+  `BookTestBase`, `GoldenFormat`, `GoldenStacks`, `LogProblems` and two props: `TestServer.Game.props` (the game's references, the Newtonsoft copy, `GameDir`, and those
   `.cs` files as links) and `TestServer.props` (it, plus xUnit, our mod's current build, `TestPathsAsMetadata`, and the two files that use our types or only test them: `BookTestBase`, `GoldenStacks`). Each test project imports
   `TestServer.props`, so each test assembly compiles its own copy, with its own module initializer and paths. `CurioCatalogue.GoldenCapture`
   imports only the game's side (without those two) and takes our mod from a release zip ("Golden stacks" below).
@@ -112,7 +112,9 @@ the engine ran it. How it works and its traps: `docs/test-server.md`.
   album follows its collection, so a game that adds a tapestry does not turn a correct read red. The reader resolves only the stack itself, as a world does;
   the nested stacks are left for the current code to resolve. The same stacks read the same with every id moved out of the test world's range (the tapestry
   block has the same id in both worlds, so without the move a block id left unreplaced would pass); an invoice's origin and time of making read as the
-  bytes hold them (not in the 0.1.1 inputs). The set's records refuse a field they do not know, so a new input of a later capture is never skipped.
+  bytes hold them (not in the 0.1.1 inputs). The set's records (`GoldenFormat`, shared with the capture) refuse a field they do not know, so a new input of a
+  later capture is never skipped. Every stack's name and tooltip are built as on a mouse-over (as `TooltipTests`, in English) without an error, with the
+  values of its inputs: the name, the sheets, an album's progress against the test world's collection, a ledger's entries, an invoice's lines by count.
   One action each on the 0.1.1 stacks, so that "read" also means "works": an intake list posted on a real chest into the 0.1.1 ledger, a pick list into the
   0.1.1 bill of materials, a want list filled
   from a chest, an album taking a new tapestry, a ledger with spent sheets recharged in the grid; an album of 0.1.1 over a collection that grew (the stored
@@ -164,7 +166,8 @@ what players have (plan `docs/archive/plans-0.2/2026-11-04-backward-compat.md`).
   an album with every piece.
 - **`CurioCatalogue.GoldenCapture`** makes a set: a console program that starts the test server with our mod of the **release zip**
   (the GitHub release's asset, downloaded by its build into `obj/release/` and checked by its hash), not the current build. It compiles
-  against that zip's DLLs, so it uses only the release's types: it has its own helpers (`Scenario`), and `BookTestBase`, which uses
+  against that zip's DLLs, so it uses only the release's types: it has its own helpers (`Scenario`) and shares only the game's side of
+  the fixture, the format of a set (`GoldenFormat`) included; `BookTestBase`, which uses
   the current build's types, is compiled only by `TestServer.props`. The items are made the way a player makes them (the grid, the
   gestures, the release's own network requests), and the run stops if the release does not read an item back as its inputs say.
 - **Run it by hand**, once per release: `dotnet run --project CurioCatalogue.GoldenCapture` (about 40 s). It makes the items, lays

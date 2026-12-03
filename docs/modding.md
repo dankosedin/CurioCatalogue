@@ -163,6 +163,12 @@ In this order:
   unless the JSON sets one (RecipeLoader.cs:124#recipe.Name), and every recipe expanded from it keeps it
   (RecipeBase.cs:388#recipeBase.Name): find a file's recipes by `Name`. A file's recipe with `enabled: false` is never registered
   (RecipeLoader.cs:115#Enabled).
+- **A registered recipe has no named wildcards left** (M1 of the recipes plan, 03.12.2026): every named `*` and placeholder is
+  expanded at load into one recipe per variant (RecipeBase.cs:222#GenerateRecipesForAllIngredientCombinations), a tags-only
+  ingredient too when that gives at most 10 recipes (RecipeBase.cs:996#COMBINATORIAL_LIMIT). Patterns left: an unnamed `*` and a
+  tags-only ingredient. One written recipe can so become 140 (`bellows-small`); its copies keep the `Name`.
+- **Ingredients can match by tags** (`tags: ["tool-saw"]`, `{ anyOf: [...] }`), with or without a code
+  (CraftingRecipeIngredient.cs:314#SatisfiesAsIngredient). Vanilla tools in recipes are mostly tags; 40% of grid recipes have a tool.
 - The handbook shows the grid recipes of one `recipeGroup` as one slideshow (ours: 1 making, 2 switching the mode, 3 recharging, 4 album, 5 recolouring, 6 aging; see `docs/domain.md`).
 
 ## Handbook
@@ -172,7 +178,13 @@ In this order:
 - **A handbook page exists only for what is in the creative inventory** (or has `handbook: { include: true }`; vsapi Collectible.cs:2474#GetHandBookStacks). A variant left out of `creativeinventory` has no page: pressing H over it, or a link to it, opens the handbook's main page instead, with no error in the log (`aged-*` books, found 30.10.2026; `AssetsTests.Every_book_is_in_the_creative_inventory` guards ours). The creative inventory is the only thing that decides which pages exist, so a variant listed there has a page of its own; `groupBy` does not fold the list. Vanilla does the same with its 29 book colours.
 - **`handbook: { include: true }` keeps a page for an item that is in no creative tab** (checked 16.11.2026, F3; vsapi Collectible.cs:2474#GetHandBookStacks). It sits in the item type's `attributes`, so every variant of a variant group has it, and each variant gets its own page (ours: the three lists of `invoice.json`, `creativeinventory` removed). The method uses the client API only for creative stacks, so the server can ask every item for its page with `GetHandBookStacks(null)`: `CreativeInventoryTests.Every_list_and_every_book_has_exactly_one_handbook_page`. What stays a game check: a page's content and the links to it.
 - Own items can add to their page via `ICustomHandbookPageContent.OnHandbookPageComposed`. A button on *every* item's page would need a
-  Harmony patch of `CollectibleBehaviorHandbookTextAndExtraInfo.GetHandbookInfo`.
+  Harmony patch of `CollectibleBehaviorHandbookTextAndExtraInfo.GetHandbookInfo` (public, virtual; the client gives every
+  collectible this behavior, SurvivalHandbook.cs:146#bh; the game ships `Lib/0Harmony.dll`).
+- **An item page is built each time it is opened** (GuiHandbookItemStackPage.cs:119#GetHandbookInfo), not cached.
+- **"Created by", Crafting:** one slideshow per `recipeGroup` of the recipes that make the stack (CollectibleBehaviorHandbookTextAndExtraInfo.cs:2217#grouped).
+  It shows the next recipe every second and stops while the mouse is over it (SlideshowGridRecipeTextComponent.cs:179#currentItemIndex);
+  the recipe it shows is public (SlideshowGridRecipeTextComponent.cs:29#CurrentVisibleRecipe). Smithing is one line per recipe;
+  its count of ingots is `ceil(voxels / VoxelCountForHandbook)` (CollectibleBehaviorHandbookTextAndExtraInfo.cs:1801#smithStack.StackSize; an ingot 42).
 - "Ingredient for" first looks pages up in `FastSearchRecipesByIngredient`, whose entries merge ingredients that differ only in
   attributes and keep the last recipe's attributes in the sample; `HandbookIndexFix` gives them a sample without attributes on the
   client. Replace that sample, never change it: on the client it is the last ingredient's own stack (see the comment there).

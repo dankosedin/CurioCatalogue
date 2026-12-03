@@ -44,7 +44,7 @@ may run on Sonnet without the context of earlier sessions: the plan and the docs
 - Only this step. A new idea, a bug or a smell outside the step: mention it at the end as a proposed line for `ROADMAP.md` or the
   plan; do not fix it now.
 - Follow `docs/critical.md` (always loaded). Tests come with code changes; a test meant to catch a mistake is checked by a mutation
-  (break the thing, see the test fail, restore).
+  (`docs/mutation.md`: Stryker for code under unit tests; by hand, i.e. break the thing, see the test fail, restore, for the rest).
 - Build and test as `docs/development.md` and `docs/tests.md` say, and report the real result. A red test is reported with its output, not hidden.
 - A change that lands in a big file or class (several hundred lines, or several jobs in one place): before adding code there,
   consider splitting that file or class into smaller ones, one job each (principle 8 in `docs/architecture.md`). The split is not

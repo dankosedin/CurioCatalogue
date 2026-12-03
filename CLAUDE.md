@@ -27,6 +27,7 @@ Steps of the open plans are taken one per session with the project skill `/step 
 | `docs/modding.md` | before changing any code or JSON asset: the sections the change touches | the game surprises you (checked in game or found in vsapi/vssurvivalmod) |
 | `docs/development.md` | before building, running, committing | build, launch profiles or the game version update change |
 | `docs/tests.md` | before writing or changing a test | a test project, a fixture or a test convention changes |
+| `docs/mutation.md` | before checking a test by a mutation and before marking a survivor | the mutation script, its config or scope change; a new kind of equivalent mutant or noise appears |
 | `docs/test-server.md` | before changing the test server fixture; when a server test behaves strangely | the engine surprises you inside the tests |
 | `docs/releasing.md` | before opening a PR, merging or releasing; the ModDB page | the branch flow, CI or the release steps change |
 | `docs/screenshots.md`, `tools/studio/README.md` | before taking screenshots (gallery, README) or item icons; the README is the steps for a person, give it to whoever shoots | the game surprises you while shooting; the README with any change of the studio, the macros or `tools/screenshots.ps1` |

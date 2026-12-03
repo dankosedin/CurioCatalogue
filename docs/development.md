@@ -114,6 +114,8 @@ Python and Node are not required; scripts are PowerShell (or Perl from Git for W
 - `tools/coverage.ps1` measures line coverage by all four test projects (coverlet) and writes a table per source file into
   `TestResults/coverage/report.md` (git-ignored): unit and server tests apart, and the lines no test runs. For the server tests it copies
   `VintagestoryAPI.dll` into the mod's output for the run (coverlet must resolve it; the game does not load it from there). About 2 minutes.
+- `tools/mutation.ps1` mutates the core, PageGen and the mod's adapters (Stryker.NET) and lists what the unit tests let survive;
+  how to read it: `docs/mutation.md`.
 - `tools/check-refs.ps1` checks every reference into the game source (`File.cs:line#Symbol`, see `docs/modding.md`): the symbol
   must be on that line at the game version in `modinfo.json`. It reads the clones named by `VINTAGE_STORY_SRC` (see
   `docs/onboarding.md`) at their "Updated to Version X" commits, without checking anything out. `-GameVersion x.y.z` checks another version.

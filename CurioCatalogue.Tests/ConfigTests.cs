@@ -1,12 +1,19 @@
 namespace CurioCatalogue.Tests;
 
-/// <summary>A hand-edited config is put right on load, with a line in the log for each correction (code review 28.10.2026).</summary>
+/// <summary>A hand-edited config is put right on load, with a line in the log for each correction (code review 28.10.2026).
+/// The admin reads those lines, so they are checked word for word.</summary>
 public class ConfigTests
 {
     [Fact]
-    public void Defaults_need_no_correction()
+    public void Defaults_are_the_documented_ones_and_need_no_correction()
     {
-        Assert.Empty(new CurioCatalogueConfig().Correct());
+        // The guide's config section names these defaults (docs/guide/README.md, Configuration).
+        var config = new CurioCatalogueConfig();
+
+        Assert.Equal((32, 500, false, false), (config.MaxSheets, config.SoftEntryLimit, config.ConsumeSheets, config.Diagnostics));
+        Assert.Equal(["durability"], config.ExtraIgnoredAttributes);
+        Assert.Equal(["tapestries"], config.Collections.Keys);
+        Assert.Empty(config.Correct());
     }
 
     [Fact]
@@ -17,9 +24,8 @@ public class ConfigTests
         var fixes = config.Correct();
 
         Assert.Equal((1, 1), (config.MaxSheets, config.SoftEntryLimit));
-        Assert.Equal(2, fixes.Count);
-        Assert.Contains(fixes, f => f.Contains("MaxSheets"));
-        Assert.Contains(fixes, f => f.Contains("SoftEntryLimit"));
+        Assert.Equal(["MaxSheets 0 is below 1, using 1", "SoftEntryLimit -5 is below 1, using 1"], fixes);
+        Assert.Empty(new CurioCatalogueConfig { MaxSheets = 1, SoftEntryLimit = 1 }.Correct());
     }
 
     [Fact]
@@ -35,11 +41,25 @@ public class ConfigTests
 
         var fixes = config.Correct();
 
-        Assert.Equal(4, fixes.Count);
+        Assert.Equal([
+            "ExtraIgnoredAttributes is null, using an empty list",
+            "Collections.tapestries.Exclude is null, using an empty list",
+            "Collections.tapestries.Add is null, using an empty list",
+            "Collections.ores is null, using the defaults",
+        ], fixes);
         Assert.Empty(config.ExtraIgnoredAttributes);
         Assert.Empty(config.Collections["tapestries"].Exclude);
         Assert.Empty(config.Collections["tapestries"].Add);
         Assert.False(config.Collections["ores"].Disabled);
+    }
+
+    [Fact]
+    public void Missing_collections_become_none()
+    {
+        var config = new CurioCatalogueConfig { Collections = null! };
+
+        Assert.Equal(["Collections is null, using none"], config.Correct());
+        Assert.Empty(config.Collections);
     }
 
     [Fact]
@@ -52,7 +72,10 @@ public class ConfigTests
 
         var fixes = config.Correct();
 
-        Assert.Equal(2, fixes.Count);
+        Assert.Equal([
+            "Collections.tapestries.Exclude has an empty entry (null), dropped",
+            "Collections.tapestries.Add has an empty entry (null), dropped",
+        ], fixes);
         Assert.Equal(["aid-*"], config.Collections["tapestries"].Exclude);
         Assert.Empty(config.Collections["tapestries"].Add);
     }
@@ -60,17 +83,47 @@ public class ConfigTests
     [Fact]
     public void The_tapestry_settings_of_0_1_move_into_the_collections_section_and_are_cleared()
     {
-        var config = new CurioCatalogueConfig { TapestryExclude = ["aid-*"], TapestryAdd = ["mymod-banner"] };
+        var config = new CurioCatalogueConfig { TapestryExclude = ["aid-*", "symptoms*"], TapestryAdd = ["mymod-banner", "mymod-pennant"] };
         config.Collections["tapestries"].Exclude = ["glider*"];
+        config.Collections["tapestries"].Add = ["mymod-flag"];
 
         var moved = config.MoveLegacy();
 
-        Assert.Equal(2, moved.Count);
-        Assert.Equal(["glider*", "aid-*"], config.Collections["tapestries"].Exclude);
-        Assert.Equal(["mymod-banner"], config.Collections["tapestries"].Add);
+        Assert.Equal([
+            "TapestryExclude [aid-*, symptoms*] moved to Collections.tapestries.Exclude",
+            "TapestryAdd [mymod-banner, mymod-pennant] moved to Collections.tapestries.Add",
+        ], moved);
+        Assert.Equal(["glider*", "aid-*", "symptoms*"], config.Collections["tapestries"].Exclude);
+        Assert.Equal(["mymod-flag", "mymod-banner", "mymod-pennant"], config.Collections["tapestries"].Add);
         Assert.Null(config.TapestryExclude);
         Assert.Null(config.TapestryAdd);
         Assert.Empty(config.MoveLegacy()); // once
+    }
+
+    [Fact]
+    public void The_tapestry_settings_of_0_1_move_into_a_section_that_is_null_or_has_null_lists()
+    {
+        // MoveLegacy runs before Correct, so it meets a hand-edited file as it is.
+        var nullSection = new CurioCatalogueConfig { Collections = new() { ["tapestries"] = null! }, TapestryExclude = ["aid-*"] };
+        var nullLists = new CurioCatalogueConfig { TapestryExclude = ["aid-*"], TapestryAdd = ["mymod-banner"] };
+        nullLists.Collections["tapestries"].Exclude = null!;
+        nullLists.Collections["tapestries"].Add = null!;
+
+        Assert.Single(nullSection.MoveLegacy());
+        Assert.Equal(2, nullLists.MoveLegacy().Count);
+
+        Assert.Equal(["aid-*"], nullSection.Collections["tapestries"].Exclude);
+        Assert.Equal(["aid-*"], nullLists.Collections["tapestries"].Exclude);
+        Assert.Equal(["mymod-banner"], nullLists.Collections["tapestries"].Add);
+    }
+
+    [Fact]
+    public void Without_the_settings_of_0_1_nothing_is_added()
+    {
+        var config = new CurioCatalogueConfig { Collections = [] };
+
+        Assert.Empty(config.MoveLegacy());
+        Assert.Empty(config.Collections); // no section made for tapestries
     }
 
     [Fact]

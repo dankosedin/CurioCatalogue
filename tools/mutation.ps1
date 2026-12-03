@@ -83,6 +83,8 @@ try {
             $file = $property.Name -replace '\\', '/'
             $at = $file.IndexOf("/$($target.Source)/")
             if ($at -ge 0) { $file = $file.Substring($at + $target.Source.Length + 2) }
+            # Stryker lists every file it compiled, the ones outside "mutate" with only ignored mutants: keep the scope's.
+            if ($file -notmatch $target.Scope) { continue }
             $count = @{}
             foreach ($m in $property.Value.mutants) {
                 $count[$m.status]++
@@ -113,8 +115,21 @@ try {
             $details += @($list | ForEach-Object Text)
         }
         # Stryker drops every mutation of a method where one of them does not compile ("Safe Mode"): those methods go unchecked.
-        $unsafe = @(Select-String -Path $log -Pattern 'Safe Mode! Stryker will remove all mutations in (\S+)' |
-            ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique)
+        # The log names the file in the warning before each such line; methods of files outside the scope are left out.
+        $unsafe = @()
+        $inFile = $null
+        foreach ($line in Get-Content -Encoding UTF8 $log) {
+            if ($line -match 'An unidentified mutation in (.+?) resulted in a compile error') {
+                $inFile = $Matches[1] -replace '\\', '/'
+                $at = $inFile.IndexOf("/$($target.Source)/")
+                if ($at -ge 0) { $inFile = $inFile.Substring($at + $target.Source.Length + 2) }
+            }
+            elseif ($line -match 'Safe Mode! Stryker will remove all mutations in (\S+)') {
+                $method = $Matches[1]
+                if ($inFile -match $target.Scope) { $unsafe += "$method ($inFile)" }
+            }
+        }
+        $unsafe = @($unsafe | Sort-Object -Unique)
         if ($unsafe.Count -gt 0) { $details += '', "## $($name): methods not mutated (Safe Mode)", '', ($unsafe -join ', ') }
     }
 

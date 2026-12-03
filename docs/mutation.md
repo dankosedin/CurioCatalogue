@@ -38,11 +38,13 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
 
 ## Reading `report.md`
 
-- The table: per project and file. **Score** = detected (killed or timed out) out of detected, survived and uncovered.
+- The table: per project and file, only the files of the project's scope (Stryker's own report lists every file it compiled).
+  **Score** = detected (killed or timed out) out of detected, survived and uncovered.
 - **Survived:** tests run the line and stay green. **No coverage:** no test of that project runs it. Both are listed as
   `File.cs:line [mutator] replacement`, paths relative to the mutated project. The HTML report shows them in the source.
 - **Ignored** is not checked: cut by the config, by a disable comment, outside the scope, or inside a block already removed.
-- **Compile error** is a mutant that does not compile. **Safe Mode** methods, listed at the end, lost *all* their mutants to
+- **Compile error** is a mutant that does not compile. **Safe Mode** methods, listed at the end with their files (of the
+  scope only), lost *all* their mutants to
   one such error: for them the score says nothing, check by hand.
 
 ## A survivor has one of three outcomes
@@ -56,7 +58,9 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
    ```
    The mutator is Stryker's short name, mostly the first word of the one in the report (`Equality`, `Statement`, `String`).
    Not always: `Min() to Max()` (also `Math.Min`) is `Linq`, `??=` is `Assignment`, `Null coalescing` is `NullCoalescing`.
-   Check that the next run lists the mutant as ignored: its reason appears in `run.log` with the count it ignored.
+   Several in one comment: `// Stryker disable once Equality,Conditional : …`.
+   Check that the next run lists the mutant as ignored: its reason is the mutant's `statusReason` in
+   `<project>/reports/mutation-report.json` (and in the HTML report), not in `run.log`.
    - `disable once` covers the next statement or member. A mutant inside a lambda of a fluent chain is not reached by a comment
      in the chain: take the line out into a statement of its own (a local function), or wrap it in `// Stryker disable <Mutator>`
      … `// Stryker restore <Mutator>`.
@@ -68,8 +72,9 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
      reader treats like any unknown value (X3b, 03.12.2026); a null (or a guard against one) that comes only together with an
      error already added, where any error drops the whole result (the definitions' reader); a `catch` kept as a guard that
      no input reaches (say which inputs were tried); `Block` of a `catch` is disabled by a comment before the `try`, as a
-     comment inside the `catch` does not reach it (X4a, 04.12.2026).
-   - `run.log` shows a reason up to the end of its first line: put the gist there.
+     comment inside the `catch` does not reach it (X4a, 04.12.2026); the order of a sort that only makes the bytes stable
+     (any fixed order does; X4c, 04.12.2026).
+   - The report keeps a reason up to the end of its first line: put the gist there.
    - A disable comment is a claim, and it hides the mutant from the tests: check it before writing it. A fallback "that always
      matches" did not (`StripOuter(…, "li")`, X3b): the run without the comment showed it.
    - `disable once` covers *every* mutant of that mutator in the statement, the ones tests kill too. Take the equivalent part

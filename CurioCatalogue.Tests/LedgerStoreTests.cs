@@ -75,6 +75,28 @@ public class LedgerStoreTests
 
         Assert.Equal("", back.Name);
         Assert.True(back.IsEmpty);
+        Assert.Null(book.Attributes.GetTreeAttribute(LedgerStore.RootKey)["name"]); // not even an empty one
+    }
+
+    [Fact]
+    public void The_name_and_the_collection_id_read_cheaply()
+    {
+        // For the item's name shown every frame: no entries read.
+        var album = AlbumItem();
+        store.WriteAlbum(album, new Album("tapestries", null, Album.NoneCollected, [], 3, "Мої гобелени"));
+        var unnamed = new ItemStack(ledgerItem);
+        store.WriteLedger(unnamed, Ledger.Empty(LedgerMode.Types, 8));
+        var blank = new ItemStack(ledgerItem);
+
+        Assert.Equal(("Мої гобелени", "tapestries"), (LedgerStore.ReadName(ThroughBytes(album)), LedgerStore.ReadCollectionId(ThroughBytes(album))));
+        Assert.Equal(("", ""), (LedgerStore.ReadName(unnamed), LedgerStore.ReadCollectionId(unnamed)));
+        Assert.Equal(("", ""), (LedgerStore.ReadName(blank), LedgerStore.ReadCollectionId(blank)));
+    }
+
+    [Fact]
+    public void An_album_is_not_read_as_a_ledger()
+    {
+        Assert.Throws<ArgumentException>(() => store.ReadLedger(AlbumItem(), LedgerMode.Album));
     }
 
     [Fact]
@@ -161,6 +183,7 @@ public class LedgerStoreTests
         Assert.Null(root["entries"]); // nothing missing is stored
         Assert.Null(root.GetTreeAttribute("album")["members"]); // no snapshot
         Assert.Null(root.GetTreeAttribute("album").GetString("level")); // "none chosen" is no level
+        Assert.Equal("", store.ReadAlbum(one).Name);
     }
 
     [Fact]
@@ -225,7 +248,7 @@ public class LedgerStoreTests
     public void Album_item_without_our_data_is_an_empty_album_of_no_collection()
     {
         var back = store.ReadAlbum(AlbumItem());
-        Assert.Equal(("", 0, true), (back.CollectionId, back.Sheets, back.IsEmpty));
+        Assert.Equal(("", 0, "", true), (back.CollectionId, back.Sheets, back.Name, back.IsEmpty));
     }
 
     // --- Format version ---
@@ -277,10 +300,13 @@ public class LedgerStoreTests
         store.WriteLedger(current, Ledger.Empty(LedgerMode.Types, 2));
         var unversioned = new ItemStack(ledgerItem); // before versions, or without our data at all
         unversioned.Attributes.GetOrAddTreeAttribute(LedgerStore.RootKey).SetInt("sheets", 2);
+        var newest = AlbumItem(); // the newest version this build writes
+        store.WriteAlbum(newest, new Album("tapestries", null, Album.NoneCollected, [], 3));
         var newer = current.Clone();
         newer.Attributes.GetTreeAttribute(LedgerStore.RootKey).SetInt("v", LedgerStore.Version + 1);
 
         Assert.False(LedgerStore.IsNewer(current));
+        Assert.False(LedgerStore.IsNewer(newest));
         Assert.False(LedgerStore.IsNewer(unversioned));
         Assert.False(LedgerStore.IsNewer(new ItemStack(ledgerItem)));
         Assert.False(LedgerStore.IsNewer(null));

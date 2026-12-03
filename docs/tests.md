@@ -23,6 +23,9 @@ in `docs/test-server.md`.
   collectibles' protected `api` field.
 - `AssetsTests` checks the asset traps of `docs/critical.md` (JSON parses, lang keys and braces, `game:` in recipes, comments in
   recipe arrays) without starting the game. A new trap of this kind gets a test there.
+- `GuideTests` checks the config section of both guides (`docs/guide/`) against `CurioCatalogueConfig` and `CollectionSettings`:
+  a bullet per setting, the settings of a collection in the `Collections` bullet, and no unknown setting named anywhere in the
+  guide. So a PascalCase word in backticks in a guide is read as a setting.
 - Concrete game classes without virtual members (e.g. `ModSystemBlockReinforcement`) cannot be mocked: wrap them behind a small
   interface of our own.
 

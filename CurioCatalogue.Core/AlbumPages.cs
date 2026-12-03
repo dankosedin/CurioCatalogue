@@ -63,24 +63,25 @@ public sealed class AlbumPages
         var groups = level.Groups(layout);
         var dims = collection.Definition.Dimensions.ToDictionary(d => d.Code);
         var boxes = groups.Select(g => GroupMeasure.Measure(collection, dims, layout, g, metrics)).ToList();
+        // Stryker disable once Linq : the largest of the same numbers, whichever end the metrics' width is put at
         int width = boxes.Select(b => b.Width).Append(metrics.Width).Max();
         // A picture in the middle of its frame; members in order and tables at its top left, by their headings (L11, the author:
         // the butterflies' species looked right so).
         int? centre = layout.Arrange is Arrangement.Shape ? metrics.Cell : null;
 
         DimensionDef? tabDim = layout.GroupBy.Count > 0 && dims[layout.GroupBy[0]] is { NameKey: not null } or { Tabs: true } ? dims[layout.GroupBy[0]] : null;
-        string? TabOf(MemberGroup g) => tabDim == null ? null : g.Values[0];
-
         // Tabs only when everything does not fit one page as it is.
         var together = Paginator.Paginate(boxes, width, metrics, _ => null);
         if (tabDim == null || together.Count < 2) return new AlbumPages(together, [], width, null, centre);
 
+        static string TabOf(MemberGroup g) => g.Values[0];
         var pages = Paginator.Paginate(boxes, width, metrics, TabOf);
         var tabs = groups
-            .GroupBy(g => TabOf(g)!)
+            .GroupBy(TabOf)
             .Select(t =>
             {
-                bool Has(AlbumPage p) => p.Groups.Any(b => TabOf(b.Group) == t.Key);
+                // A page holds the groups of one tab (Paginate starts a page when the tab changes), and never none.
+                bool Has(AlbumPage p) => TabOf(p.Groups[0].Group) == t.Key;
                 return new AlbumTab(t.Key, pages.FindIndex(Has), pages.Count(Has), t.ToList());
             })
             .ToList();

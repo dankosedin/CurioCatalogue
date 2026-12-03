@@ -62,7 +62,12 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
      … `// Stryker restore <Mutator>`.
    - Kinds met so far: a `break` whose removal only adds steps that change nothing (a take of 0); a cache (`??=`); `First()`
      where the element always exists (checked by `CollectionChecks`); an early return the end of the method repeats; a format
-     that equals the default (`"R"`); a branch that an invariant of the data never reaches (say which).
+     that equals the default (`"R"`); a branch that an invariant of the data never reaches (say which); `+` to `-` of an
+     offset that is always 0, `*` to `/` by a constant 1; `Max()` of the same numbers in another order (X3, 03.12.2026).
+   - `disable once` covers *every* mutant of that mutator in the statement, the ones tests kill too. Take the equivalent part
+     out into a statement of its own first (`Slideshow.Tick`: `passed`), so the rest of the line stays mutated.
+   - A guard that a called method repeats (`if (page.Count > 0) NewPage()`, where `NewPage` does nothing on an empty page)
+     is redundant code, not an equivalent mutant: remove the outer one (X3).
 
 A survivor that shows a **real bug** (behaviour the player would see) goes to the author; it is not fixed on the way.
 

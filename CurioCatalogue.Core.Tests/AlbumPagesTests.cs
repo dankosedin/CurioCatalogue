@@ -453,6 +453,24 @@ public class AlbumPagesTests
         Assert.Equal(1, iron.Groups[0].CollectedCount(ImmutableHashSet.Create("poor-iron-basalt", "poor-tin-basalt")));
     }
 
+    [Fact]
+    public void A_tab_of_several_groups_is_complete_only_when_all_of_them_are()
+    {
+        // By ore, then grade: the copper tab has a group of poor copper and one of rich.
+        var definition = CrystalsDefinition with
+        {
+            Levels = CrystalsDefinition.Levels
+                .Select(l => l.Id != "all" ? l : l with { Layouts = [.. l.Layouts, new LayoutDef("by-ore-grade", ["ore", "grade"], new Arrangement.InOrder())] })
+                .ToList(),
+        };
+        var copper = Pages(Built(definition, CrystalPoints), "all", "by-ore-grade", Metrics(40, 30)).Tabs.Single(t => t.Value == "copper");
+        var poor = ImmutableHashSet.Create("poor-copper-granite", "poor-copper-basalt", "poor-copper-slate");
+
+        Assert.Equal(2, copper.Groups.Count);
+        Assert.False(copper.IsComplete(poor));
+        Assert.True(copper.IsComplete(poor.Union(["rich-copper-granite", "rich-copper-basalt", "rich-copper-slate"])));
+    }
+
     // --- Search and turning to a member ---
 
     [Fact]
@@ -466,7 +484,9 @@ public class AlbumPagesTests
         Assert.Equal(1, pages.NextPageWith(Tin, 1));
         Assert.Equal(2, pages.NextPageWith(m => m.Values["ore"] != "tin", 0));
         Assert.Null(pages.NextPageWith(_ => false, 0));
+        Assert.Equal(1, pages.NextPageWith(m => m.Id == "rich-tin-basalt", 0)); // one match among the page's members
         Assert.Equal(2, pages.PageOf("poor-iron-basalt"));
+        Assert.Equal(0, pages.PageOf("poor-copper-granite"));
         Assert.Null(pages.PageOf("rich-iron-basalt"));
     }
 
@@ -541,5 +561,96 @@ public class AlbumPagesTests
             copper.Headings.Where(h => h.Dimension.Code == "grade").OrderBy(h => h.Y).Select(h => h.Value));
         // The group's members take the same order as the rows.
         Assert.Equal("trace", copper.Group.Members.Last().Values["grade"]);
+    }
+
+    // --- Pages to their edges (mutation, X3): groups that just fit, and groups cut over pages ---
+
+    /// <summary>Groups `a`, `b`, … of members in order, as many members as <paramref name="sizes"/> says; each group has a heading.</summary>
+    private static DefinedCollection Groups(int[] sizes)
+    {
+        var groups = sizes.Select((size, i) => (Name: ((char)('a' + i)).ToString(), Size: size)).ToArray();
+        return Built(
+            new CollectionDefinition("groups", [new DimensionDef("g", []), new DimensionDef("n", [])],
+                [new LevelDef("all", ["n"], new Dictionary<string, Drop> { ["g"] = Drop.Any },
+                    [new LayoutDef("groups", ["g"], new Arrangement.InOrder())])],
+                [], []),
+            from g in groups
+            from j in Enumerable.Range(1, g.Size)
+            let n = $"{g.Name}{j:00}"
+            select new SourcePoint(n, V(("g", g.Name), ("n", n)), new ItemKey(CollectibleKind.Item, "game:" + n, ""), n));
+    }
+
+    /// <summary>Each page's groups as "name:x,y,width×height", a part after the first marked "+"; pages split by " | ".</summary>
+    private static string Layout(AlbumPages pages) =>
+        string.Join(" | ", pages.Pages.Select(p => string.Join(" ", p.Groups.Select(g =>
+            $"{g.Group.Values[0]}{(g.Continued ? "+" : "")}:{g.X},{g.Y},{g.Width}x{g.Height}"))));
+
+    // A cell 10, a heading 5, a gap 2; a page 59 wide holds 5 cells a line: 1 member is 10×15, 3 are 30×15, 11 are 4 + 4 + 3
+    // (40×35), 16 are four lines of 4 (40×45).
+    [Theory]
+    [InlineData(new[] { 3, 2, 11 }, 52, 52, "a:0,0,30x15 b:32,0,20x15 c:0,17,40x35")] // a line to its last unit, a page to its last unit
+    [InlineData(new[] { 3, 11 }, 52, 35, "a:0,0,30x15 | b:0,0,40x35")] // as high as a page: never cut, on the next page whole
+    [InlineData(new[] { 1, 16 }, 59, 35, "a:0,0,10x15 b:0,17,40x15 | b+:0,0,40x35")] // cut under the line it would stand beside; three lines fill a page
+    [InlineData(new[] { 1, 16 }, 59, 30, "a:0,0,10x15 | b:0,0,40x25 | b+:0,0,40x25")] // no room for a line under the first: from the next page
+    [InlineData(new[] { 16 }, 59, 30, "a:0,0,40x25 | a+:0,0,40x25")] // cut from the top of a page
+    [InlineData(new[] { 16, 1 }, 59, 30, "a:0,0,40x25 | a+:0,0,40x25 b:45,0,10x15")] // the next group beside the last part (moved by the frames' share)
+    [InlineData(new[] { 16 }, 59, 12, "a:0,0,40x15 | a+:0,0,40x15 | a+:0,0,40x15 | a+:0,0,40x15")] // a line taller than a page: one a page
+    [InlineData(new[] { 1, 1 }, 59, 12, "a:0,0,10x15 | b:0,0,10x15")] // a group of one line taller than a page: whole, a page each
+    public void Groups_fill_a_line_and_a_page_to_the_last_unit_and_one_larger_than_a_page_is_cut_by_lines(int[] sizes, int width, int height, string layout)
+    {
+        Assert.Equal(layout, Layout(Pages(Groups(sizes), "all", "groups", Metrics(width, height))));
+    }
+
+    [Fact]
+    public void A_part_of_a_picture_with_no_piece_in_it_stands_as_it_is()
+    {
+        // A picture of pieces at (1, 1) and (1, 3): its middle line has none. A page holds its heading and one line.
+        var gap = Built(Tapestries.Definition, [Piece("top", "gap", 1, 1), Piece("bottom", "gap", 1, 3)]);
+
+        var pages = Pages(gap, "pieces", "pictures", Metrics(10, 15));
+
+        Assert.Equal([1, 0, 1], pages.Pages.Select(p => p.Groups.Single().Cells.Count).ToArray());
+        Assert.Equal(new Box(0, 0, 10, 15), pages.Pages[1].Groups.Single().Frame);
+    }
+
+    [Fact]
+    public void A_table_s_rows_headed_by_icons_are_a_cell_wide()
+    {
+        // By ore, rocks (icons) as rows, grades (words) as columns: copper is 10 + 2 × 10 wide, not 30 + 2 × 10.
+        var definition = CrystalsDefinition with
+        {
+            Levels = CrystalsDefinition.Levels
+                .Select(l => l.Id != "all" ? l : l with { Layouts = [new LayoutDef("by-ore", ["ore"], new Arrangement.Table("rock", "grade"))] })
+                .ToList(),
+        };
+        var copper = Pages(Built(definition, CrystalPoints), "all", "by-ore", Metrics(200, 200)).Pages[0].Groups.Single(g => g.Group.Values[0] == "copper");
+
+        Assert.Equal(30, copper.Width);
+        Assert.All(copper.Headings.Where(h => h.Dimension.Code == "rock"), h => Assert.Equal(10, h.Width));
+    }
+
+    [Fact]
+    public void A_group_with_no_heading_is_as_narrow_as_its_cells()
+    {
+        var group = Pages(Numbers(1), "all", "order", Metrics(120, 1000, minGroupWidth: 25)).Pages.Single().Groups.Single();
+
+        Assert.Equal(10, group.Width);
+    }
+
+    [Fact]
+    public void A_group_moved_takes_its_cells_and_headings_and_leaves_its_frame()
+    {
+        var member = Crystals.Level("all")!.Find("poor-copper-granite")!;
+        var grade = Crystals.Definition.Dimensions.Single(d => d.Code == "grade");
+        var box = new GroupBox(Crystals.Level("all")!.Groups(Crystals.Level("all")!.Layouts[0])[0], false, 1, 2, 30, 20, 5,
+            [new PlacedMember(member, 3, 4)], [new PlacedHeading(grade, "poor", 5, 6, 7, 8)], new Box(1, 2, 30, 20));
+
+        var moved = box.Shifted(10, 100);
+
+        Assert.Equal((11, 102), (moved.X, moved.Y));
+        Assert.Equal((13, 104), (moved.Cells[0].X, moved.Cells[0].Y));
+        Assert.Equal((15, 106, 7, 8), (moved.Headings[0].X, moved.Headings[0].Y, moved.Headings[0].Width, moved.Headings[0].Height));
+        Assert.Equal(box.Frame, moved.Frame);
+        Assert.Equal((31, 22), (moved.Frame.Right, moved.Frame.Bottom));
     }
 }

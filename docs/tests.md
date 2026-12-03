@@ -183,10 +183,11 @@ what players have (plan `docs/archive/plans-0.2/2026-11-04-backward-compat.md`).
   `VintageStory-Fixtures\<version>\` at once, as the backup of the fixture.
 - **Its build** downloads the release zip into `obj/release/` and checks its hash; a zip that does not match is deleted, so the next
   build downloads it again. It shares the fixture's files named in `TestServer.Game.props` (they use the game's types only):
-  after a change to one of them, `dotnet build CurioCatalogue.GoldenCapture` checks that the capture still compiles.
-- **Why `dotnet test` and CI skip it:** it is in `curiocatalogue.sln` without a Build entry, so `dotnet build` and `dotnet test` of the
-  solution never build it: its build downloads the release, and a set is made once, not on every run. The sets it made are read by
-  the server tests (`UpgradeTests`), which CI runs.
+  after a change to one of them, `dotnet build CurioCatalogue.GoldenCapture` checks that the capture still compiles; CI does
+  the same on every run (`docs/releasing.md`). A build does not show a break at run time (a recipe the release names otherwise).
+- **Why `dotnet test` skips it:** it is in `curiocatalogue.sln` without a Build entry, so `dotnet build` and `dotnet test` of the
+  solution never build it: its build downloads the release, and a set is made once, not on every run. CI builds it by name and
+  never runs it. The sets it made are read by the server tests (`UpgradeTests`), which CI runs.
 
 **At each release** (the process for every later plan):
 

@@ -63,11 +63,16 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
    - Kinds met so far: a `break` whose removal only adds steps that change nothing (a take of 0); a cache (`??=`); `First()`
      where the element always exists (checked by `CollectionChecks`); an early return the end of the method repeats; a format
      that equals the default (`"R"`); a branch that an invariant of the data never reaches (say which); `+` to `-` of an
-     offset that is always 0, `*` to `/` by a constant 1; `Max()` of the same numbers in another order (X3, 03.12.2026).
+     offset that is always 0, `*` to `/` by a constant 1; `Max()` of the same numbers in another order (X3, 03.12.2026);
+     `?? ""` where a library never gives null (say how it was checked: a probe test, run and deleted); a default that the
+     reader treats like any unknown value (X3b, 03.12.2026).
+   - A disable comment is a claim, and it hides the mutant from the tests: check it before writing it. A fallback "that always
+     matches" did not (`StripOuter(…, "li")`, X3b): the run without the comment showed it.
    - `disable once` covers *every* mutant of that mutator in the statement, the ones tests kill too. Take the equivalent part
      out into a statement of its own first (`Slideshow.Tick`: `passed`), so the rest of the line stays mutated.
    - A guard that a called method repeats (`if (page.Count > 0) NewPage()`, where `NewPage` does nothing on an empty page)
-     is redundant code, not an equivalent mutant: remove the outer one (X3).
+     is redundant code, not an equivalent mutant: remove the outer one (X3). So is `next < 0 ? count : next` after a search
+     that returns -1: let the search return the count (`Description.IndexOfHeading`, X3b).
 
 A survivor that shows a **real bug** (behaviour the player would see) goes to the author; it is not fixed on the way.
 

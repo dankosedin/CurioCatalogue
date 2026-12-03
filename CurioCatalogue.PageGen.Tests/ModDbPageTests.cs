@@ -5,10 +5,10 @@ namespace CurioCatalogue.PageGen.Tests;
 /// <summary>The generator on small descriptions that keep the contract, and on descriptions that break it one way at a time.</summary>
 public class ModDbPageTests
 {
-    const string Raw = "https://raw.githubusercontent.com/dankosedin/CurioCatalogue/v9.9.9/";
-    const string Blob = "https://github.com/dankosedin/CurioCatalogue/blob/v9.9.9/";
+    internal const string Raw = "https://raw.githubusercontent.com/dankosedin/CurioCatalogue/v9.9.9/";
+    internal const string Blob = "https://github.com/dankosedin/CurioCatalogue/blob/v9.9.9/";
 
-    static string Template()
+    internal static string Template()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "docs", "moddb", "template.html"))) dir = dir.Parent;
@@ -27,7 +27,7 @@ public class ModDbPageTests
     const string GuideUk = "# Посібник\n\n## Як почати\n\n## Колекції\n\nТекст.\n";
 
     /// <summary>A description in docs/moddb/: head, then the sections with a line of text each; "What's inside" with its list, "Collections" with the deep link into the guide, "Credits" with <paramref name="subs"/> subsections.</summary>
-    static string Doc(string lang, Func<string, string>? edit = null, int items = 6, int subs = 1, string head = "")
+    internal static string Doc(string lang, Func<string, string>? edit = null, int items = 6, int subs = 1, string head = "")
     {
         bool en = lang == "en";
         var sb = new System.Text.StringBuilder();
@@ -60,7 +60,7 @@ public class ModDbPageTests
         return edit == null ? text : edit(text);
     }
 
-    static PageInput Input(string? en = null, string? uk = null, string? template = null, bool links = false, string? guideEn = null) => new()
+    internal static PageInput Input(string? en = null, string? uk = null, string? template = null, bool links = false, string? guideEn = null) => new()
     {
         DescriptionEn = en ?? Doc("en"),
         DescriptionUk = uk ?? Doc("uk"),
@@ -76,7 +76,7 @@ public class ModDbPageTests
         ModDbLinks = links,
     };
 
-    static ContractException Fails(PageInput input) => Assert.Throws<ContractException>(() => ModDbPage.Generate(input));
+    internal static ContractException Fails(PageInput input) => Assert.Throws<ContractException>(() => ModDbPage.Generate(input));
 
     // --- the output --------------------------------------------------------------------------------------------------
 
@@ -385,7 +385,7 @@ public class ModDbPageTests
     // --- sequences ---------------------------------------------------------------------------------------------------
 
     /// <summary>A sequence of <paramref name="frames"/> frames named <paramref name="name"/>, as the description writes it.</summary>
-    static string Seq(string lang, int frames = 3, string name = "album-chest")
+    internal static string Seq(string lang, int frames = 3, string name = "album-chest")
     {
         var sb = new System.Text.StringBuilder($"::: sequence {name}\n");
         for (int n = 1; n <= frames; n++)
@@ -394,7 +394,7 @@ public class ModDbPageTests
     }
 
     /// <summary>The description with <paramref name="seq"/> put into "Getting started" (the first section after "What's inside"), before its shot.</summary>
-    static string WithSeq(string lang, string seq) => Doc(lang, t => t.Replace("![A shot]", seq + "![A shot]"));
+    internal static string WithSeq(string lang, string seq) => Doc(lang, t => t.Replace("![A shot]", seq + "![A shot]"));
 
     static PageInput SeqInput(string? en = null, string? uk = null) =>
         Input(en: WithSeq("en", en ?? Seq("en")), uk: WithSeq("uk", uk ?? Seq("uk")));

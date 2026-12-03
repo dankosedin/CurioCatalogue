@@ -49,12 +49,13 @@ public static class Sequence
                 problems.Add($"{where}: an unknown block '::: {c.Info}' (line {line}); only '::: sequence <name>' is known");
                 continue;
             }
+            // Stryker disable once String : Markdig gives a "::: sequence" line with no name the arguments "", not null (checked 03.12.2026)
             string name = (c.Arguments ?? "").Trim();
             if (!Regex.IsMatch(name, "^[a-z0-9]+(-[a-z0-9]+)*$"))
                 problems.Add($"{where}: the sequence on line {line} needs a name of lower-case letters, digits and '-': '::: sequence album-chest'");
             else if (!names.Add(name))
                 problems.Add($"{where}: two sequences named '{name}'");
-            if (!source.AsSpan(c.Span.Start, Math.Min(c.Span.Length, source.Length - c.Span.Start)).TrimEnd().EndsWith(":::"))
+            if (!source.AsSpan(c.Span.Start, c.Span.Length).TrimEnd().EndsWith(":::"))
                 problems.Add($"{where}: the sequence on line {line} is not closed with ':::'");
 
             var frames = Frames(c, where, line, problems);
@@ -93,6 +94,7 @@ public static class Sequence
         foreach (var (img, caption) in frames)
         {
             string alt = WebUtility.HtmlEncode(Description.PlainText(img));
+            // Stryker disable once String : Markdig gives an image with no target the URL "", not null (checked 03.12.2026)
             string src = WebUtility.HtmlEncode(img.Url ?? "");
             string captionHtml = Description.StripOuter(render(caption), "p");
             sb.Append($"<figure class=\"seq-frame\"><img src=\"{src}\" alt=\"{alt}\">");
@@ -107,7 +109,7 @@ public static class Sequence
     {
         var parent = c.Parent!;
         int at = parent.IndexOf(c);
-        var block = new HtmlBlock(null) { Type = HtmlBlockType.NonInterruptingBlock, Line = c.Line, Span = c.Span };
+        var block = new HtmlBlock(null);
         var lines = new StringLineGroup(1);
         foreach (var l in html.TrimEnd('\n').Split('\n')) lines.Add(new StringSlice(l));
         block.Lines = lines;

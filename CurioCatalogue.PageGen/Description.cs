@@ -10,21 +10,21 @@ namespace CurioCatalogue.PageGen;
 /// <summary>A section of the description (or a ### subsection of one) with its body already rendered to HTML.</summary>
 public sealed class Section
 {
-    public string Key { get; init; } = "";
-    public string Title { get; init; } = "";
-    public string Html { get; init; } = "";
+    public required string Key { get; init; }
+    public required string Title { get; init; }
+    public required string Html { get; init; }
     public List<Section> Subs { get; init; } = new();
 }
 
 /// <summary>One description (docs/moddb/description*.md) as data for the template.</summary>
 public sealed class DescriptionData
 {
-    public string Lang { get; init; } = "";
-    public string Title { get; init; } = "";
-    public string HookHtml { get; init; } = "";
-    public string WarningHtml { get; init; } = "";
-    public string HeroSrc { get; init; } = "";
-    public string HeroAlt { get; init; } = "";
+    public required string Lang { get; init; }
+    public required string Title { get; init; }
+    public required string HookHtml { get; init; }
+    public required string WarningHtml { get; init; }
+    public required string HeroSrc { get; init; }
+    public required string HeroAlt { get; init; }
     /// <summary>The list items of "What's inside", as inline HTML.</summary>
     public List<string> Items { get; init; } = new();
     public Dictionary<string, Section> Sections { get; init; } = new();
@@ -41,7 +41,11 @@ public static class Description
 {
     static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UsePipeTables().Use<Sequence.Extension>().Build();
 
-    public static DescriptionData Parse(string markdown, string lang, Links links, List<string> problems, int insideIndex = -1)
+    /// <param name="keys">
+    /// Null for the English description, whose sections are found by the slugs of their titles; for a translation, the English
+    /// keys, which its sections take by position (a section past them keeps "#position", and the generator reports the counts).
+    /// </param>
+    public static DescriptionData Parse(string markdown, string lang, Links links, List<string> problems, IReadOnlyList<string>? keys = null)
     {
         string where = $"Description ({lang})";
         var doc = Markdown.Parse(markdown, Pipeline);
@@ -55,9 +59,8 @@ public static class Description
         foreach (var link in doc.Descendants<LinkInline>())
         {
             var path = link.IsImage ? null : links.PathOf(link.Url);
-            int hash = path?.IndexOf('#') ?? -1;
-            if (path != null && hash >= 0 && path.StartsWith("docs/guide/"))
-                guideAnchors.Add((path[..hash], path[(hash + 1)..]));
+            if (path != null && path.StartsWith("docs/guide/") && path.Split('#', 2) is [var file, var anchor])
+                guideAnchors.Add((file, anchor));
             link.Url = links.Absolute(link.Url, link.IsImage);
         }
 
@@ -65,7 +68,8 @@ public static class Description
 
         // The head: everything before the first ##.
         int firstH2 = IndexOfHeading(doc, 2, 0);
-        var head = doc.Take(firstH2 < 0 ? doc.Count : firstH2).ToList();
+        var head = doc.Take(firstH2).ToList();
+        // Stryker disable once String : a part left empty here is a broken one, which adds a problem, and Generate throws before reading it
         string title = "", hookHtml = "", warningHtml = "", heroSrc = "", heroAlt = "";
 
         if (head.Count == 0 || head[0] is not HeadingBlock { Level: 1 } h1)
@@ -88,6 +92,7 @@ public static class Description
         else
         {
             var img = ImageOf(heroPara)!;
+            // Stryker disable once String : Markdig gives an image with no target the URL "", not null (checked 03.12.2026)
             heroSrc = img.Url ?? "";
             heroAlt = PlainText(img);
         }
@@ -98,40 +103,33 @@ public static class Description
 
         // The sections.
         var sections = new Dictionary<string, Section>();
-        var keys = new List<string>();
+        var order = new List<string>();
         var items = new List<string>();
-        int idx = firstH2;
-        while (idx >= 0 && idx < doc.Count)
+        for (int idx = firstH2, next; idx < doc.Count; idx = next)
         {
             var h2 = (HeadingBlock)doc[idx];
-            int next = IndexOfHeading(doc, 2, idx + 1);
-            int end = next < 0 ? doc.Count : next;
-            var body = doc.Skip(idx + 1).Take(end - idx - 1).ToList();
-            var section = BuildSection(h2, body, where, problems, items, insideIndex >= 0 ? keys.Count == insideIndex : Slug(PlainText(h2.Inline)) == Contract.InsideKey, lang, keys.Count);
-            if (sections.ContainsKey(section.Key)) problems.Add($"{where}: two sections with the key '{section.Key}'");
-            else sections[section.Key] = section;
-            keys.Add(section.Key);
-            idx = next;
+            next = IndexOfHeading(doc, 2, idx + 1);
+            string name = PlainText(h2.Inline);
+            string key = keys == null ? Slug(name) : order.Count < keys.Count ? keys[order.Count] : "#" + order.Count;
+            var section = BuildSection(key, name, doc.Skip(idx + 1).Take(next - idx - 1).ToList(), where, problems, items);
+            if (sections.ContainsKey(key)) problems.Add($"{where}: two sections with the key '{key}'");
+            else sections[key] = section;
+            order.Add(key);
         }
 
         return new DescriptionData
         {
             Lang = lang, Title = title, HookHtml = hookHtml, WarningHtml = warningHtml, HeroSrc = heroSrc, HeroAlt = heroAlt,
-            Items = items, Sections = sections, Keys = keys, Sequences = sequences, GuideAnchors = guideAnchors,
+            Items = items, Sections = sections, Keys = order, Sequences = sequences, GuideAnchors = guideAnchors,
         };
     }
 
-    static Section BuildSection(HeadingBlock h2, List<Block> body, string where, List<string> problems, List<string> items, bool inside, string lang, int position)
+    static Section BuildSection(string key, string title, List<Block> body, string where, List<string> problems, List<string> items)
     {
-        string title = PlainText(h2.Inline);
-        // English sections are found by the slug of the title; a translation by position (the generator renames them).
-        string key = lang == "en" ? Slug(title) : "#" + position;
-        var subs = new List<Section>();
+        int firstH3 = IndexOfHeading(body, 3, 0);
+        var lead = body.Take(firstH3).ToList();
 
-        int firstH3 = body.FindIndex(b => b is HeadingBlock { Level: 3 });
-        var lead = firstH3 < 0 ? body : body.Take(firstH3).ToList();
-
-        if (inside)
+        if (key == Contract.InsideKey)
         {
             // The icon table: the list's items by order; the paragraph under it is the section's body.
             if (lead.Count == 0 || lead[0] is not ListBlock list)
@@ -141,31 +139,29 @@ public static class Description
                 var listItems = list.OfType<ListItemBlock>().ToList();
                 if (listItems.Count != Contract.InsideItems)
                     problems.Add($"{where}: the list in '{title}' has {listItems.Count} items, the page has {Contract.InsideItems} icons");
-                foreach (var li in listItems) items.Add(StripOuter(RenderBlock(li), "li"));
+                // The list writes the <li>, so an item rendered alone is its blocks: its paragraph, stripped to inline HTML.
+                foreach (var li in listItems) items.Add(StripOuter(string.Concat(li.Select(RenderBlock)), "p"));
                 lead = lead.Skip(1).ToList();
             }
         }
 
-        int i = firstH3;
-        while (i >= 0 && i < body.Count)
+        var subs = new List<Section>();
+        for (int i = firstH3, next; i < body.Count; i = next)
         {
-            var h3 = (HeadingBlock)body[i];
-            int next = body.FindIndex(i + 1, b => b is HeadingBlock { Level: 3 });
-            int end = next < 0 ? body.Count : next;
-            var sub = body.Skip(i + 1).Take(end - i - 1);
-            string t = PlainText(h3.Inline);
-            subs.Add(new Section { Key = Slug(t), Title = t, Html = string.Concat(sub.Select(RenderBlock)) });
-            i = next;
+            next = IndexOfHeading(body, 3, i + 1);
+            string t = PlainText(((HeadingBlock)body[i]).Inline);
+            subs.Add(new Section { Key = Slug(t), Title = t, Html = string.Concat(body.Skip(i + 1).Take(next - i - 1).Select(RenderBlock)) });
         }
 
         return new Section { Key = key, Title = title, Html = string.Concat(lead.Select(RenderBlock)), Subs = subs };
     }
 
-    static int IndexOfHeading(MarkdownDocument doc, int level, int from)
+    /// <summary>The index of the first heading of <paramref name="level"/> at or after <paramref name="from"/>; the count of blocks if there is none.</summary>
+    static int IndexOfHeading(IList<Block> blocks, int level, int from)
     {
-        for (int i = from; i < doc.Count; i++)
-            if (doc[i] is HeadingBlock h && h.Level == level) return i;
-        return -1;
+        for (int i = from; i < blocks.Count; i++)
+            if (blocks[i] is HeadingBlock h && h.Level == level) return i;
+        return blocks.Count;
     }
 
     /// <summary>The slug of a title: lower case, apostrophes dropped, other non-alphanumerics become '-'.</summary>
@@ -187,6 +183,7 @@ public static class Description
 
     internal static string PlainText(ContainerInline? c)
     {
+        // Stryker disable once String : Markdig sets the inline of every heading, an empty one too (checked 03.12.2026), and a link is one itself
         if (c == null) return "";
         var sb = new StringBuilder();
         foreach (var x in c.Descendants())
@@ -215,7 +212,7 @@ public static class Description
 
 /// <summary>
 /// Where relative links of the description point: images to raw files, links to blobs, both at a fixed ref.
-/// A relative path is read from <see cref="Dir"/>, the description's folder in the repository (e.g. docs/moddb/), as GitHub reads it.
+/// A relative path is read from <see cref="Dir"/>, the description's folder in the repository (e.g. docs/moddb; a closing "/" is harmless, Resolve skips empty parts), as GitHub reads it.
 /// </summary>
 public sealed class Links
 {
@@ -227,7 +224,7 @@ public sealed class Links
     {
         RawBase = rawBase.EndsWith('/') ? rawBase : rawBase + "/";
         BlobBase = blobBase.EndsWith('/') ? blobBase : blobBase + "/";
-        Dir = dir == "" || dir.EndsWith('/') ? dir : dir + "/";
+        Dir = dir;
     }
 
     /// <summary>The path in the repository (with a fragment) of a relative link, as GitHub reads it; null for an absolute URL, an anchor in the page or a path above the root.</summary>
@@ -235,7 +232,7 @@ public sealed class Links
     {
         if (string.IsNullOrEmpty(url) || url.StartsWith('#') || url.StartsWith("//") || Regex.IsMatch(url, "^[a-zA-Z][a-zA-Z0-9+.-]*:")) return null;
         // "/docs/x.md" is read from the repository's root, as GitHub reads it, not from the description's folder.
-        return Resolve(url.StartsWith('/') ? url : Dir + url);
+        return Resolve(url.StartsWith('/') ? url : Dir + "/" + url);
     }
 
     /// <summary>The absolute URL; a path that climbs above the repository's root stays relative, and the page check reports it.</summary>

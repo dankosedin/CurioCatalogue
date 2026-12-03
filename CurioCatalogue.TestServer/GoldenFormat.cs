@@ -28,15 +28,18 @@ internal sealed record GoldenStack(string Name, string Code, string Bytes, IRead
 internal sealed record GoldenInputs(string Made, string Code, GoldenBook? Book = null, GoldenInvoice? Invoice = null);
 
 /// <param name="Mode">A <c>LedgerMode</c>: Types, Counts, Album.</param>
-/// <param name="Entries">Sorted by code and type; for an album of 0.1.1, the members still missing.</param>
+/// <param name="Entries">Sorted by code and type; for an album, the members still missing, each by its first item.</param>
 internal sealed record GoldenBook(string Mode, int Sheets, string Name, IReadOnlyList<GoldenEntry> Entries, GoldenAlbum? Album = null);
 
-/// <param name="Collected">The members taken in, sorted; with <see cref="GoldenBook.Entries"/>, every member of the collection.</param>
-internal sealed record GoldenAlbum(string Collection, IReadOnlyList<GoldenEntry> Collected, bool Full);
+/// <param name="Collected">The items taken in, sorted; for an album of 0.1.1, with <see cref="GoldenBook.Entries"/>, every member of the collection.</param>
+/// <param name="Level">The level the album was made at (0.2.0 on); null in 0.1.1, which had one level and stored none.</param>
+internal sealed record GoldenAlbum(string Collection, IReadOnlyList<GoldenEntry> Collected, bool Full, string? Level = null);
 
 /// <param name="Kind">An <c>InvoiceKind</c>: Incoming, Outgoing, WantList.</param>
-/// <param name="Lines">In the invoice's order.</param>
-internal sealed record GoldenInvoice(string Kind, IReadOnlyList<GoldenEntry> Lines);
+/// <param name="Lines">In the invoice's order; a want list's line by its member's first item.</param>
+/// <param name="Wants">A want list of 0.2.0 on: the collection and level whose members its lines ask for (any of a member's items will
+/// do), <c>"seashells/types"</c>; null in 0.1.1, whose want lists asked for exactly their items.</param>
+internal sealed record GoldenInvoice(string Kind, IReadOnlyList<GoldenEntry> Lines, string? Wants = null);
 
 /// <summary>An item as the books know it here: its code and its <c>type</c> attribute (a tapestry's piece), and how many.</summary>
 internal sealed record GoldenEntry(string Code, string? Type, int Count) : IComparable<GoldenEntry>

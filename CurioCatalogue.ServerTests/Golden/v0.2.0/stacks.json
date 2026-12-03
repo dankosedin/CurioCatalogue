@@ -1,0 +1,2900 @@
+{
+  "about": "Golden stacks: items made by this release of the mod in a test server, read by UpgradeTests (docs/tests.md, Golden stacks). Bytes: ItemStack.ToBytes, base64, with the numeric ids of the capture's world; Ids: the code of each of them. Inputs: what went into each item, the expected values. Attributes: for people only. Never edit or capture a set again.",
+  "gameVersion": "1.22.7",
+  "modVersion": "0.2.0",
+  "zipSha256": "82aba66f71ad45aad95c666e324257abc000ff39ad88906aae81bb05348e540a",
+  "captured": "2026-12-03",
+  "stacks": [
+    {
+      "name": "ledger",
+      "code": "curiocatalogue:book-ledger-normal-teal",
+      "bytes": "AQAAAJkRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cwgAAAAOB2VudHJpZXMDAAAABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHYW1idXNoMQABBWNvdW50AQAAAAAHBXN0YWNrAAEAAADSBwAAAQAAAAABBWNvdW50AQAAAAAHBXN0YWNrAAEAAADWBwAAAQAAAAABBWNvdW50AQAAAAAAAA==",
+      "ids": {
+        "block:2053": "game:tapestry-north",
+        "item:2002": "game:ingot-copper",
+        "item:2006": "game:ingot-iron",
+        "item:4505": "curiocatalogue:book-ledger-normal-teal"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 8, \"entries\": [{ \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush1\" }}, \"count\": 1 }, { \"stack\": { \"type\": \"item\", code: \"ingot-copper\"}, \"count\": 1 }, { \"stack\": { \"type\": \"item\", code: \"ingot-iron\"}, \"count\": 1 }] } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-teal (8 sheets); an intake list of a chest with 5 copper ingots, a tapestry and 3 iron ingots, posted with the book in the off-hand (the sheet back)",
+        "code": "curiocatalogue:book-ledger-normal-teal",
+        "book": {
+          "mode": "Types",
+          "sheets": 8,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:ingot-copper",
+              "count": 1
+            },
+            {
+              "code": "game:ingot-iron",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "ambush1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "intake-list",
+      "code": "curiocatalogue:invoice-incoming",
+      "bytes": "AQAAAL0RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAADB2NyZWF0ZWRJVORfrSpCQAYDcG9zAQF4CNAHAAEBeQkAAAABAXoA0AcAAA4HZW50cmllcwIAAAAHBXN0YWNrAAEAAADfBwAAAQAAAAABBWNvdW50AwAAAAAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdhbWJ1c2gyAAEFY291bnQBAAAAAAAA",
+      "ids": {
+        "block:2053": "game:tapestry-north",
+        "item:2015": "game:ingot-tin",
+        "item:4541": "curiocatalogue:invoice-incoming"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"created\": 36.33341597222222, \"pos\": { \"x\": 512008, \"y\": 9, \"z\": 512000 }, \"entries\": [{ \"stack\": { \"type\": \"item\", code: \"ingot-tin\"}, \"count\": 3 }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush2\" }}, \"count\": 1 }] } }",
+      "inputs": {
+        "made": "Shift + RMB with the ledger above on a chest with 3 tin ingots and a tapestry it lacks; kept, not posted",
+        "code": "curiocatalogue:invoice-incoming",
+        "invoice": {
+          "kind": "Incoming",
+          "lines": [
+            {
+              "code": "game:ingot-tin",
+              "count": 3
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "ambush2",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "pick-list",
+      "code": "curiocatalogue:invoice-outgoing",
+      "bytes": "AQAAAL4RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAADB2NyZWF0ZWRJVORfrSpCQAYDcG9zAQF4DNAHAAEBeQkAAAABAXoA0AcAAA4HZW50cmllcwIAAAAHBXN0YWNrAAEAAADSBwAAAQAAAAABBWNvdW50AgAAAAAHBXN0YWNrAAEAAADWBwAAAQAAAAABBWNvdW50AQAAAAAAAA==",
+      "ids": {
+        "item:2002": "game:ingot-copper",
+        "item:2006": "game:ingot-iron",
+        "item:4542": "curiocatalogue:invoice-outgoing"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"created\": 36.33341597222222, \"pos\": { \"x\": 512012, \"y\": 9, \"z\": 512000 }, \"entries\": [{ \"stack\": { \"type\": \"item\", code: \"ingot-copper\"}, \"count\": 2 }, { \"stack\": { \"type\": \"item\", code: \"ingot-iron\"}, \"count\": 1 }] } }",
+      "inputs": {
+        "made": "Shift + Ctrl + RMB with the same ledger on a chest with 2 copper ingots, 4 sticks and an iron ingot; kept, not posted",
+        "code": "curiocatalogue:invoice-outgoing",
+        "invoice": {
+          "kind": "Outgoing",
+          "lines": [
+            {
+              "code": "game:ingot-copper",
+              "count": 2
+            },
+            {
+              "code": "game:ingot-iron",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "materials",
+      "code": "curiocatalogue:book-materials-normal-brickred",
+      "bytes": "AQAAAHYRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cwgAAAAOB2VudHJpZXMCAAAABwVzdGFjawABAAAA0gcAAAEAAAAAAQVjb3VudAIAAAAABwVzdGFjawABAAAA1gcAAAEAAAAAAQVjb3VudAQAAAAAAAA=",
+      "ids": {
+        "item:2002": "game:ingot-copper",
+        "item:2006": "game:ingot-iron",
+        "item:4470": "curiocatalogue:book-materials-normal-brickred"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 8, \"entries\": [{ \"stack\": { \"type\": \"item\", code: \"ingot-copper\"}, \"count\": 2 }, { \"stack\": { \"type\": \"item\", code: \"ingot-iron\"}, \"count\": 4 }] } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-brickred, then ledger-switchmode (8 sheets); an intake list of a chest with 4 iron and 2 copper ingots, posted with the book in the off-hand",
+        "code": "curiocatalogue:book-materials-normal-brickred",
+        "book": {
+          "mode": "Counts",
+          "sheets": 8,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:ingot-copper",
+              "count": 2
+            },
+            {
+              "code": "game:ingot-iron",
+              "count": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "recoloured",
+      "code": "curiocatalogue:book-materials-normal-darkgray",
+      "bytes": "AQAAAH8RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cwgAAAAOB2VudHJpZXMCAAAABwVzdGFjawABAAAA0gcAAAEAAAAAAQVjb3VudAIAAAAABwVzdGFjawABAAAA1gcAAAEAAAAAAQVjb3VudAQAAAAAAAA=",
+      "ids": {
+        "item:2002": "game:ingot-copper",
+        "item:2006": "game:ingot-iron",
+        "item:4479": "curiocatalogue:book-materials-normal-darkgray"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 8, \"entries\": [{ \"stack\": { \"type\": \"item\", code: \"ingot-copper\"}, \"count\": 2 }, { \"stack\": { \"type\": \"item\", code: \"ingot-iron\"}, \"count\": 4 }] } }",
+      "inputs": {
+        "made": "the bill of materials above and game:leather-normal-black in the grid (ledger-recolor)",
+        "code": "curiocatalogue:book-materials-normal-darkgray",
+        "book": {
+          "mode": "Counts",
+          "sheets": 8,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:ingot-copper",
+              "count": 2
+            },
+            {
+              "code": "game:ingot-iron",
+              "count": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "aged",
+      "code": "curiocatalogue:book-ledger-aged-orange",
+      "bytes": "AQAAALQRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cwgAAAAOB2VudHJpZXMAAAAAAAA=",
+      "ids": {
+        "item:4532": "curiocatalogue:book-ledger-aged-orange"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 8, \"entries\": [] } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-orange (8 sheets), then ledger-age with a jug of 1.5 l of sulfuric acid",
+        "code": "curiocatalogue:book-ledger-aged-orange",
+        "book": {
+          "mode": "Types",
+          "sheets": 8,
+          "name": "",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "spent",
+      "code": "curiocatalogue:book-ledger-normal-darkgreen",
+      "bytes": "AQAAAIERAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cx0AAAAOB2VudHJpZXMAAAAAAAA=",
+      "ids": {
+        "item:4481": "curiocatalogue:book-ledger-normal-darkgreen"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 29, \"entries\": [] } }",
+      "inputs": {
+        "made": "ledger-restore from game:clutter bookshelves/large-book-closed, a jug of 1.5 l of lime water and ink (32 sheets); three intake lists made of a chest with a copper ingot and thrown away",
+        "code": "curiocatalogue:book-ledger-normal-darkgreen",
+        "book": {
+          "mode": "Types",
+          "sheets": 29,
+          "name": "",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "named",
+      "code": "curiocatalogue:book-ledger-normal-purple",
+      "bytes": "AQAAAJMRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgEAAAABBnNoZWV0cwgAAAAFBG5hbWUS0JrQvtC80L7RgNCwIOKEliAxDgdlbnRyaWVzAAAAAAAA",
+      "ids": {
+        "item:4499": "curiocatalogue:book-ledger-normal-purple"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 1, \"sheets\": 8, \"name\": \"Комора № 1\", \"entries\": [] } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-purple (8 sheets), renamed \"Комора № 1\" in its window",
+        "code": "curiocatalogue:book-ledger-normal-purple",
+        "book": {
+          "mode": "Types",
+          "sheets": 8,
+          "name": "Комора № 1",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "album-partial",
+      "code": "curiocatalogue:book-album-normal-olive",
+      "bytes": "AQAAAIwRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAABBnNoZWV0cwcAAAAGBWFsYnVtBQJpZAp0YXBlc3RyaWVzBQVsZXZlbAZwaWVjZXMOCWNvbGxlY3RlZAMAAAAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdhbWJ1c2gxAAUCaWQHYW1idXNoMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdhbWJ1c2gyAAUCaWQHYW1idXNoMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdhbWJ1c2gzAAUCaWQHYW1idXNoMwAAAAA=",
+      "ids": {
+        "block:2053": "game:tapestry-north",
+        "item:4492": "curiocatalogue:book-album-normal-olive"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"sheets\": 7, \"album\": { \"id\": \"tapestries\", \"level\": \"pieces\", \"collected\": [{ \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush1\" }}, \"id\": \"ambush1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush2\" }}, \"id\": \"ambush2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush3\" }}, \"id\": \"ambush3\" }] } } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-olive, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on a chest with the pieces game:tapestry-north:ambush1, game:tapestry-north:ambush2, game:tapestry-north:ambush3 (and a second game:tapestry-north:ambush1, left there); then a want list made in its window (a sheet spent)",
+        "code": "curiocatalogue:book-album-normal-olive",
+        "book": {
+          "mode": "Album",
+          "sheets": 7,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-arm1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-arm2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-head1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-head2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-leg1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-leg2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "contracts1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "contracts2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "diet1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "diet2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "eidolon1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "eidolon2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "forlorn1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "forlorn2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate4",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "holy1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "holy2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "notice-blackguard",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "return1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "return2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rickbat1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rickbat2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c-bloody1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c-bloody2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "temporality1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "temporality2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator22",
+              "count": 1
+            }
+          ],
+          "album": {
+            "collection": "tapestries",
+            "collected": [
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush3",
+                "count": 1
+              }
+            ],
+            "full": false,
+            "level": "pieces"
+          }
+        }
+      }
+    },
+    {
+      "name": "want-list",
+      "code": "curiocatalogue:invoice-wantlist",
+      "bytes": "AQAAAL8RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAADB2NyZWF0ZWTJCbG+sipCQAYDcG9zAQF4GNAHAAEBeQkAAAABAXoB0AcAAAYFd2FudHMFAmlkCnRhcGVzdHJpZXMFBWxldmVsBnBpZWNlcwAOB2VudHJpZXNVAAAABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUKbmlnaHRmYWxsMQABBWNvdW50AQAAAAUGbWVtYmVyCm5pZ2h0ZmFsbDEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUKbmlnaHRmYWxsMgABBWNvdW50AQAAAAUGbWVtYmVyCm5pZ2h0ZmFsbDIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUKbmlnaHRmYWxsMwABBWNvdW50AQAAAAUGbWVtYmVyCm5pZ2h0ZmFsbDMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFaG9seTEAAQVjb3VudAEAAAAFBm1lbWJlcgVob2x5MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQVob2x5MgABBWNvdW50AQAAAAUGbWVtYmVyBWhvbHkyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3NhbHZhdGlvbjExAAEFY291bnQBAAAABQZtZW1iZXILc2FsdmF0aW9uMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULc2FsdmF0aW9uMTIAAQVjb3VudAEAAAAFBm1lbWJlcgtzYWx2YXRpb24xMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQtzYWx2YXRpb24yMQABBWNvdW50AQAAAAUGbWVtYmVyC3NhbHZhdGlvbjIxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3NhbHZhdGlvbjIyAAEFY291bnQBAAAABQZtZW1iZXILc2FsdmF0aW9uMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUEcm90MQABBWNvdW50AQAAAAUGbWVtYmVyBHJvdDEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUEcm90MgABBWNvdW50AQAAAAUGbWVtYmVyBHJvdDIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUEcm90MwABBWNvdW50AQAAAAUGbWVtYmVyBHJvdDMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULdGhlbW9ybmluZzEAAQVjb3VudAEAAAAFBm1lbWJlcgt0aGVtb3JuaW5nMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQt0aGVtb3JuaW5nMgABBWNvdW50AQAAAAUGbWVtYmVyC3RoZW1vcm5pbmcyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3RoZW1vcm5pbmczAAEFY291bnQBAAAABQZtZW1iZXILdGhlbW9ybmluZzMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWExMQABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1hMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWExMgABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1hMTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWEyMQABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1hMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWEyMgABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1hMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIxMQABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1iMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIxMgABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1iMTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIyMQABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1iMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIyMgABBWNvdW50AQAAAAUGbWVtYmVyDXNjaGVtYXRpYy1iMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMc2NoZW1hdGljLWMxAAEFY291bnQBAAAABQZtZW1iZXIMc2NoZW1hdGljLWMxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDHNjaGVtYXRpYy1jMgABBWNvdW50AQAAAAUGbWVtYmVyDHNjaGVtYXRpYy1jMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZRNzY2hlbWF0aWMtYy1ibG9vZHkxAAEFY291bnQBAAAABQZtZW1iZXITc2NoZW1hdGljLWMtYmxvb2R5MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZRNzY2hlbWF0aWMtYy1ibG9vZHkyAAEFY291bnQBAAAABQZtZW1iZXITc2NoZW1hdGljLWMtYmxvb2R5MgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDExAAEFY291bnQBAAAABQZtZW1iZXINc2NoZW1hdGljLWQxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDEyAAEFY291bnQBAAAABQZtZW1iZXINc2NoZW1hdGljLWQxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDIxAAEFY291bnQBAAAABQZtZW1iZXINc2NoZW1hdGljLWQyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDIyAAEFY291bnQBAAAABQZtZW1iZXINc2NoZW1hdGljLWQyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpyb3RiZWFzdDExAAEFY291bnQBAAAABQZtZW1iZXIKcm90YmVhc3QxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpyb3RiZWFzdDEyAAEFY291bnQBAAAABQZtZW1iZXIKcm90YmVhc3QxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpyb3RiZWFzdDIxAAEFY291bnQBAAAABQZtZW1iZXIKcm90YmVhc3QyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpyb3RiZWFzdDIyAAEFY291bnQBAAAABQZtZW1iZXIKcm90YmVhc3QyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQlzZXJhcGhpbTEAAQVjb3VudAEAAAAFBm1lbWJlcglzZXJhcGhpbTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUJc2VyYXBoaW0yAAEFY291bnQBAAAABQZtZW1iZXIJc2VyYXBoaW0yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCXNlcmFwaGltMwABBWNvdW50AQAAAAUGbWVtYmVyCXNlcmFwaGltMwAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQxibGFja2d1YXJkMTEAAQVjb3VudAEAAAAFBm1lbWJlcgxibGFja2d1YXJkMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMYmxhY2tndWFyZDEyAAEFY291bnQBAAAABQZtZW1iZXIMYmxhY2tndWFyZDEyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDGJsYWNrZ3VhcmQyMQABBWNvdW50AQAAAAUGbWVtYmVyDGJsYWNrZ3VhcmQyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQxibGFja2d1YXJkMjIAAQVjb3VudAEAAAAFBm1lbWJlcgxibGFja2d1YXJkMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIZm9ybG9ybjEAAQVjb3VudAEAAAAFBm1lbWJlcghmb3Jsb3JuMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhmb3Jsb3JuMgABBWNvdW50AQAAAAUGbWVtYmVyCGZvcmxvcm4yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBWdhdGUxAAEFY291bnQBAAAABQZtZW1iZXIFZ2F0ZTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFZ2F0ZTIAAQVjb3VudAEAAAAFBm1lbWJlcgVnYXRlMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQVnYXRlMwABBWNvdW50AQAAAAUGbWVtYmVyBWdhdGUzAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBWdhdGU0AAEFY291bnQBAAAABQZtZW1iZXIFZ2F0ZTQABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFZGlldDEAAQVjb3VudAEAAAAFBm1lbWJlcgVkaWV0MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQVkaWV0MgABBWNvdW50AQAAAAUGbWVtYmVyBWRpZXQyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCW9sZHdvcmxkMQABBWNvdW50AQAAAAUGbWVtYmVyCW9sZHdvcmxkMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQlvbGR3b3JsZDIAAQVjb3VudAEAAAAFBm1lbWJlcglvbGR3b3JsZDIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUJb2xkd29ybGQzAAEFY291bnQBAAAABQZtZW1iZXIJb2xkd29ybGQzAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDHRlbXBvcmFsaXR5MQABBWNvdW50AQAAAAUGbWVtYmVyDHRlbXBvcmFsaXR5MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQx0ZW1wb3JhbGl0eTIAAQVjb3VudAEAAAAFBm1lbWJlcgx0ZW1wb3JhbGl0eTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIYWlkLWFybTEAAQVjb3VudAEAAAAFBm1lbWJlcghhaWQtYXJtMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhhaWQtYXJtMgABBWNvdW50AQAAAAUGbWVtYmVyCGFpZC1hcm0yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCWFpZC1oZWFkMQABBWNvdW50AQAAAAUGbWVtYmVyCWFpZC1oZWFkMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQlhaWQtaGVhZDIAAQVjb3VudAEAAAAFBm1lbWJlcglhaWQtaGVhZDIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIYWlkLWxlZzEAAQVjb3VudAEAAAAFBm1lbWJlcghhaWQtbGVnMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhhaWQtbGVnMgABBWNvdW50AQAAAAUGbWVtYmVyCGFpZC1sZWcyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCmNvbnRyYWN0czEAAQVjb3VudAEAAAAFBm1lbWJlcgpjb250cmFjdHMxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCmNvbnRyYWN0czIAAQVjb3VudAEAAAAFBm1lbWJlcgpjb250cmFjdHMyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCGVpZG9sb24xAAEFY291bnQBAAAABQZtZW1iZXIIZWlkb2xvbjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIZWlkb2xvbjIAAQVjb3VudAEAAAAFBm1lbWJlcghlaWRvbG9uMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdnbGlkZXIxAAEFY291bnQBAAAABQZtZW1iZXIHZ2xpZGVyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdnbGlkZXIyAAEFY291bnQBAAAABQZtZW1iZXIHZ2xpZGVyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQdnbGlkZXIzAAEFY291bnQBAAAABQZtZW1iZXIHZ2xpZGVyMwAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZRFub3RpY2UtYmxhY2tndWFyZAABBWNvdW50AQAAAAUGbWVtYmVyEW5vdGljZS1ibGFja2d1YXJkAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlB3JldHVybjEAAQVjb3VudAEAAAAFBm1lbWJlcgdyZXR1cm4xAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlB3JldHVybjIAAQVjb3VudAEAAAAFBm1lbWJlcgdyZXR1cm4yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCHJpY2tiYXQxAAEFY291bnQBAAAABQZtZW1iZXIIcmlja2JhdDEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIcmlja2JhdDIAAQVjb3VudAEAAAAFBm1lbWJlcghyaWNrYmF0MgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczExAAEFY291bnQBAAAABQZtZW1iZXIKc3ltcHRvbXMxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczEyAAEFY291bnQBAAAABQZtZW1iZXIKc3ltcHRvbXMxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczIxAAEFY291bnQBAAAABQZtZW1iZXIKc3ltcHRvbXMyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczIyAAEFY291bnQBAAAABQZtZW1iZXIKc3ltcHRvbXMyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQt0ZW1wc3Rvcm0xMQABBWNvdW50AQAAAAUGbWVtYmVyC3RlbXBzdG9ybTExAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3RlbXBzdG9ybTEyAAEFY291bnQBAAAABQZtZW1iZXILdGVtcHN0b3JtMTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULdGVtcHN0b3JtMjEAAQVjb3VudAEAAAAFBm1lbWJlcgt0ZW1wc3Rvcm0yMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQt0ZW1wc3Rvcm0yMgABBWNvdW50AQAAAAUGbWVtYmVyC3RlbXBzdG9ybTIyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDnRyYW5zbG9jYXRvcjExAAEFY291bnQBAAAABQZtZW1iZXIOdHJhbnNsb2NhdG9yMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUOdHJhbnNsb2NhdG9yMTIAAQVjb3VudAEAAAAFBm1lbWJlcg50cmFuc2xvY2F0b3IxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ50cmFuc2xvY2F0b3IyMQABBWNvdW50AQAAAAUGbWVtYmVyDnRyYW5zbG9jYXRvcjIxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDnRyYW5zbG9jYXRvcjIyAAEFY291bnQBAAAABQZtZW1iZXIOdHJhbnNsb2NhdG9yMjIAAAA=",
+      "ids": {
+        "block:2053": "game:tapestry-north",
+        "item:4543": "curiocatalogue:invoice-wantlist"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"created\": 36.33357986111111, \"pos\": { \"x\": 512024, \"y\": 9, \"z\": 512001 }, \"wants\": { \"id\": \"tapestries\", \"level\": \"pieces\" }, \"entries\": [{ \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall1\" }}, \"count\": 1, \"member\": \"nightfall1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall2\" }}, \"count\": 1, \"member\": \"nightfall2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall3\" }}, \"count\": 1, \"member\": \"nightfall3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"holy1\" }}, \"count\": 1, \"member\": \"holy1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"holy2\" }}, \"count\": 1, \"member\": \"holy2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation11\" }}, \"count\": 1, \"member\": \"salvation11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation12\" }}, \"count\": 1, \"member\": \"salvation12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation21\" }}, \"count\": 1, \"member\": \"salvation21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation22\" }}, \"count\": 1, \"member\": \"salvation22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot1\" }}, \"count\": 1, \"member\": \"rot1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot2\" }}, \"count\": 1, \"member\": \"rot2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot3\" }}, \"count\": 1, \"member\": \"rot3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning1\" }}, \"count\": 1, \"member\": \"themorning1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning2\" }}, \"count\": 1, \"member\": \"themorning2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning3\" }}, \"count\": 1, \"member\": \"themorning3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a11\" }}, \"count\": 1, \"member\": \"schematic-a11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a12\" }}, \"count\": 1, \"member\": \"schematic-a12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a21\" }}, \"count\": 1, \"member\": \"schematic-a21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a22\" }}, \"count\": 1, \"member\": \"schematic-a22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b11\" }}, \"count\": 1, \"member\": \"schematic-b11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b12\" }}, \"count\": 1, \"member\": \"schematic-b12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b21\" }}, \"count\": 1, \"member\": \"schematic-b21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b22\" }}, \"count\": 1, \"member\": \"schematic-b22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c1\" }}, \"count\": 1, \"member\": \"schematic-c1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c2\" }}, \"count\": 1, \"member\": \"schematic-c2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c-bloody1\" }}, \"count\": 1, \"member\": \"schematic-c-bloody1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c-bloody2\" }}, \"count\": 1, \"member\": \"schematic-c-bloody2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d11\" }}, \"count\": 1, \"member\": \"schematic-d11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d12\" }}, \"count\": 1, \"member\": \"schematic-d12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d21\" }}, \"count\": 1, \"member\": \"schematic-d21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d22\" }}, \"count\": 1, \"member\": \"schematic-d22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast11\" }}, \"count\": 1, \"member\": \"rotbeast11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast12\" }}, \"count\": 1, \"member\": \"rotbeast12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast21\" }}, \"count\": 1, \"member\": \"rotbeast21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast22\" }}, \"count\": 1, \"member\": \"rotbeast22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim1\" }}, \"count\": 1, \"member\": \"seraphim1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim2\" }}, \"count\": 1, \"member\": \"seraphim2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim3\" }}, \"count\": 1, \"member\": \"seraphim3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard11\" }}, \"count\": 1, \"member\": \"blackguard11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard12\" }}, \"count\": 1, \"member\": \"blackguard12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard21\" }}, \"count\": 1, \"member\": \"blackguard21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard22\" }}, \"count\": 1, \"member\": \"blackguard22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"forlorn1\" }}, \"count\": 1, \"member\": \"forlorn1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"forlorn2\" }}, \"count\": 1, \"member\": \"forlorn2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate1\" }}, \"count\": 1, \"member\": \"gate1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate2\" }}, \"count\": 1, \"member\": \"gate2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate3\" }}, \"count\": 1, \"member\": \"gate3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate4\" }}, \"count\": 1, \"member\": \"gate4\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"diet1\" }}, \"count\": 1, \"member\": \"diet1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"diet2\" }}, \"count\": 1, \"member\": \"diet2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld1\" }}, \"count\": 1, \"member\": \"oldworld1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld2\" }}, \"count\": 1, \"member\": \"oldworld2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld3\" }}, \"count\": 1, \"member\": \"oldworld3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"temporality1\" }}, \"count\": 1, \"member\": \"temporality1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"temporality2\" }}, \"count\": 1, \"member\": \"temporality2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-arm1\" }}, \"count\": 1, \"member\": \"aid-arm1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-arm2\" }}, \"count\": 1, \"member\": \"aid-arm2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-head1\" }}, \"count\": 1, \"member\": \"aid-head1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-head2\" }}, \"count\": 1, \"member\": \"aid-head2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-leg1\" }}, \"count\": 1, \"member\": \"aid-leg1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-leg2\" }}, \"count\": 1, \"member\": \"aid-leg2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"contracts1\" }}, \"count\": 1, \"member\": \"contracts1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"contracts2\" }}, \"count\": 1, \"member\": \"contracts2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"eidolon1\" }}, \"count\": 1, \"member\": \"eidolon1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"eidolon2\" }}, \"count\": 1, \"member\": \"eidolon2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider1\" }}, \"count\": 1, \"member\": \"glider1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider2\" }}, \"count\": 1, \"member\": \"glider2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider3\" }}, \"count\": 1, \"member\": \"glider3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"notice-blackguard\" }}, \"count\": 1, \"member\": \"notice-blackguard\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"return1\" }}, \"count\": 1, \"member\": \"return1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"return2\" }}, \"count\": 1, \"member\": \"return2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rickbat1\" }}, \"count\": 1, \"member\": \"rickbat1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rickbat2\" }}, \"count\": 1, \"member\": \"rickbat2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms11\" }}, \"count\": 1, \"member\": \"symptoms11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms12\" }}, \"count\": 1, \"member\": \"symptoms12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms21\" }}, \"count\": 1, \"member\": \"symptoms21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms22\" }}, \"count\": 1, \"member\": \"symptoms22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm11\" }}, \"count\": 1, \"member\": \"tempstorm11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm12\" }}, \"count\": 1, \"member\": \"tempstorm12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm21\" }}, \"count\": 1, \"member\": \"tempstorm21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm22\" }}, \"count\": 1, \"member\": \"tempstorm22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator11\" }}, \"count\": 1, \"member\": \"translocator11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator12\" }}, \"count\": 1, \"member\": \"translocator12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator21\" }}, \"count\": 1, \"member\": \"translocator21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator22\" }}, \"count\": 1, \"member\": \"translocator22\" }] } }",
+      "inputs": {
+        "made": "the want list of the album above, made in its window; kept, not posted",
+        "code": "curiocatalogue:invoice-wantlist",
+        "invoice": {
+          "kind": "WantList",
+          "lines": [
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "nightfall3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "holy1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "holy2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "salvation22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rot3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "themorning3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-a22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-b22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c-bloody1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-c-bloody2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "schematic-d22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rotbeast22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "seraphim3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "blackguard22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "forlorn1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "forlorn2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "gate4",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "diet1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "diet2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "oldworld3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "temporality1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "temporality2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-arm1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-arm2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-head1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-head2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-leg1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "aid-leg2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "contracts1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "contracts2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "eidolon1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "eidolon2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "glider3",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "notice-blackguard",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "return1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "return2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rickbat1",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "rickbat2",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "symptoms22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "tempstorm22",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator11",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator12",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator21",
+              "count": 1
+            },
+            {
+              "code": "game:tapestry-north",
+              "type": "translocator22",
+              "count": 1
+            }
+          ],
+          "wants": "tapestries/pieces"
+        }
+      }
+    },
+    {
+      "name": "album-full",
+      "code": "curiocatalogue:book-album-normal-gray",
+      "bytes": "AQAAAIkRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAABBnNoZWV0cwgAAAAGBWFsYnVtBQJpZAp0YXBlc3RyaWVzBQVsZXZlbAZwaWVjZXMOCWNvbGxlY3RlZFgAAAAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhhaWQtYXJtMQAFAmlkCGFpZC1hcm0xAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCGFpZC1hcm0yAAUCaWQIYWlkLWFybTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUJYWlkLWhlYWQxAAUCaWQJYWlkLWhlYWQxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCWFpZC1oZWFkMgAFAmlkCWFpZC1oZWFkMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhhaWQtbGVnMQAFAmlkCGFpZC1sZWcxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCGFpZC1sZWcyAAUCaWQIYWlkLWxlZzIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHYW1idXNoMQAFAmlkB2FtYnVzaDEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHYW1idXNoMgAFAmlkB2FtYnVzaDIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHYW1idXNoMwAFAmlkB2FtYnVzaDMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMYmxhY2tndWFyZDExAAUCaWQMYmxhY2tndWFyZDExAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDGJsYWNrZ3VhcmQxMgAFAmlkDGJsYWNrZ3VhcmQxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQxibGFja2d1YXJkMjEABQJpZAxibGFja2d1YXJkMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMYmxhY2tndWFyZDIyAAUCaWQMYmxhY2tndWFyZDIyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCmNvbnRyYWN0czEABQJpZApjb250cmFjdHMxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCmNvbnRyYWN0czIABQJpZApjb250cmFjdHMyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBWRpZXQxAAUCaWQFZGlldDEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFZGlldDIABQJpZAVkaWV0MgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhlaWRvbG9uMQAFAmlkCGVpZG9sb24xAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCGVpZG9sb24yAAUCaWQIZWlkb2xvbjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIZm9ybG9ybjEABQJpZAhmb3Jsb3JuMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhmb3Jsb3JuMgAFAmlkCGZvcmxvcm4yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBWdhdGUxAAUCaWQFZ2F0ZTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFZ2F0ZTIABQJpZAVnYXRlMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQVnYXRlMwAFAmlkBWdhdGUzAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBWdhdGU0AAUCaWQFZ2F0ZTQABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHZ2xpZGVyMQAFAmlkB2dsaWRlcjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHZ2xpZGVyMgAFAmlkB2dsaWRlcjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHZ2xpZGVyMwAFAmlkB2dsaWRlcjMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUFaG9seTEABQJpZAVob2x5MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQVob2x5MgAFAmlkBWhvbHkyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCm5pZ2h0ZmFsbDEABQJpZApuaWdodGZhbGwxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCm5pZ2h0ZmFsbDIABQJpZApuaWdodGZhbGwyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCm5pZ2h0ZmFsbDMABQJpZApuaWdodGZhbGwzAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlEW5vdGljZS1ibGFja2d1YXJkAAUCaWQRbm90aWNlLWJsYWNrZ3VhcmQABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUJb2xkd29ybGQxAAUCaWQJb2xkd29ybGQxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCW9sZHdvcmxkMgAFAmlkCW9sZHdvcmxkMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQlvbGR3b3JsZDMABQJpZAlvbGR3b3JsZDMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHcmV0dXJuMQAFAmlkB3JldHVybjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUHcmV0dXJuMgAFAmlkB3JldHVybjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUIcmlja2JhdDEABQJpZAhyaWNrYmF0MQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQhyaWNrYmF0MgAFAmlkCHJpY2tiYXQyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBHJvdDEABQJpZARyb3QxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBHJvdDIABQJpZARyb3QyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlBHJvdDMABQJpZARyb3QzAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCnJvdGJlYXN0MTEABQJpZApyb3RiZWFzdDExAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCnJvdGJlYXN0MTIABQJpZApyb3RiZWFzdDEyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCnJvdGJlYXN0MjEABQJpZApyb3RiZWFzdDIxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCnJvdGJlYXN0MjIABQJpZApyb3RiZWFzdDIyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3NhbHZhdGlvbjExAAUCaWQLc2FsdmF0aW9uMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULc2FsdmF0aW9uMTIABQJpZAtzYWx2YXRpb24xMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQtzYWx2YXRpb24yMQAFAmlkC3NhbHZhdGlvbjIxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3NhbHZhdGlvbjIyAAUCaWQLc2FsdmF0aW9uMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWExMQAFAmlkDXNjaGVtYXRpYy1hMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWExMgAFAmlkDXNjaGVtYXRpYy1hMTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWEyMQAFAmlkDXNjaGVtYXRpYy1hMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWEyMgAFAmlkDXNjaGVtYXRpYy1hMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIxMQAFAmlkDXNjaGVtYXRpYy1iMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIxMgAFAmlkDXNjaGVtYXRpYy1iMTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIyMQAFAmlkDXNjaGVtYXRpYy1iMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUNc2NoZW1hdGljLWIyMgAFAmlkDXNjaGVtYXRpYy1iMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUTc2NoZW1hdGljLWMtYmxvb2R5MQAFAmlkE3NjaGVtYXRpYy1jLWJsb29keTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUTc2NoZW1hdGljLWMtYmxvb2R5MgAFAmlkE3NjaGVtYXRpYy1jLWJsb29keTIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMc2NoZW1hdGljLWMxAAUCaWQMc2NoZW1hdGljLWMxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDHNjaGVtYXRpYy1jMgAFAmlkDHNjaGVtYXRpYy1jMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDExAAUCaWQNc2NoZW1hdGljLWQxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDEyAAUCaWQNc2NoZW1hdGljLWQxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDIxAAUCaWQNc2NoZW1hdGljLWQyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ1zY2hlbWF0aWMtZDIyAAUCaWQNc2NoZW1hdGljLWQyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQlzZXJhcGhpbTEABQJpZAlzZXJhcGhpbTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUJc2VyYXBoaW0yAAUCaWQJc2VyYXBoaW0yAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlCXNlcmFwaGltMwAFAmlkCXNlcmFwaGltMwAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczExAAUCaWQKc3ltcHRvbXMxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczEyAAUCaWQKc3ltcHRvbXMxMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczIxAAUCaWQKc3ltcHRvbXMyMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQpzeW1wdG9tczIyAAUCaWQKc3ltcHRvbXMyMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQx0ZW1wb3JhbGl0eTEABQJpZAx0ZW1wb3JhbGl0eTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUMdGVtcG9yYWxpdHkyAAUCaWQMdGVtcG9yYWxpdHkyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3RlbXBzdG9ybTExAAUCaWQLdGVtcHN0b3JtMTEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULdGVtcHN0b3JtMTIABQJpZAt0ZW1wc3Rvcm0xMgAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQt0ZW1wc3Rvcm0yMQAFAmlkC3RlbXBzdG9ybTIxAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3RlbXBzdG9ybTIyAAUCaWQLdGVtcHN0b3JtMjIABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGULdGhlbW9ybmluZzEABQJpZAt0aGVtb3JuaW5nMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQt0aGVtb3JuaW5nMgAFAmlkC3RoZW1vcm5pbmcyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlC3RoZW1vcm5pbmczAAUCaWQLdGhlbW9ybmluZzMABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUOdHJhbnNsb2NhdG9yMTEABQJpZA50cmFuc2xvY2F0b3IxMQAHBXN0YWNrAAAAAAAFCAAAAQAAAAUEdHlwZQ50cmFuc2xvY2F0b3IxMgAFAmlkDnRyYW5zbG9jYXRvcjEyAAcFc3RhY2sAAAAAAAUIAAABAAAABQR0eXBlDnRyYW5zbG9jYXRvcjIxAAUCaWQOdHJhbnNsb2NhdG9yMjEABwVzdGFjawAAAAAABQgAAAEAAAAFBHR5cGUOdHJhbnNsb2NhdG9yMjIABQJpZA50cmFuc2xvY2F0b3IyMgAAAAA=",
+      "ids": {
+        "block:2053": "game:tapestry-north",
+        "item:4489": "curiocatalogue:book-album-normal-gray"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"sheets\": 8, \"album\": { \"id\": \"tapestries\", \"level\": \"pieces\", \"collected\": [{ \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-arm1\" }}, \"id\": \"aid-arm1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-arm2\" }}, \"id\": \"aid-arm2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-head1\" }}, \"id\": \"aid-head1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-head2\" }}, \"id\": \"aid-head2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-leg1\" }}, \"id\": \"aid-leg1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"aid-leg2\" }}, \"id\": \"aid-leg2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush1\" }}, \"id\": \"ambush1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush2\" }}, \"id\": \"ambush2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"ambush3\" }}, \"id\": \"ambush3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard11\" }}, \"id\": \"blackguard11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard12\" }}, \"id\": \"blackguard12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard21\" }}, \"id\": \"blackguard21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"blackguard22\" }}, \"id\": \"blackguard22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"contracts1\" }}, \"id\": \"contracts1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"contracts2\" }}, \"id\": \"contracts2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"diet1\" }}, \"id\": \"diet1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"diet2\" }}, \"id\": \"diet2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"eidolon1\" }}, \"id\": \"eidolon1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"eidolon2\" }}, \"id\": \"eidolon2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"forlorn1\" }}, \"id\": \"forlorn1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"forlorn2\" }}, \"id\": \"forlorn2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate1\" }}, \"id\": \"gate1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate2\" }}, \"id\": \"gate2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate3\" }}, \"id\": \"gate3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"gate4\" }}, \"id\": \"gate4\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider1\" }}, \"id\": \"glider1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider2\" }}, \"id\": \"glider2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"glider3\" }}, \"id\": \"glider3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"holy1\" }}, \"id\": \"holy1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"holy2\" }}, \"id\": \"holy2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall1\" }}, \"id\": \"nightfall1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall2\" }}, \"id\": \"nightfall2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"nightfall3\" }}, \"id\": \"nightfall3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"notice-blackguard\" }}, \"id\": \"notice-blackguard\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld1\" }}, \"id\": \"oldworld1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld2\" }}, \"id\": \"oldworld2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"oldworld3\" }}, \"id\": \"oldworld3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"return1\" }}, \"id\": \"return1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"return2\" }}, \"id\": \"return2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rickbat1\" }}, \"id\": \"rickbat1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rickbat2\" }}, \"id\": \"rickbat2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot1\" }}, \"id\": \"rot1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot2\" }}, \"id\": \"rot2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rot3\" }}, \"id\": \"rot3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast11\" }}, \"id\": \"rotbeast11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast12\" }}, \"id\": \"rotbeast12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast21\" }}, \"id\": \"rotbeast21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"rotbeast22\" }}, \"id\": \"rotbeast22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation11\" }}, \"id\": \"salvation11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation12\" }}, \"id\": \"salvation12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation21\" }}, \"id\": \"salvation21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"salvation22\" }}, \"id\": \"salvation22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a11\" }}, \"id\": \"schematic-a11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a12\" }}, \"id\": \"schematic-a12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a21\" }}, \"id\": \"schematic-a21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-a22\" }}, \"id\": \"schematic-a22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b11\" }}, \"id\": \"schematic-b11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b12\" }}, \"id\": \"schematic-b12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b21\" }}, \"id\": \"schematic-b21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-b22\" }}, \"id\": \"schematic-b22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c-bloody1\" }}, \"id\": \"schematic-c-bloody1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c-bloody2\" }}, \"id\": \"schematic-c-bloody2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c1\" }}, \"id\": \"schematic-c1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-c2\" }}, \"id\": \"schematic-c2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d11\" }}, \"id\": \"schematic-d11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d12\" }}, \"id\": \"schematic-d12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d21\" }}, \"id\": \"schematic-d21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"schematic-d22\" }}, \"id\": \"schematic-d22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim1\" }}, \"id\": \"seraphim1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim2\" }}, \"id\": \"seraphim2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"seraphim3\" }}, \"id\": \"seraphim3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms11\" }}, \"id\": \"symptoms11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms12\" }}, \"id\": \"symptoms12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms21\" }}, \"id\": \"symptoms21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"symptoms22\" }}, \"id\": \"symptoms22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"temporality1\" }}, \"id\": \"temporality1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"temporality2\" }}, \"id\": \"temporality2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm11\" }}, \"id\": \"tempstorm11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm12\" }}, \"id\": \"tempstorm12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm21\" }}, \"id\": \"tempstorm21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"tempstorm22\" }}, \"id\": \"tempstorm22\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning1\" }}, \"id\": \"themorning1\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning2\" }}, \"id\": \"themorning2\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"themorning3\" }}, \"id\": \"themorning3\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator11\" }}, \"id\": \"translocator11\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator12\" }}, \"id\": \"translocator12\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator21\" }}, \"id\": \"translocator21\" }, { \"stack\": { \"type\": \"block\", \"code\": \"tapestry-north\", \"attributes\": { \"type\": \"translocator22\" }}, \"id\": \"translocator22\" }] } } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-gray, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on chests with all 88 pieces, 16 a chest, each clicked until empty (the inventory emptied in between)",
+        "code": "curiocatalogue:book-album-normal-gray",
+        "book": {
+          "mode": "Album",
+          "sheets": 8,
+          "name": "",
+          "entries": [],
+          "album": {
+            "collection": "tapestries",
+            "collected": [
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-arm1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-arm2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-head1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-head2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-leg1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "aid-leg2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "ambush3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "blackguard11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "blackguard12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "blackguard21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "blackguard22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "contracts1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "contracts2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "diet1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "diet2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "eidolon1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "eidolon2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "forlorn1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "forlorn2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "gate1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "gate2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "gate3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "gate4",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "glider1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "glider2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "glider3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "holy1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "holy2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "nightfall1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "nightfall2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "nightfall3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "notice-blackguard",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "oldworld1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "oldworld2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "oldworld3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "return1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "return2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rickbat1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rickbat2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rot1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rot2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rot3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rotbeast11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rotbeast12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rotbeast21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "rotbeast22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "salvation11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "salvation12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "salvation21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "salvation22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-a11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-a12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-a21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-a22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-b11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-b12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-b21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-b22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-c-bloody1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-c-bloody2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-c1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-c2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-d11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-d12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-d21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "schematic-d22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "seraphim1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "seraphim2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "seraphim3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "symptoms11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "symptoms12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "symptoms21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "symptoms22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "temporality1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "temporality2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "tempstorm11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "tempstorm12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "tempstorm21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "tempstorm22",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "themorning1",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "themorning2",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "themorning3",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "translocator11",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "translocator12",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "translocator21",
+                "count": 1
+              },
+              {
+                "code": "game:tapestry-north",
+                "type": "translocator22",
+                "count": 1
+              }
+            ],
+            "full": true,
+            "level": "pieces"
+          }
+        }
+      }
+    },
+    {
+      "name": "album-crystals",
+      "code": "curiocatalogue:book-album-normal-teal",
+      "bytes": "AQAAAJsRAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAABBnNoZWV0cwgAAAAGBWFsYnVtBQJpZAhjcnlzdGFscwUFbGV2ZWwFcm9ja3MOCWNvbGxlY3RlZAMAAAAHBXN0YWNrAAEAAADFBQAAAQAAAAAFAmlkFW5hdGl2ZWNvcHBlci1hbmRlc2l0ZQAHBXN0YWNrAAEAAAC7BgAAAQAAAAAFAmlkE25hdGl2ZWNvcHBlci1iYXNhbHQABwVzdGFjawABAAAAYwYAAAEAAAAABQJpZBRuYXRpdmVjb3BwZXItZ3Jhbml0ZQAAAAA=",
+      "ids": {
+        "item:1477": "game:crystalizedore-rich-nativecopper-andesite",
+        "item:1635": "game:crystalizedore-rich-nativecopper-granite",
+        "item:1723": "game:crystalizedore-bountiful-nativecopper-basalt",
+        "item:4507": "curiocatalogue:book-album-normal-teal"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"sheets\": 8, \"album\": { \"id\": \"crystals\", \"level\": \"rocks\", \"collected\": [{ \"stack\": { \"type\": \"item\", code: \"crystalizedore-rich-nativecopper-andesite\"}, \"id\": \"nativecopper-andesite\" }, { \"stack\": { \"type\": \"item\", code: \"crystalizedore-bountiful-nativecopper-basalt\"}, \"id\": \"nativecopper-basalt\" }, { \"stack\": { \"type\": \"item\", code: \"crystalizedore-rich-nativecopper-granite\"}, \"id\": \"nativecopper-granite\" }] } } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-teal, then ledger-album-crystals with a crystal (8 sheets); the level rocks chosen in its window; Shift + RMB on a chest with game:crystalizedore-rich-nativecopper-andesite, game:crystalizedore-rich-nativecopper-granite, game:crystalizedore-bountiful-nativecopper-basalt (two of the first, one left there)",
+        "code": "curiocatalogue:book-album-normal-teal",
+        "book": {
+          "mode": "Album",
+          "sheets": 8,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:crystalizedore-bountiful-bismuthinite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-cassiterite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-chromite-kimberlite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-galena-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-galena-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-hematite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-hematite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-limonite-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-limonite-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-malachite-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-pentlandite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativegold-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-quartz_nativesilver-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-rhodochrosite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-rhodochrosite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-sphalerite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-bountiful-sphalerite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-bismuthinite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-bismuthinite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-cassiterite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-cassiterite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-cassiterite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-cassiterite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-cassiterite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-chromite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-chromite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-galena_nativesilver-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-hematite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-ilmenite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-ilmenite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-ilmenite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-limonite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-magnetite-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-magnetite-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-magnetite-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-magnetite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-nativecopper-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-pentlandite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-pentlandite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-pentlandite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-rhodochrosite-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-rhodochrosite-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-rhodochrosite-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-sphalerite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-sphalerite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-sphalerite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-medium-sphalerite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-bismuthinite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-bismuthinite-granite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-bismuthinite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-chromite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-chromite-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-galena-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-galena-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-hematite-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-ilmenite-basalt",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-ilmenite-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-ilmenite-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-magnetite-andesite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-malachite-greenmarble",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-malachite-redmarble",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-malachite-whitemarble",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-nativecopper-peridotite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-nativecopper-phyllite",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-nativecopper-slate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-rhodochrosite-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-rhodochrosite-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-rhodochrosite-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-rhodochrosite-shale",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-chalk",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-chert",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-claystone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-conglomerate",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-limestone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-sandstone",
+              "count": 1
+            },
+            {
+              "code": "game:crystalizedore-rich-sphalerite-shale",
+              "count": 1
+            }
+          ],
+          "album": {
+            "collection": "crystals",
+            "collected": [
+              {
+                "code": "game:crystalizedore-bountiful-nativecopper-basalt",
+                "count": 1
+              },
+              {
+                "code": "game:crystalizedore-rich-nativecopper-andesite",
+                "count": 1
+              },
+              {
+                "code": "game:crystalizedore-rich-nativecopper-granite",
+                "count": 1
+              }
+            ],
+            "full": false,
+            "level": "rocks"
+          }
+        }
+      }
+    },
+    {
+      "name": "album-seashells",
+      "code": "curiocatalogue:book-album-normal-purple",
+      "bytes": "AQAAAJURAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAABBnNoZWV0cwcAAAAGBWFsYnVtBQJpZAlzZWFzaGVsbHMFBWxldmVsBXR5cGVzDgljb2xsZWN0ZWQDAAAABwVzdGFjawAAAAAAbwIAAAEAAAAABQJpZAdzY2FsbG9wAAcFc3RhY2sAAAAAAFQCAAABAAAAAAUCaWQHc3VuZGlhbAAHBXN0YWNrAAAAAABcAgAAAQAAAAAFAmlkCnR1cnJpdGVsbGEAAAAA",
+      "ids": {
+        "block:596": "game:seashell-sundial-plain",
+        "block:604": "game:seashell-turritella-seafoam",
+        "block:623": "game:seashell-scallop-turquoise",
+        "item:4501": "curiocatalogue:book-album-normal-purple"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"sheets\": 7, \"album\": { \"id\": \"seashells\", \"level\": \"types\", \"collected\": [{ \"stack\": { \"type\": \"block\", code: \"seashell-scallop-turquoise\"}, \"id\": \"scallop\" }, { \"stack\": { \"type\": \"block\", code: \"seashell-sundial-plain\"}, \"id\": \"sundial\" }, { \"stack\": { \"type\": \"block\", code: \"seashell-turritella-seafoam\"}, \"id\": \"turritella\" }] } } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-purple, then ledger-album-seashells with a shell (8 sheets); the level types chosen in its window; Shift + RMB on a chest with game:seashell-scallop-turquoise, game:seashell-sundial-plain, game:seashell-turritella-seafoam (two of the first, one left there); then a want list made in its window (a sheet spent)",
+        "code": "curiocatalogue:book-album-normal-purple",
+        "book": {
+          "mode": "Album",
+          "sheets": 7,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:seashell-clam-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-conch-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-seastar-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-volute-latte",
+              "count": 1
+            }
+          ],
+          "album": {
+            "collection": "seashells",
+            "collected": [
+              {
+                "code": "game:seashell-scallop-turquoise",
+                "count": 1
+              },
+              {
+                "code": "game:seashell-sundial-plain",
+                "count": 1
+              },
+              {
+                "code": "game:seashell-turritella-seafoam",
+                "count": 1
+              }
+            ],
+            "full": false,
+            "level": "types"
+          }
+        }
+      }
+    },
+    {
+      "name": "want-list-seashells",
+      "code": "curiocatalogue:invoice-wantlist",
+      "bytes": "AQAAAL8RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAADB2NyZWF0ZWREsJeTvSpCQAYDcG9zAQF4ONAHAAEBeQkAAAABAXoB0AcAAAYFd2FudHMFAmlkCXNlYXNoZWxscwUFbGV2ZWwFdHlwZXMADgdlbnRyaWVzBAAAAAcFc3RhY2sAAAAAAE8CAAABAAAAAAEFY291bnQBAAAABQZtZW1iZXIEY2xhbQAHBXN0YWNrAAAAAABQAgAAAQAAAAABBWNvdW50AQAAAAUGbWVtYmVyBWNvbmNoAAcFc3RhY2sAAAAAAFECAAABAAAAAAEFY291bnQBAAAABQZtZW1iZXIHc2Vhc3RhcgAHBXN0YWNrAAAAAABSAgAAAQAAAAABBWNvdW50AQAAAAUGbWVtYmVyBnZvbHV0ZQAAAA==",
+      "ids": {
+        "block:591": "game:seashell-clam-latte",
+        "block:592": "game:seashell-conch-latte",
+        "block:593": "game:seashell-seastar-latte",
+        "block:594": "game:seashell-volute-latte",
+        "item:4543": "curiocatalogue:invoice-wantlist"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"created\": 36.33391041666667, \"pos\": { \"x\": 512056, \"y\": 9, \"z\": 512001 }, \"wants\": { \"id\": \"seashells\", \"level\": \"types\" }, \"entries\": [{ \"stack\": { \"type\": \"block\", code: \"seashell-clam-latte\"}, \"count\": 1, \"member\": \"clam\" }, { \"stack\": { \"type\": \"block\", code: \"seashell-conch-latte\"}, \"count\": 1, \"member\": \"conch\" }, { \"stack\": { \"type\": \"block\", code: \"seashell-seastar-latte\"}, \"count\": 1, \"member\": \"seastar\" }, { \"stack\": { \"type\": \"block\", code: \"seashell-volute-latte\"}, \"count\": 1, \"member\": \"volute\" }] } }",
+      "inputs": {
+        "made": "the want list of the seashell album above (any colour of a type will do), made in its window; kept, not posted",
+        "code": "curiocatalogue:invoice-wantlist",
+        "invoice": {
+          "kind": "WantList",
+          "lines": [
+            {
+              "code": "game:seashell-clam-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-conch-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-seastar-latte",
+              "count": 1
+            },
+            {
+              "code": "game:seashell-volute-latte",
+              "count": 1
+            }
+          ],
+          "wants": "seashells/types"
+        }
+      }
+    },
+    {
+      "name": "album-butterflies",
+      "code": "curiocatalogue:book-album-normal-orange",
+      "bytes": "AQAAAI8RAAABAAAABg5jdXJpb2NhdGFsb2d1ZQEBdgIAAAABBnNoZWV0cwgAAAAGBWFsYnVtBQJpZAtidXR0ZXJmbGllcwUFbGV2ZWwDYWxsDgljb2xsZWN0ZWQDAAAABwVzdGFjawABAAAATAAAAAEAAAAABQJpZBNnb2xpYXRoYmlyZHdpbmdtYWxlAAcFc3RhY2sAAQAAAIgAAAABAAAAAAUCaWQYcHVycGxlc3BvdHRlZHN3YWxsb3d0YWlsAAcFc3RhY2sAAQAAAKcAAAABAAAAAAUCaWQad2FsbGFjZXNnb2xkZW5iaXJkd2luZ21hbGUAAAAA",
+      "ids": {
+        "item:136": "game:butterfly-dead-purplespottedswallowtail",
+        "item:167": "game:butterfly-dead-wallacesgoldenbirdwingmale",
+        "item:4495": "curiocatalogue:book-album-normal-orange",
+        "item:76": "game:butterfly-dead-goliathbirdwingmale"
+      },
+      "attributes": "{ \"curiocatalogue\": { \"v\": 2, \"sheets\": 8, \"album\": { \"id\": \"butterflies\", \"level\": \"all\", \"collected\": [{ \"stack\": { \"type\": \"item\", code: \"butterfly-dead-goliathbirdwingmale\"}, \"id\": \"goliathbirdwingmale\" }, { \"stack\": { \"type\": \"item\", code: \"butterfly-dead-purplespottedswallowtail\"}, \"id\": \"purplespottedswallowtail\" }, { \"stack\": { \"type\": \"item\", code: \"butterfly-dead-wallacesgoldenbirdwingmale\"}, \"id\": \"wallacesgoldenbirdwingmale\" }] } } }",
+      "inputs": {
+        "made": "ledger-fallback from game:book-normal-orange, then ledger-album-butterflies with a butterfly (8 sheets); Shift + RMB on a chest with game:butterfly-dead-purplespottedswallowtail, game:butterfly-dead-wallacesgoldenbirdwingmale, game:butterfly-dead-goliathbirdwingmale",
+        "code": "curiocatalogue:book-album-normal-orange",
+        "book": {
+          "mode": "Album",
+          "sheets": 8,
+          "name": "",
+          "entries": [
+            {
+              "code": "game:butterfly-dead-acmonbluefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-acmonbluemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-aegamorphobluefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-aegamorphobrownfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-aegamorphomale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-africancloudedyellowmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-africanmapwing",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-amberphantom",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-apollobutterflyfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-apollobutterflymale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-arcticwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-arcticwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-atlasmothfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-atlasmothmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-bloodredglidermale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-bloodredgliderpalefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-bloodredgliderredfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-blueadmiral",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-bluepansyfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-borderedrusticfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-brownhairstreakfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-brownhairstreakmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cardinalapollofemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cardinalapollomale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-checkeredwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-checkeredwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-chestnuttiger",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-chocolatealbatrossdryseasonmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-chocolatealbatrosswetseasonfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-chocolatealbatrosswetseasonmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cleopatrafemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cleopatramale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cloudedapollofemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cloudedapollomale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-comma",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commaabdilutus",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonbrimstonefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonbrimstonemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commongreenbirdwingfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commongreenbirdwingmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commongreencharaxes",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonmestra",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonwhitegliderfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonyellowswallowtailfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-commonyellowswallowtailmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-cynthiasfritillarymale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-darkbluepansy",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-dawncloudedbutterflymale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-dawncloudedbutterflywhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-dawncloudedbutterflyyellowfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-dottedglory",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-easterncommasummerform",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-easterntigerswallowtaildarkfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-easterntigerswallowtailmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-edwardsforesterfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-edwardsforestermale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-emeraldswallowtail",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-eroessachiliensisfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-eroessachiliensismale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-falsecomma",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-freyerspurpleemperormale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-gardentigermothmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-giantnorthernsulfurfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-giantnorthernsulfurmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-godartsnumberwing",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-goldbandedforester",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-goldenbirdwingfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-goldenbirdwingmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-goldenjezebelfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-goldenjezebelmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-grapevineepimenis",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-grayhairstreak",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-graypansy",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-greenhairstreakmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-greenveinedwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-greenveinedwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-ireniametalmark",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-juttaarctic",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largebluefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largeorangesulphurfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largeorangesulphurmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largeorangesulphurwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largewhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-largewhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-lemonemigrantalcmeoneformmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-lemonemigrantfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-lemonemigranthilariaformmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-limehawkmoth",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-macrocosmamoth",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-madagascansunsetmoth",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-malachitebutterfly",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mapbutterflymalespringform",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mapbutterflymalesummerform",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-meadowbluemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-meadowbrownfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-meadowbrownmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mexicanmarbledwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mexicanmarbledwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-milbertstortoiseshellfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-milbertstortoiseshellmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-monarch",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-morphoportis",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mountainapollofemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-mourningcloak",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-nessusleafwingfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-nessusleafwingmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-northernbrownargusfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-northernbrownargusmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-nyctemerakinabaluensis",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-oleanderhawkmothmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangebarredsulphurmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangebarredsulphurthalestrisredfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangebarredsulphurthalestrisyellowfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangeemigrantfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangeemigrantmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangetiger",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangetipfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangetipmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-orangetippedanglesulfur",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-ornithopterapriamuseuphorionabgoldenmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-ornithopterapriamusmiokensismale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-paintedbeauty",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-peacock",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-peacockpansy",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-pearlcharaxesfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-pearlcharaxesmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-purpleedgedcoppermale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-purpleemperorfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-purpleemperormale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-purplishcopperfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-purplishcoppermale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-queenvictoriasbirdwingmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-redadmiral",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-rockgraylingmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-rustic",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-sagebrushgirdlemoth",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-scarletmormonfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-scarletmormonmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-silkyowl",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-silverybluemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallcopperabschmidtiifemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallcoppermale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallheathfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallheathmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smalltortoiseshell",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-smallwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-southerndogfacemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-southerndogfacewhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-southerndogfaceyellowfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-stichelseyemarkfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-stichelseyemarkmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-tawnycoster",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-thalainachionoptila",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-theanoalpinemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-tropicalwhitedryseasonfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-tropicalwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-tropicalwhitewetseasonfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-twobarredflasher",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-westernbluecharaxesfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-westernbluecharaxesmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-whiteangledsulphurmale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-woodwhitefemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-woodwhitemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-yellowpansyfemale",
+              "count": 1
+            },
+            {
+              "code": "game:butterfly-dead-yellowpansymale",
+              "count": 1
+            }
+          ],
+          "album": {
+            "collection": "butterflies",
+            "collected": [
+              {
+                "code": "game:butterfly-dead-goliathbirdwingmale",
+                "count": 1
+              },
+              {
+                "code": "game:butterfly-dead-purplespottedswallowtail",
+                "count": 1
+              },
+              {
+                "code": "game:butterfly-dead-wallacesgoldenbirdwingmale",
+                "count": 1
+              }
+            ],
+            "full": false,
+            "level": "all"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -14,8 +14,8 @@ namespace CurioCatalogue.GoldenCapture;
 /// lists made and posted by the gestures (<c>OnHeldInteractStart</c> on the server with Shift and Ctrl, as <c>BookTestBase</c> does),
 /// the window's actions sent as the release's own network requests. Each item is written with what went into it (<see cref="GoldenInputs"/>),
 /// and the run stops if the release itself does not read that back: then the scenario, not the set, is wrong.
-/// Written against the types of the release it captures (0.1.1); at the next release it is rewritten for that one, and this one
-/// stays in git history with its set.
+/// Written against the types of the release it captures (0.2.0); at the next release it is rewritten for that one, and this one
+/// stays in git history with its set (the 0.1.1 scenario: the commit before Q1b of docs/plans/2026-12-03-release-0.3.md).
 /// </summary>
 sealed class Scenario(GameServerFixture game)
 {
@@ -33,8 +33,9 @@ sealed class Scenario(GameServerFixture game)
     public IReadOnlyList<GoldenStack> Run()
     {
         var client = FakeClient.Join(game, "capturer");
-        // The pieces of the tapestry collection as the release has them, in its order.
-        var pieces = game.OnMain(() => Mod.Collections.Tapestries!.Members.Select(m => ((ItemStack)m.Sample).Attributes.GetString("type")!).ToList());
+        // The levels as the release has them, members in its order of taking new (the order of a want list's lines).
+        var tapestries = Level(CollectionRegistry.TapestriesId, null);
+        var pieces = tapestries.Order.Select(m => Sample(m).Attributes.GetString("type")!).ToList();
         if (pieces.Count < 4) throw new InvalidOperationException($"the tapestry collection has {pieces.Count} pieces");
 
         game.OnMain(() =>
@@ -46,12 +47,15 @@ sealed class Scenario(GameServerFixture game)
             return 0;
         });
         Named(client);
-        PartlyFullAlbumAndWantList(client, pieces);
-        game.OnMain(() => { FullAlbum(client.Player, pieces); return 0; });
+        TapestriesPartlyAndWantList(client, tapestries);
+        game.OnMain(() => { FullAlbum(client.Player, tapestries); return 0; });
+        Crystals(client);
+        SeashellsAndWantList(client);
+        Butterflies(client);
         return stacks;
     }
 
-    // ---- the items
+    // ---- the books and lists (as in 0.1.1)
 
     /// <summary>A ledger that learnt a chest (an intake list posted), then an intake list and a pick list made by it and kept.</summary>
     void LedgerAndItsLists(IServerPlayer player, List<string> pieces)
@@ -172,51 +176,37 @@ sealed class Scenario(GameServerFixture game)
         });
     }
 
-    /// <summary>An album that took three pieces from a chest (a duplicate left), then made a want list in its window.</summary>
-    void PartlyFullAlbumAndWantList(FakeClient client, List<string> pieces)
-    {
-        var collected = pieces.Take(3).ToList();
-        int fingerprint = game.OnMain(() =>
-        {
-            var player = client.Player;
-            var hand = player.InventoryManager.ActiveHotbarSlot;
-            hand.Itemstack = NewAlbum(player, "olive", pieces[0]);
-            var pos = Chest(player, Tapestry(pieces[0]), Tapestry(pieces[1]), Tapestry(pieces[0], 2), Tapestry(pieces[2]));
-            Click(player, hand, pos);
-            foreach (var slot in Slots(player).Skip(1)) slot.Itemstack = null; // the pieces taken
-            return LedgerStore.Fingerprint(hand.Itemstack!);
-        });
-        client.SendToMod(new MakeWantListRequest { Book = new ShownItem { HotbarSlot = 0, Fingerprint = fingerprint } });
-        client.WaitFor(() => FindOurs(client.Player, "invoice-wantlist") != null, "the want list");
+    // ---- the albums: one per collection of 0.2.0, each at a level
 
-        var missing = pieces.Except(collected).ToList();
+    /// <summary>A tapestry album that took three pieces from a chest (a duplicate left), then made a want list in its window.</summary>
+    void TapestriesPartlyAndWantList(FakeClient client, CollectionLevel level)
+    {
+        var order = level.Order;
+        AlbumFrom(client, CollectionRegistry.TapestriesId, "olive", null, [Sample(order[0]), Sample(order[1]), Sample(order[0], 2), Sample(order[2])]);
+        var list = WantListOf(client);
         game.OnMain(() =>
         {
-            var player = client.Player;
-            Record("album-partial", player.InventoryManager.ActiveHotbarSlot.Itemstack!, new GoldenInputs(
-                $"ledger-fallback from game:book-normal-olive, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on a chest with the pieces {string.Join(", ", collected)} (and a second {pieces[0]}, left there); then a want list made in its window (a sheet spent)",
-                Ours + "book-album-normal-olive",
-                Book: new GoldenBook("Album", 7, "", Sorted([.. missing.Select(p => E("game:tapestry-north", p))]),
-                    new GoldenAlbum(CollectionRegistry.TapestriesId, Sorted([.. collected.Select(p => E("game:tapestry-north", p))]), Full: false))));
-            Record("want-list", TakeOurs(player, "invoice-wantlist"), new GoldenInputs(
-                "the want list of the album above, made in its window; kept, not posted",
-                Ours + "invoice-wantlist",
-                Invoice: new GoldenInvoice("WantList", [.. missing.Select(p => E("game:tapestry-north", p))])));
-            Clear(player);
+            RecordAlbum("album-partial", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!,
+                $"ledger-fallback from game:book-normal-olive, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on a chest with the pieces {Names(order.Take(3))} (and a second {Names(order.Take(1))}, left there); then a want list made in its window (a sheet spent)",
+                "olive", CollectionRegistry.TapestriesId, level, [Sample(order[0]), Sample(order[1]), Sample(order[2])], 7);
+            RecordWantList("want-list", list, "the want list of the album above, made in its window; kept, not posted",
+                CollectionRegistry.TapestriesId, level, [Sample(order[0]), Sample(order[1]), Sample(order[2])]);
+            Clear(client.Player);
             return 0;
         });
     }
 
-    /// <summary>An album that took every piece of the collection, from chests of 16 pieces.</summary>
-    void FullAlbum(IServerPlayer player, List<string> pieces)
+    /// <summary>A tapestry album that took every piece of the collection, from chests of 16 pieces.</summary>
+    void FullAlbum(IServerPlayer player, CollectionLevel level)
     {
+        var all = level.Order.Select(m => Sample(m)).ToList();
         var hand = player.InventoryManager.ActiveHotbarSlot;
-        hand.Itemstack = NewAlbum(player, "gray", pieces[0]);
+        hand.Itemstack = NewAlbum(player, CollectionRegistry.TapestriesId, "gray", all[0].Clone());
         // The album takes what fits into the inventory and leaves the rest in the chest; as a player would, the inventory is
         // emptied and the chest clicked again until it is empty.
-        foreach (var chunk in pieces.Chunk(16))
+        foreach (var chunk in all.Chunk(16))
         {
-            var pos = Chest(player, [.. chunk.Select(p => Tapestry(p))]);
+            var pos = Chest(player, [.. chunk.Select(s => s.Clone())]);
             var chest = ((IBlockEntityContainer)World.BlockAccessor.GetBlockEntity(pos)).Inventory;
             for (int left = chunk.Length; left > 0;)
             {
@@ -227,18 +217,136 @@ sealed class Scenario(GameServerFixture game)
                 left = now;
             }
         }
-        Record("album-full", hand.Itemstack!, new GoldenInputs(
-            $"ledger-fallback from game:book-normal-gray, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on chests with all {pieces.Count} pieces, 16 a chest, each clicked until empty (the inventory emptied in between)",
-            Ours + "book-album-normal-gray",
-            Book: new GoldenBook("Album", 8, "", [], new GoldenAlbum(CollectionRegistry.TapestriesId, Sorted([.. pieces.Select(p => E("game:tapestry-north", p))]), Full: true))));
+        RecordAlbum("album-full", hand.Itemstack!,
+            $"ledger-fallback from game:book-normal-gray, then ledger-album-tapestries with a tapestry (8 sheets); Shift + RMB on chests with all {all.Count} pieces, 16 a chest, each clicked until empty (the inventory emptied in between)",
+            "gray", CollectionRegistry.TapestriesId, level, all, 8);
         Clear(player);
     }
 
-    ItemStack NewAlbum(IServerPlayer player, string cover, string piece)
+    /// <summary>A crystal album at its second level, <c>rocks</c> (chosen in the window while empty), that took three crystals.</summary>
+    void Crystals(FakeClient client)
+    {
+        const string id = "crystals";
+        var level = Level(id, "rocks");
+        var order = level.Order;
+        AlbumFrom(client, id, "teal", level.Id, [Sample(order[0], 2), Sample(order[1]), Sample(order[2])]);
+        game.OnMain(() =>
+        {
+            RecordAlbum("album-crystals", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!,
+                $"ledger-fallback from game:book-normal-teal, then ledger-album-crystals with a crystal (8 sheets); the level rocks chosen in its window; Shift + RMB on a chest with {Names(order.Take(3))} (two of the first, one left there)",
+                "teal", id, level, [Sample(order[0]), Sample(order[1]), Sample(order[2])], 8);
+            Clear(client.Player);
+            return 0;
+        });
+    }
+
+    /// <summary>
+    /// A seashell album at the level <c>types</c> (any colour fills a type), filled by shells not of a type's first colour (a second of
+    /// one left in the chest), then a want list of the types it lacks, whose lines take a shell of any colour.
+    /// </summary>
+    void SeashellsAndWantList(FakeClient client)
+    {
+        const string id = "seashells";
+        var level = Level(id, "types");
+        var order = level.Order;
+        var put = new[] { Alternative(order[0], 5), Alternative(order[1], 1), Alternative(order[2], 2) };
+        if (put.Select((s, i) => s.Collectible.Code.Equals(Sample(order[i]).Collectible.Code)).Any(same => same))
+            throw new InvalidOperationException("seashells: a type has one colour only, so no other colour fills it");
+        AlbumFrom(client, id, "purple", level.Id, [Sized(put[0].Clone(), 2), put[1].Clone(), put[2].Clone()]);
+        var list = WantListOf(client);
+        game.OnMain(() =>
+        {
+            RecordAlbum("album-seashells", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!,
+                $"ledger-fallback from game:book-normal-purple, then ledger-album-seashells with a shell (8 sheets); the level types chosen in its window; Shift + RMB on a chest with {Names(put)} (two of the first, one left there); then a want list made in its window (a sheet spent)",
+                "purple", id, level, put, 7);
+            RecordWantList("want-list-seashells", list, "the want list of the seashell album above (any colour of a type will do), made in its window; kept, not posted",
+                id, level, put);
+            Clear(client.Player);
+            return 0;
+        });
+    }
+
+    /// <summary>A butterfly album (one level) that took three butterflies.</summary>
+    void Butterflies(FakeClient client)
+    {
+        const string id = "butterflies";
+        var level = Level(id, null);
+        var order = level.Order;
+        AlbumFrom(client, id, "orange", null, [Sample(order[0]), Sample(order[1]), Sample(order[2])]);
+        game.OnMain(() =>
+        {
+            RecordAlbum("album-butterflies", client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!,
+                $"ledger-fallback from game:book-normal-orange, then ledger-album-butterflies with a butterfly (8 sheets); Shift + RMB on a chest with {Names(order.Take(3))}",
+                "orange", id, level, [Sample(order[0]), Sample(order[1]), Sample(order[2])], 8);
+            Clear(client.Player);
+            return 0;
+        });
+    }
+
+    /// <summary>
+    /// A new album of the collection in the hand (hotbar 0), its level chosen by the window's request if given, then Shift + RMB on a
+    /// chest with these stacks; what it took is thrown out of the inventory, the album stays in the hand.
+    /// </summary>
+    void AlbumFrom(FakeClient client, string collection, string cover, string? level, ItemStack[] chest)
+    {
+        int fingerprint = game.OnMain(() =>
+        {
+            var hand = client.Player.InventoryManager.ActiveHotbarSlot;
+            hand.Itemstack = NewAlbum(client.Player, collection, cover, chest[0].Clone());
+            return LedgerStore.Fingerprint(hand.Itemstack);
+        });
+        if (level != null)
+        {
+            client.SendToMod(new ChooseLevelRequest { Book = new ShownItem { HotbarSlot = 0, Fingerprint = fingerprint }, Level = level });
+            client.WaitFor(() => client.Player.InventoryManager.ActiveHotbarSlot.Itemstack is { } book && Mod.Store.ReadAlbum(book).Level == level,
+                $"the {collection} album at level {level}");
+        }
+        game.OnMain(() =>
+        {
+            var player = client.Player;
+            var hand = player.InventoryManager.ActiveHotbarSlot;
+            var pos = Chest(player, chest);
+            Click(player, hand, pos);
+            foreach (var slot in Slots(player).Skip(1)) slot.Itemstack = null; // the pieces taken
+            return 0;
+        });
+    }
+
+    /// <summary>The want list the album in the hand makes in its window (the release's request), taken out of the inventory.</summary>
+    ItemStack WantListOf(FakeClient client)
+    {
+        int fingerprint = game.OnMain(() => LedgerStore.Fingerprint(client.Player.InventoryManager.ActiveHotbarSlot.Itemstack!));
+        client.SendToMod(new MakeWantListRequest { Book = new ShownItem { HotbarSlot = 0, Fingerprint = fingerprint } });
+        client.WaitFor(() => FindOurs(client.Player, "invoice-wantlist") != null, "the want list");
+        return game.OnMain(() => TakeOurs(client.Player, "invoice-wantlist")!);
+    }
+
+    ItemStack NewAlbum(IServerPlayer player, string collection, string cover, ItemStack member)
     {
         var ledger = Craft(player, "ledger-fallback", (0, Vanilla("metalnailsandstrips-iron")), (3, Vanilla("book-normal-" + cover)), (4, Vanilla("inkandquill")), (6, Vanilla("metalnailsandstrips-iron")));
-        return Craft(player, "ledger-album-tapestries", (0, ledger), (1, Tapestry(piece)));
+        member.StackSize = 1;
+        return Craft(player, "ledger-album-" + collection, (0, ledger), (1, member));
     }
+
+    /// <summary>
+    /// An album with what the scenario put in (<paramref name="collected"/>, one item per member): what is missing follows from the
+    /// level's members, any of whose items fills one.
+    /// </summary>
+    void RecordAlbum(string name, ItemStack album, string made, string cover, string collection, CollectionLevel level, IEnumerable<ItemStack> collected, int sheets)
+    {
+        var taken = Sorted([.. collected.Select(s => GoldenEntry.Of(s, 1))]);
+        var missing = Missing(level, taken);
+        Record(name, album, new GoldenInputs(made, Ours + "book-album-normal-" + cover,
+            Book: new GoldenBook("Album", sheets, "", Sorted([.. missing]), new GoldenAlbum(collection, taken, Full: missing.Count == 0, level.Id))));
+    }
+
+    /// <summary>A want list of an album that collected these: a line per missing member, by its first item, in the order of taking new.</summary>
+    void RecordWantList(string name, ItemStack list, string made, string collection, CollectionLevel level, IEnumerable<ItemStack> collected) =>
+        Record(name, list, new GoldenInputs(made, Ours + "invoice-wantlist",
+            Invoice: new GoldenInvoice("WantList", Missing(level, [.. collected.Select(s => GoldenEntry.Of(s, 1))]), $"{collection}/{level.Id}")));
+
+    static List<GoldenEntry> Missing(CollectionLevel level, IReadOnlyCollection<GoldenEntry> collected) =>
+        [.. level.Order.Where(m => !m.Stacks.Any(s => collected.Contains(GoldenEntry.Of((ItemStack)s, 1)))).Select(m => GoldenEntry.Of((ItemStack)m.Stacks[0], 1))];
 
     // ---- recording, checked by the release
 
@@ -264,18 +372,30 @@ sealed class Scenario(GameServerFixture game)
         Same("code", inputs.Code, stack.Collectible.Code.ToString());
         if (inputs.Book is { } b)
         {
-            var book = Mod.Store.ReadLedger(stack, ((ItemLedger)stack.Collectible).LedgerMode);
-            Same("mode", b.Mode, book.Mode.ToString());
-            Same("sheets", b.Sheets, book.Sheets);
-            Same("name", b.Name, book.Name);
-            Same("entries", Of(b.Entries), Of(Sorted([.. book.Entries.Values.Select(e => GoldenEntry.Of((ItemStack)e.Sample, e.Count))])));
-            Same("collection", b.Album?.Collection, book.Album?.CollectionId);
-            if (b.Album is { } a)
+            var kind = (ItemLedger)stack.Collectible;
+            Same("mode", b.Mode, kind.LedgerMode.ToString());
+            if (kind.IsAlbum)
             {
-                var collection = Mod.Store.CollectionOf(book) ?? throw new InvalidOperationException($"{name}: the release has no collection {a.Collection}");
-                Same("full", a.Full, book.IsEmpty);
-                var missing = book.Entries.Keys.ToHashSet();
-                Same("collected", Of(a.Collected), Of(Sorted([.. collection.Members.Where(m => !missing.Contains(m.Key)).Select(m => GoldenEntry.Of((ItemStack)m.Sample, 1))])));
+                var album = Mod.Store.ReadAlbum(stack);
+                Same("sheets", b.Sheets, album.Sheets);
+                Same("name", b.Name, album.Name);
+                Same("collection", b.Album?.Collection, album.CollectionId);
+                Same("level", b.Album?.Level, album.Level);
+                Same("unplaced", 0, album.Unplaced.Count);
+                var collection = Mod.Store.CollectionOf(album) ?? throw new InvalidOperationException($"{name}: the release has no collection {album.CollectionId}");
+                var level = album.LevelIn(collection) ?? throw new InvalidOperationException($"{name}: the album has no level");
+                var missing = album.Missing(level);
+                Same("entries", Of(b.Entries), Of(Sorted([.. missing.Select(m => GoldenEntry.Of((ItemStack)m.Stacks[0], 1))])));
+                Same("collected", Of(b.Album?.Collected ?? []), Of(Sorted([.. album.Collected.Values.Select(f => GoldenEntry.Of((ItemStack)f.Stack, 1))])));
+                Same("full", b.Album?.Full, missing.Count == 0);
+            }
+            else
+            {
+                var book = Mod.Store.ReadLedger(stack, kind.LedgerMode);
+                Same("sheets", b.Sheets, book.Sheets);
+                Same("name", b.Name, book.Name);
+                Same("entries", Of(b.Entries), Of(Sorted([.. book.Entries.Values.Select(e => GoldenEntry.Of((ItemStack)e.Sample, e.Count))])));
+                Same("album", null, b.Album);
             }
         }
         if (inputs.Invoice is { } i)
@@ -283,6 +403,7 @@ sealed class Scenario(GameServerFixture game)
             var invoice = Mod.Store.ReadInvoice(stack, ((ItemInvoice)stack.Collectible).InvoiceKind);
             Same("kind", i.Kind, invoice.Kind.ToString());
             Same("lines", Of(i.Lines), Of(invoice.Entries.Select(e => GoldenEntry.Of((ItemStack)e.Sample, e.Count))));
+            Same("wants", i.Wants, invoice.From is { } from ? $"{from.CollectionId}/{from.Level}" : null);
         }
         if (problems.Count > 0) throw new InvalidOperationException($"{name}:\n  " + string.Join("\n  ", problems));
     }
@@ -291,7 +412,30 @@ sealed class Scenario(GameServerFixture game)
 
     static List<GoldenEntry> Sorted(params GoldenEntry[] entries) => [.. entries.Order()];
 
+    static string Names(IEnumerable<Member> members) => Names(members.Select(m => Sample(m)));
+
+    static string Names(IEnumerable<ItemStack> stacks) => string.Join(", ", stacks.Select(s => GoldenEntry.Of(s, 1).ToString()[..^3]));
+
     // ---- the game's ways (the release's types only: BookTestBase belongs to the current build)
+
+    /// <summary>A level of a collection as the release has it: the named one, or the only one.</summary>
+    CollectionLevel Level(string collection, string? level) => game.OnMain(() =>
+    {
+        var defined = Mod.Collections.Defined(collection) ?? throw new InvalidOperationException($"the release has no collection {collection}");
+        return defined.LevelOrOnly(level) ?? throw new InvalidOperationException($"{collection} has no level {level ?? "(only)"}");
+    });
+
+    /// <summary>A member's first item, as a new stack.</summary>
+    static ItemStack Sample(Member member, int size = 1) => Sized(((ItemStack)member.Stacks[0]).Clone(), size);
+
+    /// <summary>One of a member's other items (a seashell of another colour): the <paramref name="index"/>th, or its last.</summary>
+    static ItemStack Alternative(Member member, int index) => ((ItemStack)member.Stacks[Math.Min(index, member.Stacks.Count - 1)]).Clone();
+
+    static ItemStack Sized(ItemStack stack, int size)
+    {
+        stack.StackSize = size;
+        return stack;
+    }
 
     ItemStack Vanilla(string code, int size = 1) =>
         World.GetItem(new AssetLocation("game", code)) is { } item ? new ItemStack(item, size)

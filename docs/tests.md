@@ -164,6 +164,10 @@ what players have (plan `docs/archive/plans-0.2/2026-11-04-backward-compat.md`).
 - **The 0.1.1 set:** a ledger that learnt a chest, an intake list and a pick list it made, a bill of materials and the same book
   recoloured, a ledger aged with acid, one of 32 sheets with 3 spent, one renamed in Cyrillic, an album with 3 pieces and its want list,
   an album with every piece.
+- **The 0.2.0 set:** the same items (the albums at the one level of the tapestries), and an album of each other collection at a
+  level: crystals at `rocks` (the second level, chosen in the window), seashells at `types` (filled by shells not of a type's first
+  colour) with its want list (lines that take a shell of any colour), butterflies. Its new inputs: an album's `level`, a want list's
+  `wants` (collection and level); a set without them (0.1.1) reads as the first level and exact lines.
 - **`CurioCatalogue.GoldenCapture`** makes a set: a console program that starts the test server with our mod of the **release zip**
   (the GitHub release's asset, downloaded by its build into `obj/release/` and checked by its hash), not the current build. It compiles
   against that zip's DLLs, so it uses only the release's types: it has its own helpers (`Scenario`) and shares only the game's side of

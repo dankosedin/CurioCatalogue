@@ -34,9 +34,9 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
     // ---- reading: what the current code makes of each stack, against what went into it
 
     /// <summary>What a book or invoice holds, as one comparable text; the expected one is made from the inputs, the observed one from the item.</summary>
-    record Seen(string Code, string Mode, int Sheets, string Name, IReadOnlyList<string> Entries, string Album)
+    record Seen(string Code, string Mode, int Sheets, string Name, IReadOnlyList<string> Entries, string Album, string Wants = "")
     {
-        public override string ToString() => $"{Code} {Mode} sheets={Sheets} name=[{Name}] album=[{Album}]\n  " + string.Join("\n  ", Entries);
+        public override string ToString() => $"{Code} {Mode} sheets={Sheets} name=[{Name}] album=[{Album}] wants=[{Wants}]\n  " + string.Join("\n  ", Entries);
     }
 
     /// <summary>
@@ -61,20 +61,23 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
             return new Seen(inputs.Code, book.Mode, book.Sheets, book.Name, entries.Order(StringComparer.Ordinal).ToList(), album);
         }
         var invoice = inputs.Invoice ?? throw new InvalidOperationException($"{golden.Name}: inputs have neither book nor invoice");
-        return new Seen(inputs.Code, invoice.Kind, 0, "", invoice.Lines.Select(e => e.ToString()).ToList(), "");
+        return new Seen(inputs.Code, invoice.Kind, 0, "", invoice.Lines.Select(e => e.ToString()).ToList(), "", invoice.Wants ?? "");
     }
 
     /// <summary>
-    /// An album's inputs against the collection of this world: its level, the lines of the level's members, and the members it
-    /// collected that are members still (domain.md, An album follows its collection).
+    /// An album's inputs against the collection of this world: its level, the lines of the level's members (each by its first item),
+    /// and those of the members it collected that are members still (domain.md, An album follows its collection). A member is
+    /// collected when the album took any of its items (a seashell of any colour at the level <c>types</c>).
     /// </summary>
     (CollectionLevel Level, IReadOnlyList<string> Members, IReadOnlySet<string> Collected) InThisWorld(GoldenAlbum a)
     {
         var collection = Mod.Collections.Defined(a.Collection) ?? throw new InvalidOperationException($"no collection {a.Collection}");
-        // 0.1 knew one level, the first; a member by its (only) item.
-        var level = collection.Levels[0];
-        var members = level.Members.Select(m => Line(m.Fillers[0], m.Stacks[0], 1)).ToList();
-        return (level, members, a.Collected.Select(e => e.ToString()).Where(members.Contains).ToHashSet());
+        // 0.1 knew one level and stored none: the first.
+        var level = a.Level == null ? collection.Levels[0] : collection.Level(a.Level) ?? throw new InvalidOperationException($"{a.Collection} has no level {a.Level}");
+        var taken = a.Collected.Select(e => e.ToString()).ToHashSet();
+        var members = level.Members.Select(m => (Line: Line(m.Fillers[0], m.Stacks[0], 1),
+            Collected: m.Fillers.Select((key, i) => Line(key, m.Stacks[i], 1)).Any(taken.Contains))).ToList();
+        return (level, members.Select(m => m.Line).ToList(), members.Where(m => m.Collected).Select(m => m.Line).ToHashSet());
     }
 
     static string Line(Entry e) => Line(e.Key, e.Sample, e.Count);
@@ -101,7 +104,7 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
             return new Seen(code, ledger.Mode.ToString(), ledger.Sheets, ledger.Name, ledger.Entries.Values.Select(Line).Order(StringComparer.Ordinal).ToList(), "");
         }
         var invoice = Mod.Store.ReadInvoice(stack, ((ItemInvoice)stack.Collectible).InvoiceKind);
-        return new Seen(code, invoice.Kind.ToString(), 0, "", invoice.Entries.Select(Line).ToList(), "");
+        return new Seen(code, invoice.Kind.ToString(), 0, "", invoice.Entries.Select(Line).ToList(), "", invoice.From is { } from ? $"{from.CollectionId}/{from.Level}" : "");
     }
 
     void CheckRead(string version, string name)
@@ -252,7 +255,7 @@ public class UpgradeTests(GameServerFixture server) : BookTestBase(server)
 
         var lines = inputs.Invoice!.Lines;
         Assert.Equal(En("item-" + path), title);
-        // Where and when it was made, then a line per entry ("3 × Tin ingot") up to five, then how many more.
+        // Where and when it was made, then a line per entry ("3 Г— Tin ingot") up to five, then how many more.
         int origin = Array.FindIndex(info, l => EnLine("invoice-info-origin", null, null, null, null).IsMatch(l));
         Assert.True(origin >= 0, $"{name}: no origin line in\n  {string.Join("\n  ", info)}");
         const int Shown = 5; // ItemInvoice.TooltipLines

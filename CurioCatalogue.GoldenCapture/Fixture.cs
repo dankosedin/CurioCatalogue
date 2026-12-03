@@ -22,22 +22,22 @@ sealed class Fixture(GameServerFixture game, IReadOnlyDictionary<string, ItemSta
 
         // Invoices in a chest, on a shelf, on the ground (the inventory cannot be kept: the capturing player is not the author).
         var (chest, chestEntity) = TestBlocks.Place(game, "chest-east");
-        Fill(chestEntity, "intake-list", "pick-list", "want-list");
-        Report("chest with the three invoices", chest, "intake list, pick list, want list");
+        Fill(chestEntity, "intake-list", "pick-list", "want-list", "want-list-seashells");
+        Report("chest with the four invoices", chest, "intake list, pick list, want list, want list of seashells");
 
         var (shelf, shelfEntity) = TestBlocks.Place(game, "shelf-normal-east");
         Fill(shelfEntity, "intake-list", "pick-list", "want-list", "ledger");
         Report("shelf with invoices and a ledger", shelf, "intake list, pick list, want list, ledger");
 
         var (ground, _) = TestBlocks.Place(game, "chest-east");
-        foreach (var name in new[] { "intake-list", "pick-list", "want-list" })
+        foreach (var name in new[] { "intake-list", "pick-list", "want-list", "want-list-seashells" })
             World.SpawnItemEntity(made[name].Clone(), new Vec3d(ground.X + 0.5, ground.Y + 1.2, ground.Z + 0.5));
-        Report("the same three invoices on the ground", ground, "next to an empty chest; ground items despawn if left, so look soon");
+        Report("the same four invoices on the ground", ground, "next to an empty chest; ground items despawn if left, so look soon");
 
         // The books, in a chest instead of the inventory.
         var (books, booksEntity) = TestBlocks.Place(game, "chest-east");
-        Fill(booksEntity, "ledger", "materials", "recoloured", "aged", "spent", "named", "album-partial", "album-full");
-        Report("chest with every book", books, "ledger, bill of materials, recoloured, aged, spent, named, album partial, album full");
+        Fill(booksEntity, "ledger", "materials", "recoloured", "aged", "spent", "named", "album-partial", "album-full", "album-crystals", "album-seashells", "album-butterflies");
+        Report("chest with every book", books, "ledger, bill of materials, recoloured, aged, spent, named, album partial, album full, albums of crystals, seashells, butterflies");
 
         // A chest to post the invoices on.
         var (target, targetEntity) = TestBlocks.Place(game, "chest-east");
@@ -45,7 +45,11 @@ sealed class Fixture(GameServerFixture game, IReadOnlyDictionary<string, ItemSta
         int i = 0;
         foreach (var (code, size) in new[] { ("ingot-copper", 5), ("ingot-tin", 3), ("ingot-iron", 3), ("stick", 4), ("plank-oak", 8) })
             inv[i++].Itemstack = new ItemStack(World.GetItem(new AssetLocation("game", code)), size);
-        Report("chest to post the invoices on", target, "5 copper, 3 tin, 3 iron ingots, 4 sticks, 8 oak planks");
+        // A shell of a type the seashell want list asks for, in a colour other than its line's (any colour will do).
+        var types = game.Api.ModLoader.GetModSystem<CurioCatalogueModSystem>().Collections.Defined("seashells")!.Level("types")!.Order;
+        var shell = ((ItemStack)types[3].Stacks[^1]).Clone();
+        inv[i++].Itemstack = shell;
+        Report("chest to post the invoices on", target, $"5 copper, 3 tin, 3 iron ingots, 4 sticks, 8 oak planks, {shell.Collectible.Code.Path}");
         return string.Join(Environment.NewLine, lines) + Environment.NewLine;
     });
 

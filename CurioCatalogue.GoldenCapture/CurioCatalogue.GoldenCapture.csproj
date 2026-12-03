@@ -9,10 +9,10 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <ReleaseVersion>0.1.1</ReleaseVersion>
-    <!-- The asset of the GitHub release v0.1.1, built by CI (the local Releases/ zip is a different build of the same tag). -->
+    <ReleaseVersion>0.2.0</ReleaseVersion>
+    <!-- The asset of the GitHub release, built by CI (the local Releases/ zip is a different build of the same tag). -->
     <ReleaseUrl>https://github.com/dankosedin/CurioCatalogue/releases/download/v$(ReleaseVersion)/curiocatalogue_$(ReleaseVersion).zip</ReleaseUrl>
-    <ReleaseSha256>7AE7BF83C3B6F8A97108D0109BDC9243A18D178C712E47A4761845FCA84C06C2</ReleaseSha256>
+    <ReleaseSha256>82ABA66F71AD45AAD95C666E324257ABC000FF39AD88906AAE81BB05348E540A</ReleaseSha256>
     <ReleaseFolder>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)release\</ReleaseFolder>
     <ReleaseZip>$(ReleaseFolder)curiocatalogue_$(ReleaseVersion).zip</ReleaseZip>
     <ReleaseUnpacked>$(ReleaseFolder)unpacked-$(ReleaseVersion)\</ReleaseUnpacked>

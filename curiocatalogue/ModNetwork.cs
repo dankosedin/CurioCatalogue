@@ -193,7 +193,7 @@ internal static class ModNetwork
         {
             var stack = new ItemStack(bytes);
             stack.ResolveBlockOrItem(world);
-            return Lang.Get("curiocatalogue:invoice-info-line", refusal.Counts[i], ItemInvoice.NameOf(stack));
+            return Lang.Get("curiocatalogue:invoice-info-line", refusal.Counts[i], InvoiceLines.NameOf(stack));
         });
         var text = string.Join(", ", lines);
         if (refusal.More > 0) text += " " + Lang.Get("curiocatalogue:invoice-info-more", refusal.More);

@@ -208,7 +208,7 @@ public class CrystalsTests(GameServerFixture server) : BookTestBase(server)
             var list = Assert.IsType<CreateInvoiceResult.Created>(album.MakeWantList(album.LevelIn(Crystals)!, 0, new BlockPosition(0, 0, 0))).Invoice;
             var wantedIn = Mod.Store.WantedIn(list);
             List<string> Codes(string member) =>
-                ItemInvoice.SlotStacks(wantedIn, list.Entries.Single(e => e.Member == member)).Select(s => s.Collectible.Code.Path).ToList();
+                InvoiceLines.SlotStacks(wantedIn, list.Entries.Single(e => e.Member == member)).Select(s => s.Collectible.Code.Path).ToList();
             return (Codes("quartz_nativegold"), Codes("nativecopper"), ((ItemStack)list.Entries.Single(e => e.Member == "quartz_nativegold").Sample).Collectible.Code.Path);
         });
 

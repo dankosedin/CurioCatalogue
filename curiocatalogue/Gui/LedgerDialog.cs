@@ -50,9 +50,9 @@ public class LedgerDialog : GridDialog
         var byName = StringComparer.CurrentCultureIgnoreCase;
         return (sort switch
         {
-            SortBy.Mod => stacks.OrderBy(s => s.Collectible?.Code?.Domain ?? "").ThenBy(ItemInvoice.NameOf, byName),
-            SortBy.Count => stacks.OrderByDescending(s => s.StackSize).ThenBy(ItemInvoice.NameOf, byName),
-            _ => stacks.OrderBy(ItemInvoice.NameOf, byName),
+            SortBy.Mod => stacks.OrderBy(s => s.Collectible?.Code?.Domain ?? "").ThenBy(InvoiceLines.NameOf, byName),
+            SortBy.Count => stacks.OrderByDescending(s => s.StackSize).ThenBy(InvoiceLines.NameOf, byName),
+            _ => stacks.OrderBy(InvoiceLines.NameOf, byName),
         }).ToList();
     }
 

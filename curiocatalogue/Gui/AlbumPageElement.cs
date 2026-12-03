@@ -6,28 +6,11 @@ using CurioCatalogue.Adapters;
 using CurioCatalogue.Core;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
-using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
+using static CurioCatalogue.Gui.AlbumPageText;
+using static CurioCatalogue.Gui.AlbumPageTextures;
 
 namespace CurioCatalogue.Gui;
-
-/// <summary>What the window knows of a page beyond its layout (album view, A2, "The cell"): names and lines.</summary>
-/// <param name="GroupName">A group's heading.</param>
-/// <param name="GroupHint">The text on hover over a group's name when the name alone does not tell it from another
-/// ("Schematic (schematic-a)"); null when it does.</param>
-/// <param name="ValueName">A value's name for a table heading in words, by the collection's source (<see cref="MemberNames.ValueName"/>).</param>
-/// <param name="Name">A member's name by its values, what it leaves free included ("Native copper, any rock"), the first line
-/// of its cell's tooltip under the stack's own name; null when no value names it (butterflies: the stack's name is its name).</param>
-/// <param name="Freedom">What a member of several items leaves free ("any rock"); null for a member of one item. Said on its own
-/// line only for a member with no <paramref name="Name"/>.</param>
-/// <param name="Mark">The colour of a member's corner (ARGB) and its tooltip line (none when the mark has no name); null for no mark.</param>
-public sealed record AlbumPageLook(
-    System.Func<MemberGroup, string> GroupName,
-    System.Func<MemberGroup, string?> GroupHint,
-    System.Func<DimensionDef, string, string> ValueName,
-    System.Func<Member, string?> Name,
-    System.Func<Member, string?> Freedom,
-    System.Func<Member, (int Argb, string? Line)?> Mark);
 
 /// <summary>
 /// One page of the album window, drawn by us (album view, A2, "The cell"): stacks in slots, missing ones translucent; a
@@ -35,16 +18,13 @@ public sealed record AlbumPageLook(
 /// group headings with their progress and a check mark; table headings as stacks or words; a member's mark (a coloured
 /// corner: a rare seashell colour); a missing member of several items cycling through them. Hover shows the game's tooltip through an <see cref="AlbumSlot"/>.
 /// <see cref="Show"/> changes what is collected without composing again (A1: composing costs per grid; here only the
-/// headings whose count changed are redrawn).
+/// headings whose count changed are redrawn). Its parts are <see cref="PageCell"/>, <see cref="PageHeading"/> and
+/// <see cref="PageGroup"/>, their words <see cref="AlbumPageText"/>, their textures <see cref="AlbumPageTextures"/>.
 /// </summary>
 public sealed class AlbumPageElement : GuiElement
 {
     public const float MissingAlpha = 0.35f;
 
-    // The game's slot (vsapi GuiElementPassiveItemSlot.cs, unscaledSlotSize, unscaledItemSize); a cell is a slot and its padding.
-    private static readonly double SlotSize = GuiElementPassiveItemSlot.unscaledSlotSize;
-    private static readonly double ItemSize = GuiElementPassiveItemSlot.unscaledItemSize;
-    private const double Corner = 12;
     private const float ItemZ = 90, MarkZ = 250; // as the slot grid draws items and its cross (GuiElementItemSlotGridBase.cs:498#RenderItemstackToGui, 512)
 
     // A cell the search does not match is drawn dark (A2, "What stays of today's window": the matches lit, the rest dimmed).
@@ -57,83 +37,35 @@ public sealed class AlbumPageElement : GuiElement
     private static int Argb(float grey, float alpha) =>
         ColorUtil.ToRgba((int)(255 * alpha), (int)(255 * grey), (int)(255 * grey), (int)(255 * grey));
 
-    private sealed class Cell(PlacedMember placed, AlbumSlot slot)
-    {
-        public readonly PlacedMember Placed = placed;
-        public readonly AlbumSlot Slot = slot;
-        public IReadOnlyList<ItemStack> Stacks = [];
-        public Slideshow Show = Slideshow.Start;
-        /// <summary>The member's mark, asked of the look once per <see cref="AlbumPageElement.Show"/>, not per frame: the
-        /// look finds it with LINQ and builds its tooltip line (F4 of the fixes-0.2 plan, measured in the client).</summary>
-        public (int Argb, string? Line)? Mark;
-        public bool Collected;
-        public bool Lit = true;
-        public int FlatTexture;
-    }
-
-    /// <summary>A table's heading: an item or block (<paramref name="icon"/>, its tooltip the game's), an SVG of ours
-    /// (<paramref name="svg"/>, its name on hover) or words.</summary>
-    private sealed class Heading(PlacedHeading placed, AlbumSlot? icon, AssetLocation? svg, string name, string fitted, string shortName)
-    {
-        public readonly PlacedHeading Placed = placed;
-        public readonly AlbumSlot? Icon = icon;
-        public readonly AssetLocation? Svg = svg;
-        public readonly string Name = name;
-        /// <summary>The name in words, cut with "…" to the heading's width at the scale composed for (<see cref="AlbumPageElement.Refit"/>).</summary>
-        public string Fitted = fitted;
-        public readonly string Short = shortName;
-        public bool InWords => Icon == null && Svg == null;
-        public LoadedTexture? Text, Mark;
-    }
-
-    private sealed class Group(GroupBox box, string name, string fitted, string? hint)
-    {
-        public readonly GroupBox Box = box;
-        public readonly string FullName = name;
-        public string Fitted = fitted;
-        /// <summary>The text on hover: the hint, else the full name when it is cut; null for none.</summary>
-        public string? Hover => hint ?? (Fitted != FullName ? FullName : null);
-        public int Count = -1;
-        public bool Complete;
-        public LoadedTexture? Name, Progress;
-    }
-
     private readonly AlbumPage page;
     /// <summary>The size of every page of the level (<see cref="AlbumPages.Width"/>, <see cref="AlbumPages.Height"/>): a frame
     /// that reaches it is drawn to the element's edge.</summary>
     private readonly int pageWidth, pageHeight;
     private readonly PageMetrics metrics;
     private readonly AlbumPageLook look;
-    private readonly Cell[] cells;
-    private readonly Heading[] headings;
-    private readonly Group[] groups;
+    private readonly PageCell[] cells;
+    private readonly PageHeading[] headings;
+    private readonly PageGroup[] groups;
+    private readonly AlbumPageTextures textures;
     /// <summary>The cell and the heading of a placed one, made once: the mouse move looks them up on every move (R1, G2.6). By
     /// reference: the placed records compare by value.</summary>
-    private readonly Dictionary<PlacedMember, Cell> cellOf = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<PlacedHeading, Heading> headingOf = new(ReferenceEqualityComparer.Instance);
-    private static readonly CairoFont GroupFont = CairoFont.WhiteSmallText(), HeadingFont = CairoFont.WhiteDetailText();
-    private static readonly CairoFont ProgressFont = CairoFont.WhiteSmallText().WithColor([1, 1, 1, 0.6]);
-    private const double CheckSize = 16, NameGap = 8;
+    private readonly Dictionary<PlacedMember, PageCell> cellOf = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PlacedHeading, PageHeading> headingOf = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The room around the groups (unscaled): their frames reach this far beyond the group's own box, so the element is
     /// twice this larger than the page (A4). None when no group has a heading, so no frame: the cells then start at the
     /// window's left edge, as the rows of controls do (A4, one left edge).</summary>
     public static int PadOf(AlbumPages pages) => pages.Pages.Any(p => p.Groups.Any(g => g.HeadingHeight > 0)) ? FramePad : 0;
 
-    private const int FramePad = 6, TextPad = 2;
+    private const int FramePad = 6;
     private readonly int pad;
     /// <summary>Where the page starts from the element's left edge: the padding, and for a page with no frames half the room the
     /// groups leave, so that it stands centred in the window (L6).</summary>
     private readonly int left;
-    private static readonly TextBackground Padded = new() { HorPadding = TextPad, VerPadding = TextPad };
 
     private IReadOnlySet<string> collected = new HashSet<string>();
     private System.Func<Member, bool>? matches;
     private AlbumSlot? hovered;
-    private bool composed;
-    /// <summary>Every texture of ours is a <see cref="LoadedTexture"/>, never a bare id: the game disposes an element more than
-    /// once (L10, <c>docs/modding.md</c>, GUI), and only a <see cref="LoadedTexture"/> forgets its id when it frees it.</summary>
-    private LoadedTexture? slotTexture, cornerTexture, check;
     private int disposals;
 
     /// <param name="pages">All pages of the level: every page is centred by the widest (the window keeps its size).</param>
@@ -154,49 +86,12 @@ public sealed class AlbumPageElement : GuiElement
         var inventory = new InventoryGeneric(placedCells.Count + placedHeadings.Count, "curiocatalogue-albumpage",
             "albumpage-" + capi.World.Player.PlayerUID, capi, (_, inv) => new AlbumSlot(inv));
         int slot = 0;
-        cells = placedCells.Select(c => new Cell(c, (AlbumSlot)inventory[slot++]) { Mark = look.Mark(c.Member) }).ToArray();
-        headings = placedHeadings.Select(h =>
-        {
-            var s = (AlbumSlot)inventory[slot++];
-            string name = look.ValueName(h.Dimension, h.Value);
-            string shortName = h.Dimension.ValueShortNameKey(h.Value) is { } shortKey ? Lang.Get(shortKey) : name;
-            switch (IconOf(h))
-            {
-                case ItemStack icon:
-                    s.Itemstack = icon;
-                    s.HeadingName = name;
-                    return new Heading(h, s, null, name, name, shortName);
-                case AssetLocation svg:
-                    return new Heading(h, null, svg, name, name, shortName);
-                default:
-                    return new Heading(h, null, null, name, Fit(shortName, HeadingFont, h.Width), shortName);
-            }
-        }).ToArray();
-        groups = page.Groups.Select(g =>
-        {
-            string continued = g.Continued ? " " + Lang.Get("curiocatalogue:albumwindow-continued") : "";
-            string name = look.GroupName(g.Group) + continued;
-            string? hint = look.GroupHint(g.Group) is { } h ? h + continued : null;
-            return new Group(g, name, g.HeadingHeight > 0 ? Fit(name, GroupFont, NameRoom(g)) : name, hint);
-        }).ToArray();
+        cells = placedCells.Select(c => new PageCell(c, (AlbumSlot)inventory[slot++]) { Mark = look.Mark(c.Member) }).ToArray();
+        headings = placedHeadings.Select(h => PageHeading.Of(h, (AlbumSlot)inventory[slot++], IconOf(h), look)).ToArray();
+        groups = page.Groups.Select(g => PageGroup.Of(g, look)).ToArray();
         foreach (var cell in cells) cellOf[cell.Placed] = cell;
         foreach (var heading in headings) headingOf[heading.Placed] = heading;
-    }
-
-    /// <summary>Cuts the texts with "…" again to the room they have at the current GUI scale (the font's extents are in pixels):
-    /// the constructor cut them at the scale of the time, and a recompose at a new scale keeps the element (R1, G2.1).</summary>
-    private void Refit()
-    {
-        foreach (var heading in headings.Where(h => h.InWords)) heading.Fitted = Fit(heading.Short, HeadingFont, heading.Placed.Width);
-        foreach (var group in groups.Where(g => g.Box.HeadingHeight > 0)) group.Fitted = Fit(group.FullName, GroupFont, NameRoom(group.Box));
-    }
-
-    /// <summary>The width a group's name has beside its progress and check mark. Measured with every member collected
-    /// ("34/34"), the widest the progress gets, so that the name is cut once and does not move as pieces come.</summary>
-    private static double NameRoom(GroupBox box)
-    {
-        int total = box.Group.Members.Count;
-        return box.Frame.Width - ProgressFont.GetTextExtents($"{total}/{total}").Width / scaled(1) - CheckSize - 2 - NameGap - 4;
+        textures = new AlbumPageTextures(capi, cells, headings, groups);
     }
 
     /// <summary>
@@ -234,66 +129,19 @@ public sealed class AlbumPageElement : GuiElement
             if (!stacks.SequenceEqual(cell.Stacks)) cell.Show = Slideshow.Start;
             cell.Stacks = stacks;
             cell.Slot.Itemstack = stacks.Count > 0 ? stacks[cell.Show.Index % stacks.Count] : null;
-            cell.Slot.Lines = Lines(member, cell.Collected, cell.Mark);
+            cell.Slot.Lines = Lines(look, member, cell.Collected, cell.Mark);
         }
         Highlight(matches); // the stack put in may match where the member did not
-        if (composed) ComposeGroupHeadings();
+        if (textures.Composed) textures.Progress(collected);
     }
 
-    private string Lines(Member member, bool isCollected, (int Argb, string? Line)? mark)
-    {
-        var lines = new List<string>();
-        // The member's name above "Missing": the stack shown may be one of several, or a piece that looks like another (L1).
-        string? name = look.Name(member);
-        if (name != null) lines.Add(name);
-        lines.Add(isCollected
-            ? $"<font color=\"#84ff84\">{Lang.Get("curiocatalogue:albumwindow-collected")}</font>"
-            : $"<font color=\"#ff8484\">{Lang.Get("curiocatalogue:albumwindow-missing")}</font>");
-        if (name == null && !isCollected && look.Freedom(member) is { } free) lines.Add(free);
-        if (mark is { Line: { } markLine }) lines.Add(markLine);
-        return string.Join("\n", lines);
-    }
-
-    // --- Composing: textures made once per page (slot, corner, check, words), the headings' progress again on a change ---
+    // --- Composing: the frames into the static layer, the textures made once per page (AlbumPageTextures) ---
 
     public override void ComposeElements(Context ctxStatic, ImageSurface surfaceStatic)
     {
         Bounds.CalcWorldBounds();
-        // Composed again (the game's RecomposeAllDialogs, e.g. a new GUI scale): the textures of the last time are freed first.
-        slotTexture?.Dispose();
-        cornerTexture?.Dispose();
-        check?.Dispose();
-        foreach (var heading in headings)
-        {
-            heading.Text?.Dispose();
-            heading.Mark?.Dispose();
-        }
-        // The names and counts too: they were made at the old scale, and ComposeGroupHeadings skips what it thinks is made (G2.1).
-        foreach (var group in groups)
-        {
-            group.Name?.Dispose();
-            group.Progress?.Dispose();
-            group.Name = group.Progress = null;
-            group.Count = -1;
-        }
-        Refit();
-        int slotSize = (int)scaled(SlotSize);
-        slotTexture = new LoadedTexture(api, GuiElementItemSlotGridBase.DrawSlotBackground(api, scaled(SlotSize), scaled(SlotSize),
-            GuiStyle.DialogSlotBackColor, GuiStyle.DialogSlotFrontColor, null), slotSize, slotSize);
-        cornerTexture = CornerTexture();
         DrawFrames(ctxStatic);
-        check = api.Gui.LoadSvg(new AssetLocation("game:textures/icons/checkmark.svg"), (int)scaled(CheckSize), (int)scaled(CheckSize),
-            (int)scaled(CheckSize), (int)scaled(CheckSize), ColorUtil.ToRgba(255, 132, 255, 132));
-        foreach (var cell in cells)
-        {
-            if (cell.Placed.Member.Attributes.TryGetValue(Member.FlatTexture, out var texture))
-                cell.FlatTexture = api.Render.GetOrLoadTexture(new AssetLocation(texture)); // cached by the game, not ours to free
-        }
-        foreach (var heading in headings.Where(h => h.InWords))
-            heading.Text = api.Gui.TextTexture.GenTextTexture(heading.Fitted, HeadingFont, Padded);
-        foreach (var heading in headings.Where(h => h.Svg != null)) heading.Mark = SvgTexture(heading.Svg!);
-        composed = true;
-        ComposeGroupHeadings();
+        textures.Compose(collected);
     }
 
     /// <summary>A frame round each group, so that one picture is told from the next (A4): a soft dark fill and a thin edge. The
@@ -317,55 +165,6 @@ public sealed class AlbumPageElement : GuiElement
         }
     }
 
-    /// <summary>An SVG heading, as large as an item in a slot, in the file's own colours (<see cref="SvgIcons"/>).</summary>
-    private LoadedTexture SvgTexture(AssetLocation location) => SvgIcons.Texture(api, location, (int)scaled(ItemSize));
-
-    /// <summary>A white triangle in the bottom right corner; drawn tinted, its colour is the mark's.</summary>
-    private LoadedTexture CornerTexture()
-    {
-        int size = (int)scaled(Corner);
-        using var surface = new ImageSurface(Format.Argb32, size, size);
-        using var ctx = GenContext(surface);
-        ctx.SetSourceRGBA(1, 1, 1, 1);
-        ctx.MoveTo(size, 0);
-        ctx.LineTo(size, size);
-        ctx.LineTo(0, size);
-        ctx.ClosePath();
-        ctx.Fill();
-        var texture = new LoadedTexture(api);
-        generateTexture(surface, ref texture);
-        return texture;
-    }
-
-    private void ComposeGroupHeadings()
-    {
-        foreach (var group in groups.Where(g => g.Box.HeadingHeight > 0))
-        {
-            var members = group.Box.Group;
-            int count = members.CollectedCount(collected);
-            if (count == group.Count) continue;
-            group.Count = count;
-            group.Complete = count == members.Members.Count;
-            group.Progress?.Dispose();
-            group.Progress = api.Gui.TextTexture.GenTextTexture($"{count}/{members.Members.Count}", ProgressFont, Padded);
-            if (group.Name != null) continue;
-            group.Name = api.Gui.TextTexture.GenTextTexture(group.Fitted, GroupFont, Padded);
-        }
-    }
-
-    /// <summary>The text, cut with "…" to fit the unscaled width.</summary>
-    internal static string Fit(string text, CairoFont font, double width)
-    {
-        double max = scaled(width);
-        if (font.GetTextExtents(text).Width <= max) return text;
-        for (int n = text.Length - 1; n > 0; n--)
-        {
-            string cut = text[..n].TrimEnd() + "…";
-            if (font.GetTextExtents(cut).Width <= max) return cut;
-        }
-        return "…";
-    }
-
     // --- Drawing, every frame ---
 
     public override void RenderInteractiveElements(float deltaTime)
@@ -377,7 +176,7 @@ public sealed class AlbumPageElement : GuiElement
         foreach (var cell in cells) RenderCell(cell, x0, y0, deltaTime);
     }
 
-    private void RenderGroupHeading(Group group, double x0, double y0)
+    private void RenderGroupHeading(PageGroup group, double x0, double y0)
     {
         if (group.Name == null || group.Progress == null) return;
         var box = group.Box;
@@ -389,14 +188,14 @@ public sealed class AlbumPageElement : GuiElement
         double progressX = wordsEnd + scaled(NameGap);
         api.Render.Render2DLoadedTexture(group.Name, Snap(nameX - pad), Snap(middle - group.Name.Height / 2.0));
         api.Render.Render2DLoadedTexture(group.Progress, Snap(progressX - pad), Snap(middle - group.Progress.Height / 2.0));
-        if (group.Complete && check != null)
+        if (group.Complete && textures.Check is { } check)
         {
             api.Render.Render2DLoadedTexture(check, Snap(progressX + group.Progress.Width - 2 * pad + scaled(2)),
                 Snap(middle - check.Height / 2.0));
         }
     }
 
-    private void RenderTableHeading(Heading heading, double x0, double y0, float deltaTime)
+    private void RenderTableHeading(PageHeading heading, double x0, double y0, float deltaTime)
     {
         var h = heading.Placed;
         double x = x0 + scaled(h.X), y = y0 + scaled(h.Y);
@@ -426,7 +225,7 @@ public sealed class AlbumPageElement : GuiElement
     /// </summary>
     private static float Snap(double position) => (float)Math.Round(position);
 
-    private void RenderCell(Cell cell, double x0, double y0, float deltaTime)
+    private void RenderCell(PageCell cell, double x0, double y0, float deltaTime)
     {
         double x = x0 + scaled(cell.Placed.X), y = y0 + scaled(cell.Placed.Y);
         if (!cell.Collected && cell.Stacks.Count > 1)
@@ -450,7 +249,7 @@ public sealed class AlbumPageElement : GuiElement
         }
         else
         {
-            api.Render.Render2DTexturePremultipliedAlpha(slotTexture!.TextureId, x, y, scaled(SlotSize), scaled(SlotSize));
+            api.Render.Render2DTexturePremultipliedAlpha(textures.Slot!.TextureId, x, y, scaled(SlotSize), scaled(SlotSize));
             if (cell.Slot.Itemstack != null)
             {
                 api.Render.RenderItemstackToGui(cell.Slot, x + scaled(SlotSize) / 2, y + scaled(SlotSize) / 2, ItemZ,
@@ -467,7 +266,7 @@ public sealed class AlbumPageElement : GuiElement
         if (cell.Mark is { } mark)
         {
             double size = scaled(Corner), side = cell.FlatTexture != 0 ? scaled(metrics.Cell) : scaled(SlotSize);
-            api.Render.Render2DTexture(cornerTexture!.TextureId, (float)(x + side - size), (float)(y + side - size), (float)size, (float)size, MarkZ, ColorOf(mark.Argb));
+            api.Render.Render2DTexture(textures.CornerMark!.TextureId, (float)(x + side - size), (float)(y + side - size), (float)size, (float)size, MarkZ, ColorOf(mark.Argb));
         }
     }
 
@@ -527,30 +326,6 @@ public sealed class AlbumPageElement : GuiElement
         base.Dispose();
         disposals++;
         ModLog.Debug(api, $"Album page disposed, time {disposals}");
-        slotTexture?.Dispose();
-        cornerTexture?.Dispose();
-        check?.Dispose();
-        foreach (var heading in headings)
-        {
-            heading.Text?.Dispose();
-            heading.Mark?.Dispose();
-        }
-        foreach (var group in groups)
-        {
-            group.Name?.Dispose();
-            group.Progress?.Dispose();
-        }
-    }
-}
-
-public static class AlbumPageComposerExtensions
-{
-    /// <summary>Adds a page of the album (<see cref="AlbumPageElement"/>); its size is the largest page's.</summary>
-    public static GuiComposer AddAlbumPage(this GuiComposer composer, ElementBounds bounds, AlbumPages pages, int pageIndex,
-        PageMetrics metrics, AlbumPageLook look, string key, out AlbumPageElement page)
-    {
-        page = new AlbumPageElement(composer.Api, bounds, pages, pageIndex, metrics, look);
-        composer.AddInteractiveElement(page, key);
-        return composer;
+        textures.Dispose();
     }
 }

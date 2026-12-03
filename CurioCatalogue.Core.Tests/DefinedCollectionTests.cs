@@ -23,12 +23,12 @@ public class DefinedCollectionTests
         return b.Collection;
     }
 
-    private static IReadOnlyList<string> Errors(CollectionBuild build) =>
+    internal static IReadOnlyList<string> Errors(CollectionBuild build) =>
         Assert.IsType<CollectionBuild.Invalid>(build).Errors;
 
-    private static Dictionary<string, Drop> D(params (string, Drop)[] drops) => drops.ToDictionary(d => d.Item1, d => d.Item2);
+    internal static Dictionary<string, Drop> D(params (string, Drop)[] drops) => drops.ToDictionary(d => d.Item1, d => d.Item2);
 
-    private static Dictionary<string, string> V(params (string, string)[] values) => values.ToDictionary(v => v.Item1, v => v.Item2);
+    internal static Dictionary<string, string> V(params (string, string)[] values) => values.ToDictionary(v => v.Item1, v => v.Item2);
 
     // --- Ore crystals: the real list of points, game 1.22.7 ---
 
@@ -228,12 +228,12 @@ public class DefinedCollectionTests
 
     // --- Seashells: 7 types × 6 colours, made-up keys ---
 
-    private static readonly string[] ShellTypes = ["scallop", "sundial", "turritella", "clam", "conch", "seastar", "volute"];
+    internal static readonly string[] ShellTypes = ["scallop", "sundial", "turritella", "clam", "conch", "seastar", "volute"];
     private static readonly string[] ShellColours = ["latte", "plain", "seafoam", "darkpurple", "cinnamon", "turquoise"];
 
     private static ItemKey ShellKey(string type, string colour) => new(CollectibleKind.Block, $"game:seashell-{type}-{colour}", "");
 
-    private static readonly CollectionDefinition Seashells = new(
+    internal static readonly CollectionDefinition Seashells = new(
         "seashells",
         [new DimensionDef("type", ShellTypes), new DimensionDef("color", ShellColours, Icon: "game:seashell-scallop-{value}")],
         [
@@ -245,7 +245,7 @@ public class DefinedCollectionTests
         Marks: [new MarkDef("rarity", "common", 1), new MarkDef("rarity", "rare", 2, "k:rare"), new MarkDef("color", "turquoise", 3)]);
 
     // In the source's order colour by colour, to see that the dimensions' order wins.
-    private static readonly IReadOnlyList<SourcePoint> ShellPoints =
+    internal static readonly IReadOnlyList<SourcePoint> ShellPoints =
         ShellColours.Reverse().SelectMany(c => ShellTypes.Select(t =>
             new SourcePoint($"seashell-{t}-{c}", V(("type", t), ("color", c)), ShellKey(t, c), $"{t}-{c}"))).ToList();
 
@@ -415,15 +415,15 @@ public class DefinedCollectionTests
 
     // --- Butterflies: dimensions derived by a table (the album polish plan, L4a), made-up types ---
 
-    private static IReadOnlyDictionary<string, IReadOnlyList<string>> Map(params (string Value, string[] Sources)[] entries) =>
+    internal static IReadOnlyDictionary<string, IReadOnlyList<string>> Map(params (string Value, string[] Sources)[] entries) =>
         entries.ToDictionary(e => e.Value, e => (IReadOnlyList<string>)e.Sources);
 
-    private static readonly DimensionDef ButterflySpecies = new("species",
+    internal static readonly DimensionDef ButterflySpecies = new("species",
         ["papilio-machaon", "danaus-plexippus", "limenitis-archippus", "attacus-atlas"], NameKey: "k:species-{value}", From: "type",
         Map: Map(("danaus-plexippus", ["monarch"]), ("limenitis-archippus", ["viceroy"]), ("papilio-machaon", ["machaon-m", "machaon-f"]),
             ("attacus-atlas", ["atlas"])));
 
-    private static readonly CollectionDefinition Butterflies = new(
+    internal static readonly CollectionDefinition Butterflies = new(
         "butterflies",
         [
             new DimensionDef("type", ["monarch", "viceroy", "machaon-m", "machaon-f", "atlas"]),
@@ -517,63 +517,6 @@ public class DefinedCollectionTests
 
         foreach (var level in butterflies.Levels)
             Assert.All(level.Members, m => Assert.Empty(butterflies.NameParts(level, m)));
-    }
-
-    // --- Definitions that cannot be built ---
-
-    public static TheoryData<string, CollectionDefinition> BadDefinitions => new()
-    {
-        { "unknown dimension 'colour'", Seashells with { Levels = [new LevelDef("x", ["type"], D(("colour", Drop.Any)), [])] } },
-        { "neither keeps nor drops 'color'", Seashells with { Levels = [new LevelDef("x", ["type"], D(), [])] } },
-        { "keeps no dimension", Seashells with { Levels = [new LevelDef("x", [], D(("type", Drop.Any), ("color", Drop.Any)), [])] } },
-        { "both keeps and drops 'type'", Seashells with { Levels = [new LevelDef("x", ["type", "color"], D(("type", Drop.Max)), [])] } },
-        { "No levels", Seashells with { Levels = [] } },
-        { "unknown dimension 'shape'", Seashells with
-            { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", ["shape"], new Arrangement.InOrder())])] } },
-        { "'color' is not one value", Seashells with
-            { Levels = [new LevelDef("x", ["type"], D(("color", Drop.Any)), [new LayoutDef("l", [], new Arrangement.Table("type", "color"))])] } },
-        { "no integer x and y", Seashells with
-            { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", [], new Arrangement.Shape())])] } },
-        // R1a (G3.5): the table must tell the members of a group apart, else two share a cell and one is unseen.
-        { "fall into one cell of the table 'type' x 'type'", Seashells with
-            { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", [], new Arrangement.Table("type", "type"))])] } },
-        { "lists 'plain' twice", Seashells with { Dimensions = [new DimensionDef("type", ShellTypes), new DimensionDef("color", ["plain", "plain"])] } },
-        { "unknown dimension 'colour'", Seashells with
-            { Rules = [new AttributeRule(new Dictionary<string, IReadOnlyList<string>> { ["colour"] = ["plain"] }, V())] } },
-        // K7 (T3): max with no list of values would follow the source's order, for variants the world's item ids.
-        { "drops 'color' as max, but the dimension lists no values", Seashells with
-            { Dimensions = [new DimensionDef("type", ShellTypes), new DimensionDef("color", [])],
-              Levels = [new LevelDef("x", ["type"], D(("color", Drop.Max)), [])] } },
-        // K7: an album with no level chosen stores "".
-        { "A level has an empty id", Seashells with { Levels = [new LevelDef("", ["type", "color"], D(), [])] } },
-        // L4a: a type in two species would be in two frames, by the order of the map's entries.
-        { "maps 'monarch' of 'type' more than once (danaus-plexippus, limenitis-archippus)", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with
-                { Map = Map(("danaus-plexippus", ["monarch"]), ("limenitis-archippus", ["viceroy", "monarch"])) }] } },
-        { "maps 'monarch' of 'type' more than once", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { Map = Map(("danaus-plexippus", ["monarch", "monarch"])) }] } },
-        { "derives from an unknown dimension 'kind'", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = "kind" }] } },
-        { "derives from 'family', which does not come before it", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = "family" }, Butterflies.Dimensions[2]] } },
-        { "derives from 'species', which does not come before it", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = "species" }] } },
-        { "derives from 'type' but has no map", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { Map = null }] } },
-        { "has a map but derives from no dimension", Butterflies with
-            { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = null }] } },
-        // A level that keeps neither the type nor the species says what it does with the family's source.
-        { "neither keeps nor drops 'species'", Butterflies with
-            { Levels = [new LevelDef("x", ["family"], D(("type", Drop.Any), ("rarity", Drop.Any)), [])] } },
-    };
-
-    [Theory]
-    [MemberData(nameof(BadDefinitions))]
-    public void A_bad_definition_is_invalid_and_says_why(string why, CollectionDefinition definition)
-    {
-        var errors = Errors(DefinedCollection.Build(definition, ShellPoints));
-
-        Assert.Contains(errors, e => e.Contains(why));
     }
 
     [Fact]

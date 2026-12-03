@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
-using Vintagestory.API.Util;
 using CurioCatalogue.Adapters;
 using CurioCatalogue.Core;
+using static CurioCatalogue.Gui.AlbumMetrics;
 
 namespace CurioCatalogue.Gui;
 
@@ -18,40 +17,24 @@ namespace CurioCatalogue.Gui;
 /// and the album's own row (<see cref="AlbumHeader"/>: the name, the progress, the sheets). The title bar names the collection.
 /// A piece taken while the window is open flips its cell without composing again; turning a page, switching the layout or the
 /// level composes. An album whose collection the game does not have (switched off, or gone with its mod) shows what it holds.
+/// What it shows is an <see cref="AlbumView"/>; its names <see cref="AlbumNaming"/>, its sizes <see cref="AlbumMetrics"/>,
+/// its rows' choices <see cref="AlbumChoices"/>, its search <see cref="AlbumSearch"/>.
 /// </summary>
 public sealed class AlbumDialog : HeldItemDialog
 {
-    /// <summary>The layout the player chose, by collection and level, for the game session (A2: presentation only, kept on the
-    /// client; an album handed over opens in the receiver's own).</summary>
-    private static readonly Dictionary<string, string> chosenLayouts = new();
-
-    private static readonly double Cell = GuiElementPassiveItemSlot.unscaledSlotSize + GuiElementItemSlotGridBase.unscaledSlotPadding;
-    // The page holds GroupsAcross of the narrowest groups side by side, GroupCells each, and so has no empty strip on the right
-    // (A4: at 12 cells three groups of 3 left a fourth of the page empty); a group's name has 4 cells of room.
-    private const int GroupCells = 4, GroupsAcross = 3, GroupGap = 20;
-    private const double Line = AlbumControls.Line;
-
-    // What the window needs besides the page: screen and title bar padding, the dialog's padding, the line over the page, the rows
-    // of controls under it, the album's own row (A3d) and the room round the groups (A1, "How much fits": at 768 about 11 rows
-    // of cells are left). A4 gave the page the 40 of the row of temporary switches.
-    private const double AroundThePage = 282;
-
-    // Vanilla's vertical tabs, one under another (AddTabs), from under the title bar.
-    private const double TabHeight = AlbumTabs.TabHeight, TabsTop = 15;
-
     private readonly CurioCatalogueModSystem mod;
     private readonly CairoFont font = CairoFont.WhiteDetailText();
+    private readonly AlbumNaming naming;
+    private readonly AlbumSearch search = new();
 
     private Album album = null!;
-    private View shown = null!;
+    private AlbumView shown = null!;
     private string? composedFor;
     /// <summary>What <see cref="composedFor"/> was made of, by identity: a registry rebuilt under the same id (ConfigLib) is another
     /// collection (R1, G2.4).</summary>
     private DefinedCollection? composedCollection;
     private CollectionLevel? composedLevel;
     private int page;
-    private string search = "";
-    private readonly Dictionary<string, string> searchNames = new();
     private AlbumPageElement? pageElement;
     private AlbumTabs? tabs;
     /// <summary>The tabs' ✓ as the dropdown that stands for them was composed with; null when no dropdown shows them.</summary>
@@ -59,13 +42,10 @@ public sealed class AlbumDialog : HeldItemDialog
     private readonly AlbumHeader header;
     private readonly AlbumControls controlRows;
 
-    /// <summary>What the window shows: the collection laid out, or (with no level) nothing, and the line above the page.</summary>
-    private sealed record View(AlbumRefusal? Refused, DefinedCollection? Collection, CollectionLevel? Level,
-        LayoutDef? Layout, AlbumPages? Pages, PageMetrics? Metrics, string? Line);
-
     internal AlbumDialog(ICoreClientAPI capi, CurioCatalogueModSystem mod, ItemSlot slot, bool offHand) : base(capi, slot, offHand)
     {
         this.mod = mod;
+        naming = new AlbumNaming(mod);
         header = new AlbumHeader(capi, OnRename, () => { if (IsOpened()) Compose(); });
         controlRows = new AlbumControls(capi, OnLevel, OnTabChosen, OnLayout, OnSearch, OnWantList, OnStartOver);
         Refresh();
@@ -75,15 +55,13 @@ public sealed class AlbumDialog : HeldItemDialog
 
     protected override bool StillShows(ItemStack? stack) => stack?.Collectible is ItemLedger { IsAlbum: true };
 
-    private static string T(string key, params object[] args) => Lang.Get("curiocatalogue:" + key, args);
-
     // --- Reading the album: a change of what is collected flips cells; a change of what is laid out composes ---
 
     protected override void Refresh()
     {
         if (!StillShows(Slot.Itemstack)) return;
         album = (Album)mod.Store.ReadBook(Slot.Itemstack!, LedgerMode.Album);
-        searchNames.Clear();
+        search.Read(album);
         var standing = Item.StandingOf(album);
         var (refusal, collection, level) = (standing.Refusal, standing.Collection, standing.LevelOrNull);
         // Without the collection, what it holds is all there is to lay out; it changes only by starting over.
@@ -100,49 +78,8 @@ public sealed class AlbumDialog : HeldItemDialog
         Compose();
     }
 
-    private View Read(AlbumRefusal? refusal, DefinedCollection? collection, CollectionLevel? level, string? keepLayout)
-    {
-        string? line = refusal switch
-        {
-            AlbumRefusal.Disabled => T("ledger-info-disabled"),
-            AlbumRefusal.NoCollection => T("albumwindow-unknown"),
-            AlbumRefusal.NoLevel => T("albumwindow-nolevel"),
-            _ => null,
-        };
-        if (refusal is AlbumRefusal.Disabled or AlbumRefusal.NoCollection)
-        {
-            collection = album.CollectedOnly();
-            level = collection == null ? null : album.LevelIn(collection);
-        }
-        if (collection == null || level == null) return new View(refusal, collection, null, null, null, null, line);
-
-        string layoutKey = collection.Id + "/" + level.Id;
-        var layout = level.Layouts.FirstOrDefault(l => l.Id == (keepLayout ?? chosenLayouts.GetValueOrDefault(layoutKey))) ?? level.DefaultLayout;
-        var metrics = Metrics(collection);
-        return new View(refusal, collection, level, layout, AlbumPages.Build(collection, level, layout, metrics), metrics, line);
-    }
-
-    private PageMetrics Metrics(DefinedCollection collection)
-    {
-        double screen = capi.Render.FrameHeight / RuntimeEnv.GUIScale;
-        int cell = (int)Cell;
-        // The widest name of a value headed by words (a crystal's grade), for a table's row headings.
-        double words = collection.Definition.Dimensions.Where(d => !d.HasIcons)
-            .SelectMany(d => collection.Values[d.Code].Select(v => ValueName(collection, d, v)))
-            .Select(Width).DefaultIfEmpty(0).Max();
-        return new PageMetrics(
-            Width: WholeCells(GroupsAcross * GroupCells * cell + (GroupsAcross - 1) * GroupGap, cell),
-            Height: Math.Max(3 * cell, (int)(screen - AroundThePage)),
-            Cell: cell,
-            Heading: 24,
-            Gap: GroupGap, // between groups: their frames take 6 on each side
-            TextHeadingWidth: (int)Math.Ceiling(words) + 8,
-            MinGroupWidth: GroupCells * cell);
-    }
-
-    /// <summary>The nearest whole number of cells to a width: members in order fill the page with no strip left on the right
-    /// (L6: 652 left 40 empty after 12 cells; 13 cells make the window 11 wider, the controls spread).</summary>
-    private static int WholeCells(double width, int cell) => Math.Max(1, (int)Math.Round(width / cell)) * cell;
+    private AlbumView Read(AlbumRefusal? refusal, DefinedCollection? collection, CollectionLevel? level, string? keepLayout) =>
+        AlbumView.Read(album, refusal, collection, level, keepLayout, c => AlbumMetrics.Of(capi, c, (d, v) => naming.ValueName(c, d, v)));
 
     /// <summary>
     /// The page widened to the rows under it when they are wider (L6: the window followed the controls, the page stood narrower
@@ -154,62 +91,33 @@ public sealed class AlbumDialog : HeldItemDialog
         while (true)
         {
             var pages = shown.Pages;
-            tabsHeight = pages is { Tabs.Count: > 0 } ? TabsTop + pages.Tabs.Count * TabHeight : 0;
-            tabsAside = tabsHeight > 0 && tabsHeight <= WindowHeight(pages!, shown.Metrics!.Height);
-            tabChoiceComplete = tabsHeight > 0 && !tabsAside ? TabsComplete() : null;
+            tabsHeight = TabsHeight(pages);
+            tabsAside = tabsHeight > 0 && tabsHeight <= WindowHeight(pages!, shown.Metrics!.Height, shown.Line != null);
+            tabChoiceComplete = tabsHeight > 0 && !tabsAside ? AlbumChoices.TabsComplete(album, shown) : null;
             // The room the page leaves: a wider row shows the dropdowns' icons alone, if it can (L2c).
             double pageRoom = Math.Max(pages is { Pages.Count: > 0 } ? pages.Width + 2 * AlbumPageElement.PadOf(pages) : 0, AlbumHeader.MinWidth);
-            var controls = controlRows.Build(Content(), pageRoom);
+            var controls = controlRows.Build(AlbumChoices.Content(album, shown, page, tabChoiceComplete, naming), pageRoom);
             if (pages is not { Pages.Count: > 0 } || shown.Metrics is not { } metrics) return controls;
             int room = WholeCells(Math.Max(controls.Width, AlbumHeader.MinWidth) - 2 * AlbumPageElement.PadOf(pages), metrics.Cell);
             if (room <= metrics.Width) return controls;
             string? first = pages.Pages[page].Members.FirstOrDefault()?.Id;
-            var wider = metrics with { Width = room };
-            shown = shown with { Metrics = wider, Pages = AlbumPages.Build(shown.Collection!, shown.Level!, shown.Layout!, wider) };
+            shown = shown.Wider(room);
             page = (first != null ? shown.Pages!.PageOf(first) : null) ?? 0;
         }
     }
-
-    /// <summary>A text's width in the window's font, unscaled.</summary>
-    private double Width(string text) => font.GetTextExtents(text).Width / GuiElement.scaled(1);
 
     /// <summary>What is collected now, on the composed page and the tabs.</summary>
     private void ShowCollected()
     {
         pageElement?.Show(album);
-        pageElement?.Highlight(Matcher());
-        if (tabs != null) tabs.SetComplete(TabsComplete());
+        pageElement?.Highlight(search.Matcher());
+        if (tabs != null) tabs.SetComplete(AlbumChoices.TabsComplete(album, shown));
         header.Show(SingleComposer, Facts());
         // The dropdown's names carry the ✓: a tab completed while the window is open composes it again.
-        if (tabChoiceComplete != null && !tabChoiceComplete.SequenceEqual(TabsComplete())) Compose();
+        if (tabChoiceComplete != null && !tabChoiceComplete.SequenceEqual(AlbumChoices.TabsComplete(album, shown))) Compose();
     }
 
-    private bool[] TabsComplete()
-    {
-        if (shown.Pages is not { } pages) return [];
-        var collected = album.Collected.Keys.ToHashSet();
-        return pages.Tabs.Select(t => t.IsComplete(collected)).ToArray();
-    }
-
-    /// <summary>What the album's own row shows: the progress only at a level of a collection the game has.</summary>
-    private AlbumHeader.Facts Facts()
-    {
-        LevelProgress? progress = null;
-        string? tooltip = null;
-        if (shown is { Refused: null, Level: { } level })
-        {
-            progress = album.Progress(level);
-            // The level is named here, being fixed once something is collected (A2, "Levels").
-            string text = ItemLedger.ProgressText(level, progress);
-            tooltip = shown.Collection!.Levels.Count > 1 && level.Definition.NameKey is { } key ? Lang.Get(key) + "\n" + text : text;
-        }
-        return new AlbumHeader.Facts(album.Name, album.Sheets, mod.Config.MaxSheets, progress, tooltip);
-    }
-
-    /// <summary>The title bar: the kind of book and the collection ("Album: tapestries"); the name is in the album's own row.</summary>
-    private string Title() => mod.Collections.Defined(album.CollectionId)?.Definition.NameKey is { } key
-        ? T("album-name", Lang.Get(key))
-        : T("ledgerwindow-mode-album");
+    private AlbumHeader.Facts Facts() => AlbumChoices.Facts(album, shown, mod.Config.MaxSheets);
 
     // --- Composing ---
 
@@ -227,12 +135,12 @@ public sealed class AlbumDialog : HeldItemDialog
         var composer = capi.Gui
             .CreateCompo("curiocatalogue-album", dialogBounds)
             .AddShadedDialogBG(content)
-            .AddDialogTitleBar(Title(), () => TryClose());
+            .AddDialogTitleBar(naming.Title(album), () => TryClose());
         tabs = null;
         // Tabs at the side while they fit the tallest window the screen allows, the page stretched down to them; taller, they
         // become a dropdown in the row of controls (A4, the author; decided in Arrange).
         if (tabsAside) AddTabs(composer, pages!);
-        double stretch = tabsAside ? Math.Max(0, tabsHeight - WindowHeight(pages!, pages!.Height)) : 0;
+        double stretch = tabsAside ? Math.Max(0, tabsHeight - WindowHeight(pages!, pages!.Height, shown.Line != null)) : 0;
         composer.BeginChildElements(content);
 
         double width = Math.Max(Math.Max(pages == null ? 0 : pages.Width + 2 * AlbumPageElement.PadOf(pages), controls.Width), AlbumHeader.MinWidth);
@@ -262,7 +170,7 @@ public sealed class AlbumDialog : HeldItemDialog
             // As wide as the window: a page with no frames stands centred in it, a group alone on its page has its frame to its edges (L6).
             var pageBounds = ElementBounds.Fixed(0, y, width, pages!.Height + 2 * AlbumPageElement.PadOf(pages) + stretch);
             content.WithChildren(pageBounds);
-            composer.AddAlbumPage(pageBounds, pages, page, shown.Metrics!, Look(), "page", out var element);
+            composer.AddAlbumPage(pageBounds, pages, page, shown.Metrics!, naming.Look(shown), "page", out var element);
             element.Covered = controlRows.Covers;
             pageElement = element;
             // The full text of a name cut with "…" (A3b).
@@ -290,64 +198,26 @@ public sealed class AlbumDialog : HeldItemDialog
         SetComposer(composer.EndChildElements());
         if (SingleComposer.GetTextInput("search") is { } input)
         {
-            input.SetPlaceHolderText(T("albumwindow-search"));
-            input.SetValue(search, setCaretPosToEnd: true);
+            input.SetPlaceHolderText(Lang.Get("curiocatalogue:albumwindow-search"));
+            input.SetValue(search.Text, setCaretPosToEnd: true);
         }
         SingleComposer.UnfocusOwnElements();
         header.Composed(SingleComposer, facts);
         ShowCollected();
     }
 
-    /// <summary>The window's height from under the title bar to its bottom with a page <paramref name="pageHeight"/> high, as
-    /// <see cref="Compose"/> lays it out, without the row of its own the page buttons take when the row of controls is short of
-    /// room (so the tabs are measured against no more than the window has). With the metrics' height: the tallest window the
-    /// screen allows.</summary>
-    private double WindowHeight(AlbumPages pages, double pageHeight) =>
-        5 + (shown.Line != null ? 26 : 0) + pageHeight + 2 * AlbumPageElement.PadOf(pages) + 6 + Line + 8 + 2 + AlbumHeader.Height;
-
-    /// <summary>A tab's name: its value's.</summary>
-    private string TabName(AlbumPages pages, AlbumTab tab) =>
-        ValueName(shown.Collection!, pages.TabDimension!, tab.Value);
-
-    /// <summary>The tabs' icons' codes: their values' (L2c).</summary>
-    private static string?[] TabIcons(AlbumPages pages) => pages.Tabs.Select(t => pages.TabDimension!.ValueIcon(t.Value)).ToArray();
-
     private void AddTabs(GuiComposer composer, AlbumPages pages)
     {
         int? lit = pages.TabAt(page);
-        var guiTabs = pages.Tabs.Select((t, i) => new GuiTab { Name = TabName(pages, t), DataInt = i }).ToArray();
+        var guiTabs = pages.Tabs.Select((t, i) => new GuiTab { Name = naming.TabName(shown.Collection!, pages, t), DataInt = i }).ToArray();
         // Outside the dialog on its left, as the handbook's (vssurvivalmod GuiDialogHandbook.cs:119#tabBounds).
         // 260: room for the longest ore name with its icon (L2c); the tabs stand right-aligned in it.
         var bounds = ElementBounds.Fixed(-260, GuiStyle.TitleBarHeight + TabsTop, 260, pages.Tabs.Count * TabHeight);
-        var icons = TabIcons(pages).Select(code => DefinitionIcons.Find(capi.World, code)).ToArray();
+        var icons = AlbumNaming.TabIcons(pages).Select(code => DefinitionIcons.Find(capi.World, code)).ToArray();
         tabs = new AlbumTabs(capi, guiTabs, icons, bounds, OnTab);
         // Set after the constructor, which lights the first tab (vsapi GuiElementVerticalTabs.cs:52#Active).
         for (int i = 0; i < guiTabs.Length; i++) guiTabs[i].Active = i == lit;
         composer.AddInteractiveElement(tabs, "tabs");
-    }
-
-    /// <summary>What the row of controls holds now (the dropdowns' choices; the rows themselves are <see cref="AlbumControls"/>).</summary>
-    private AlbumControls.Content Content()
-    {
-        AlbumControls.Choice? level = LevelChoices();
-        AlbumControls.Choice? tab = null, layoutChoice = null;
-        if (tabChoiceComplete != null && shown.Pages is { } pages)
-        {
-            // The tabs as a dropdown: the tab's icon and name, ✓ when all its groups are complete.
-            string[] ids = pages.Tabs.Select((_, i) => i.ToString()).ToArray();
-            string[] names = pages.Tabs.Select((t, i) => TabName(pages, t) + (tabChoiceComplete[i] ? " " + CompleteMark : "")).ToArray();
-            tab = new(ids, names, TabIcons(pages), pages.TabAt(page) ?? 0);
-        }
-        if (shown is { Refused: null, Level.Layouts.Count: > 1 } && shown.Layout is { } layout)
-        {
-            var all = shown.Level.Layouts;
-            string[] ids = all.Select(l => l.Id).ToArray();
-            string[] names = all.Select(l => l.NameKey is { } k ? Lang.Get(k) : l.Id).ToArray();
-            // The icon alone, as the level's: the name on hover and in the open list (the author, 10.11.2026).
-            layoutChoice = new(ids, names, all.Select(l => l.Icon).ToArray(), Array.IndexOf(ids, layout.Id), IconOnly: true);
-        }
-        return new AlbumControls.Content(level, tab, layoutChoice, Search: shown.Pages is { Pages.Count: > 0 },
-            WantList: shown.Refused == null, CanStartOver: !album.IsEmpty);
     }
 
     private void AddPager(GuiComposer composer, ElementBounds content, AlbumPages pages, double centre, double y)
@@ -356,73 +226,13 @@ public sealed class AlbumDialog : HeldItemDialog
         controlRows.AddPager(composer, content, page - first, count, step => Turn(page + step), centre, y);
     }
 
-    private AlbumPageLook Look()
-    {
-        var collection = shown.Collection!;
-        var level = shown.Level!;
-        var dims = collection.Definition.Dimensions.ToDictionary(d => d.Code);
-        var groupBy = shown.Layout!.GroupBy;
-        // Inside tabs, the tab names the first dimension (L4a).
-        int from = shown.Pages?.HeadingFrom ?? 0;
-        return new AlbumPageLook(
-            GroupName: g => string.Join(" · ", groupBy.Select((d, i) => (d, i)).Skip(from)
-                .Select(p => ValueName(collection, dims[p.d], g.Values[p.i]))),
-            GroupHint: g =>
-            {
-                var parts = groupBy.Select((d, i) => (Dimension: dims[d], Value: g.Values[i])).Skip(from).ToList();
-                if (!parts.Any(p => SharesName(collection, p.Dimension, p.Value))) return null;
-                return string.Join(" · ", parts.Select(p => ValueName(collection, p.Dimension, p.Value)
-                    + (SharesName(collection, p.Dimension, p.Value) ? $" ({p.Value})" : "")));
-            },
-            ValueName: (dimension, value) => ValueName(collection, dimension, value),
-            Name: m => shown.Refused == null ? MemberNames.Name(collection, level, m, mod.Collections.SourceOf(collection.Id)) : null,
-            Freedom: m => shown.Refused == null ? MemberNames.Freedom(collection, level, m) : null,
-            Mark: m => shown.Refused == null ? Mark(collection.Definition.MarkOf(m)) : null);
-    }
-
-    /// <summary>A mark's corner colour and its tooltip line, the name in the mark's own colour (L3: the definition's, not ours).</summary>
-    private static (int Argb, string? Line)? Mark(MarkDef? mark) =>
-        mark == null ? null
-        : (mark.Argb, mark.NameKey == null ? null : $"<font color=\"#{mark.Argb & 0xFFFFFF:X6}\">{Lang.Get(mark.NameKey)}</font>");
-
-    /// <summary>A value's name for a group's heading, a tab, a table's heading in words: <see cref="MemberNames.ValueName(CollectionSource, DimensionDef, string)"/>
-    /// by the collection's source.</summary>
-    private string ValueName(DefinedCollection collection, DimensionDef dimension, string value) =>
-        MemberNames.ValueName(mod.Collections.SourceOf(collection.Id), dimension, value);
-
-    /// <summary>Whether another value of the dimension has the same name: the game names "schematic-a" to "schematic-d" alike.
-    /// The heading keeps the short name; the hint on hover adds the value (A4, the author: the code only on hover).</summary>
-    private bool SharesName(DefinedCollection collection, DimensionDef dimension, string value)
-    {
-        string name = ValueName(collection, dimension, value);
-        return collection.Values[dimension.Code].Count(v => ValueName(collection, dimension, v) == name) > 1;
-    }
-
-    // --- The level, as the ledger window chose it before 0.2 ---
-
-    /// <summary>The levels to choose from (codes, names, icons, the chosen one), or null when there is no choice: an album that has
-    /// collected something, or a collection of one level. With none chosen, the first entry asks for one (it has no icon).</summary>
-    private AlbumControls.Choice? LevelChoices()
-    {
-        if (!album.IsEmpty || shown.Refused is not (null or AlbumRefusal.NoLevel)
-            || shown.Collection is not { Levels.Count: > 1 } collection) return null;
-        var levels = collection.Levels;
-        string[] codes = [.. (album.LevelIn(collection) == null ? [""] : Array.Empty<string>()), .. levels.Select(l => l.Id)];
-        string[] names = codes.Select(c => c.Length == 0 ? T("ledgerwindow-level-none")
-            : collection.Level(c)!.Definition.NameKey is { } key ? Lang.Get(key) : c).ToArray();
-        string?[] icons = codes.Select(c => c.Length == 0 ? null : collection.Level(c)!.Definition.Icon).ToArray();
-        // A level chosen: the icon alone, the name is on hover (the author, after A30's first look, 10.11.2026).
-        bool chosen = album.LevelIn(collection) != null;
-        return new(codes, names, icons, Math.Max(0, Array.IndexOf(codes, album.LevelIn(collection)?.Id ?? "")), IconOnly: chosen);
-    }
+    // --- The level, pages, tabs, layouts ---
 
     private void OnLevel(string code, bool selected)
     {
         if (code.Length == 0 || album.Level == code) return;
         capi.Network.GetChannel(ModNetwork.Channel).SendPacket(new ChooseLevelRequest { Book = Shown(), Level = code });
     }
-
-    // --- Pages, tabs, layouts ---
 
     /// <summary>Turns to a page of the tab shown (◀ ▶ do not leave the tab).</summary>
     private void Turn(int to)
@@ -441,10 +251,6 @@ public sealed class AlbumDialog : HeldItemDialog
         Compose(); // also when the page stays: the lit tabs are set again
     }
 
-    /// <summary>Marks a complete tab in the dropdown. Vanilla's texts never use "✓" (A3b), so whether the font has the glyph is
-    /// for the in-game check of A4.</summary>
-    private const string CompleteMark = "✓";
-
     private void OnTabChosen(string index, bool selected)
     {
         if (shown.Pages is not { } pages || !int.TryParse(index, out int i) || i < 0 || i >= pages.Tabs.Count) return;
@@ -454,8 +260,8 @@ public sealed class AlbumDialog : HeldItemDialog
 
     private void OnLayout(string id, bool selected)
     {
-        if (shown is not { Collection: { } collection, Level: { } level, Pages: { } pages } || id == shown.Layout?.Id) return;
-        chosenLayouts[collection.Id + "/" + level.Id] = id;
+        if (shown is not { Collection: not null, Level: not null, Pages: { } pages } || id == shown.Layout?.Id) return;
+        shown.Choose(id);
         RelayOut(id, pages);
     }
 
@@ -472,26 +278,7 @@ public sealed class AlbumDialog : HeldItemDialog
 
     private void OnSearch(string text)
     {
-        if (text == search) return;
-        search = text;
-        pageElement?.Highlight(Matcher());
-    }
-
-    private System.Func<Member, bool>? Matcher()
-    {
-        string text = search.Trim().ToSearchFriendly().ToLowerInvariant();
-        if (text.Length == 0) return null;
-        return member => SearchName(member).Contains(text);
-    }
-
-    /// <summary>The names of what a cell shows (the stack put in, or every stack that fills the member), search-friendly as
-    /// vanilla's search makes them (see <see cref="GridDialog"/>'s FilterByName).</summary>
-    private string SearchName(Member member)
-    {
-        if (searchNames.TryGetValue(member.Id, out var name)) return name;
-        name = string.Join("\n", album.StacksToShow(member).OfType<ItemStack>().Where(s => s.Collectible != null)
-            .Select(s => s.GetName().ToSearchFriendly().ToLowerInvariant()));
-        return searchNames[member.Id] = name;
+        if (search.Set(text)) pageElement?.Highlight(search.Matcher());
     }
 
     public override void OnKeyDown(KeyEvent args)
@@ -503,7 +290,7 @@ public sealed class AlbumDialog : HeldItemDialog
             args.Handled = true;
             return;
         }
-        if (enter && SingleComposer?.GetTextInput("search") is { HasFocus: true } input && Matcher() is { } matches
+        if (enter && SingleComposer?.GetTextInput("search") is { HasFocus: true } input && search.Matcher() is { } matches
             && shown.Pages?.NextPageWith(matches, page) is { } next)
         {
             args.Handled = true;
@@ -539,7 +326,7 @@ public sealed class AlbumDialog : HeldItemDialog
     private void OnStartOver()
     {
         var item = Shown();
-        new ConfirmDialog(capi, T("confirm-restart"), ok =>
+        new ConfirmDialog(capi, Lang.Get("curiocatalogue:confirm-restart"), ok =>
         {
             if (ok) capi.Network.GetChannel(ModNetwork.Channel).SendPacket(new ClearLedgerRequest { Book = item });
         }).TryOpen();

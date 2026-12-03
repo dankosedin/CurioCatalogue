@@ -69,11 +69,14 @@ CurioCatalogueModSystem       composition root: config, lazily created services,
 - **How an invoice ends:** `InvoiceFates` (`Ended`, `WantListPosted`): the one table of sheet returned / parchment / consumed / kept,
   for posting and cancelling alike.
 - **Collections:** `CollectionDefinition` (dimensions, levels, layouts, rules, exclusions; `SourcePoint`s from the adapters) and
-  `DefinedCollection.Build` (`Built | Invalid`): per level the members (`Member`: id, values, fillers, stacks, attributes), the
-  member a key fills, groups and order per layout, `LevelProgress`; `TapestryPieces` (pieces from `sizes`); adapters
+  `DefinedCollection.Build` (`CollectionBuild`: `Built | Invalid`): per level (`CollectionLevel`) the
+  members (`Member`: id, values, fillers, stacks, attributes), the member a key fills, groups (`MemberGroup`) and order per
+  layout, `LevelProgress`; the definition's checks `CollectionChecks`; inside the build `DimensionOrder` (a dimension's value
+  order) and `Derivation` (derived dimensions); `TapestryPieces` (pieces from `sizes`); adapters
   `CollectionResolution` (`Found | Disabled | Unknown`, the one answer to "which collection is this album's"); adapters `CollectionRegistry`,
   `CollectionDefinitionReader`, `AlbumRecipes` (plan `2026-11-07-collections-core.md`).
-- **The album window as data:** `AlbumPages.Build` lays a level's groups in a layout out on pages by `PageMetrics` (whole groups,
+- **The album window as data:** `AlbumPages.Build` lays a level's groups in a layout out on pages by `PageMetrics` (the shapes
+  are in `PageGeometry.cs`; `GroupMeasure` measures a group, `Paginator` puts the groups on pages; whole groups,
   side by side then under each other; a group larger than a page cut by lines; tables of the values that occur; a picture's
   shape), with the tabs (each with pages of its own; the pages the page buttons turn, `PagerAt`), search (`NextPageWith`), what is under the mouse (`CellAt`, `HeadingAt`)
   and a cell's cycling stacks (`Slideshow`). Positions only: what is collected is read when
@@ -99,6 +102,7 @@ CurioCatalogueModSystem       composition root: config, lazily created services,
 #### Glue
 
 - `Items/ItemLedger`, `Items/ItemInvoice`: the item classes; click handling (`OnHeldInteractStart`), tooltips, crafting hooks.
+- `Items/InvoiceLines`: what an invoice's line is called and which stacks it shows, for the tooltip, the windows and the messages.
 - `EmptyHandGesture`: the off-hand gesture, caught on the client in `Input.InWorldAction`.
 - `LedgerHintsBehavior`: hints over containers, added to storage blocks on the client; no "take new" or "take from the list" hint for an album or want list whose collection is not `Found` (switched off or gone).
 - `Gui/HeldItemDialog` (base: watches the item in the hand, refreshes or closes, names it in requests), `Gui/GridDialog` (base:
@@ -109,10 +113,14 @@ CurioCatalogueModSystem       composition root: config, lazily created services,
   with icons; search, page buttons, want list, start over) and the
   album's own row (`Gui/AlbumHeader`, A3d: the name and its pencil, the progress bar, the sheets). A refresh flips cells and
   sets the bar and the sheets; turning a page, a layout or a level composes. An album whose collection the game lacks shows
-  `Album.CollectedOnly`.
+  `Album.CollectedOnly`. The dialog composes and takes input; beside it `Gui/AlbumView` (what the window shows, the layouts
+  chosen), `Gui/AlbumChoices` (what its rows offer), `Gui/AlbumNaming` (the page's look, tab names, the title),
+  `Gui/AlbumSearch` and `Gui/AlbumMetrics` (the page's size, the window's height).
 - `Gui/AlbumPageElement`: one page of the album window drawn by us from `AlbumPages` (stacks, flat tapestry images, headings,
   the rarity corner, cycling stacks, search dimming); `Show(album)` flips what is collected without composing again; hover
-  gives the game's tooltip through `Gui/AlbumSlot`.
+  gives the game's tooltip through `Gui/AlbumSlot`. The element composes, draws and takes the mouse; beside it
+  `Gui/AlbumPageLook` (how the page names and marks things, and the composer extension), `Gui/AlbumPageParts` (a cell, a
+  heading, a group), `Gui/AlbumPageText` (fitting words, a cell's tooltip lines) and `Gui/AlbumPageTextures`.
 - `Gui/IconDropDown` (our dropdown with icons; where its list stands and scrolls is `Gui/DropDownList`, plain numbers),
   `Gui/IconTextButton`, `Gui/SvgIcons` (an SVG as a `LoadedTexture`, in its own colours), `Gui/ConfirmDialog`.
 - `ModNetwork`: one channel. Client → server: `MakeInvoiceRequest`, `RenameLedgerRequest`, `ClearLedgerRequest`, `CancelInvoiceRequest`,

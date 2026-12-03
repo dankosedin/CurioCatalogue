@@ -89,7 +89,7 @@ internal sealed class AlbumHeader
             string name = pending ?? facts.Name;
             bool unnamed = name.Length == 0;
             var nameFont = unnamed ? font.Clone().WithColor([1, 1, 1, 0.5]) : font;
-            string text = AlbumPageElement.Fit(unnamed ? T("albumwindow-noname") : name, nameFont, side - Pencil - 4);
+            string text = AlbumPageText.Fit(unnamed ? T("albumwindow-noname") : name, nameFont, side - Pencil - 4);
             double textWidth = Math.Ceiling(nameFont.GetTextExtents(text).Width / GuiElement.scaled(1)) + 2;
             var label = ElementBounds.Fixed(0, y + 7, textWidth, Height);
             var pencil = ElementBounds.Fixed(textWidth + 4, y, Pencil, Pencil);

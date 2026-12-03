@@ -141,3 +141,4 @@ internal static class GoldenIds
         }
     }
 }
+internal static class DeliberateBreak { static System.Type T => typeof(CurioCatalogue.TestServer.BookTestBase); }

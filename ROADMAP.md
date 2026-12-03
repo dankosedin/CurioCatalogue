@@ -15,63 +15,105 @@ playtests and players' feedback.
 
 ## Next
 
-### After 0.2
+### 0.3: recipes, invoices and hygiene
 
-Proposed (31.10.2026), not decided: 0.3 for invoices and comfort (item 1, the hotkey for the book's window, the server's config
-sent to clients, messages built by the client), then recipes into a bill of materials with books as a sum type.
+Decided by the author (29.11.2026): the hygiene that has piled up, recipes into a bill of materials (with template entries and
+books as a sum type, which change the data model together) and invoices, which the new planner touches anyway. Four plans,
+all written before any step is taken, in this order: recipes, invoices, config and the client, the release.
 
-0. **The golden stacks of 0.2.0, first** (the author, 11.11.2026): captured from the release zip of 0.2.0, with what the code review
-   of the backward-compatibility plan (B6, 04.11.2026) left for that capture:
-   - **One file for the golden format:** the capture's records and id walk (`Golden.cs`) and the reader's (`GoldenStacks.cs`)
-     use only the game's types, so they can be one shared file; decided when the capture is rewritten for 0.2.0.
-   - **The tooltip of every golden stack** built by a test (`GetHeldItemInfo`, as `TooltipTests`): today U3 and U4 check the data
-     the tooltip and the window show, not that they are built from an old item without an error.
-   - **The capture built by CI** (not run): one cached download of the release zip, so that a change to a shared fixture file
-     that breaks the capture shows in the pull request, not at the release.
+**Plan 1. Recipes into a bill of materials** (the killer feature of the bill of materials):
+- **from the handbook:** a button on a recipe's page puts its ingredients into the bill of materials; pages of other mods' items
+  need a Harmony patch of the handbook (`docs/modding.md`, Handbook);
+- **into raw materials:** "5 barrels" becomes boards and hoops; needs a choice when an item has several recipes;
+- **template entries** ("any boards"): vanilla ingredients are often wildcards, so expanding recipes needs them. The deepest
+  change to the core (exact `ItemKey` matching, which stack a transfer takes), so it is done early, with this feature.
+- **The planner for it** (R1, G8): `Transfer.PlanWhatFits` takes an option whole from one key and a key to one line
+  (`InvoicePoster.FullyMoved` relies on it). A third planner, crediting by line index, comes with template lines (the
+  architect's probe: "5 planks" from 3 oak and 2 pine, or an exact and a template line on one item, are not planned right today).
+- **Books as a sum type** (28.10.2026): `LedgerBook | MaterialsBook | Album` instead of one `Ledger` with a `Mode` and an `AlbumInfo`
+  that only an album has. An album then cannot be asked for an invoice at all, and the `InvalidOperationException`s in `Ledger`
+  go. A deep change of the core and of how books are stored: done together with template entries, which change the data model
+  anyway (README warns that the model may change). Review, 28.10.2026: then also the variant (`book-album-*`) as the only sign of
+  an album (today the `album` attribute tree says it too, `docs/architecture.md` rejected two sources), and a typed sample instead
+  of `Entry.Sample` as `object` with casts to `ItemStack` all over the adapters.
+- **Editing a bill of materials in its window:** add, remove, change counts. An album is never edited (its collection decides).
+- **A new window for the bill of materials** (the album view plan, A2, 07.11.2026): a compact header as the album's (the name with
+  a pencil, the sheets as parchment, facts as elements), with what a bill of materials needs (counts, sorting by count, editing).
 
-0a. **A refactor by principle 8 before item 3** (code review of 0.2, R1, G7): `AlbumDialog`, `AlbumPageElement`,
-   `DefinedCollection`, `AlbumPages` and the helpers of `ItemInvoice` have grown past what is read whole; split them (one job
-   each) as their own change, before custom collections lands in them. The server's config line in the log names the album
-   header too (a small change in the same pass).
+**Plan 2. Invoices:**
+- **Names from the book.** A want list from the album "Danko's tapestries" is called "Want list for: Danko's tapestries"; the same
+  for invoices from a named book.
+- **No coordinates on an invoice** (players' round, 31.10.2026): its tooltip shows where it was made (coordinates from spawn)
+  to whoever holds it, which leaks a base's place on servers that hide coordinates. Show the chest's label if it has one,
+  else nothing.
+- **Partial posting for every invoice,** as the want list already does: what is there and fits moves, the invoice stays shorter.
+  Open: by default or with another gesture (today "missing, nothing moves" is a useful signal for an outgoing invoice); a partly
+  posted incoming invoice records only what moved.
 
-1. **Invoices:**
-   - **Names from the book.** A want list from the album "Danko's tapestries" is called "Want list for: Danko's tapestries"; the same
-     for invoices from a named book.
-   - **No coordinates on an invoice** (players' round, 31.10.2026): its tooltip shows where it was made (coordinates from spawn)
-     to whoever holds it, which leaks a base's place on servers that hide coordinates. Show the chest's label if it has one,
-     else nothing.
-   - **Partial posting for every invoice,** as the want list already does: what is there and fits moves, the invoice stays shorter.
-     Open: by default or with another gesture (today "missing, nothing moves" is a useful signal for an outgoing invoice); a partly
-     posted incoming invoice records only what moved.
-2. **Recipes into a bill of materials** (the killer feature of the bill of materials):
-   - **from the handbook:** a button on a recipe's page puts its ingredients into the bill of materials; pages of other mods' items
-     need a Harmony patch of the handbook (`docs/modding.md`, Handbook);
-   - **into raw materials:** "5 barrels" becomes boards and hoops; needs a choice when an item has several recipes;
-   - **template entries** ("any boards"): vanilla ingredients are often wildcards, so expanding recipes needs them. The deepest
-     change to the core (exact `ItemKey` matching, which stack a transfer takes), so it is done early, with this feature.
-   - **The planner for it** (R1, G8): `Transfer.PlanWhatFits` takes an option whole from one key and a key to one line
-     (`InvoicePoster.FullyMoved` relies on it). A third planner, crediting by line index, comes with template lines (the
-     architect's probe: "5 planks" from 3 oak and 2 pine, or an exact and a template line on one item, are not planned right today).
-3. **Custom collections.** The player writes what a full set is (search in the book's window, the handbook) and turns the book into
+**Plan 3. Config and the client:**
+- **The server's config sent to clients** (review, 28.10.2026). Each side reads its own `ModConfig` file and the game does not
+  sync them (vsapi `ICoreAPI.cs:146#StoreModConfig`). The client then builds its own tapestry collection, item identity and sheet limits: album
+  progress, missing lists, tooltips and the recharge recipe differ from what the server does. Fix: one packet on join with the
+  gameplay settings, used by the client instead of its file. Until then README asks admins to hand out the same file.
+- **Settings in ConfigLib's window** (the author, 04.11.2026; research in the collections design plan, C5). A soft integration
+  with no code dependency: an asset `config/configlib-patches.json` with `"file": "curiocatalogue.json"` (ConfigLib edits our
+  file in place), the scalars first (`MaxSheets`, `SoftEntryLimit`, `ConsumeSheets`, `Diagnostics`), and a listener on the game's
+  event bus (`configlib:curiocatalogue:config-saved`) that rebuilds what the config feeds. After the server's config sent to
+  clients (above): ConfigLib does not change the file a client reads. A test that every path in the asset exists in
+  the config class. To check first: two writers of one file (our write-back on start, ConfigLib's) and what ConfigLib does
+  with a file that does not parse. Needs one `Reconfigure()` that rebuilds what the config feeds, and a second look at what a
+  restart still has to do: `Disabled`, `Exclude` and `Add` of a collection need one today (the recipes are changed once, at
+  `AssetsFinalize`), and the settings packet would be sent again to the players online (R1, G8).
+- **All player messages built by the client,** in its language and with its key bindings: the server sends a code, numbers and
+  stacks (as `ModNetwork.MissingItemsRefusal` does). Today the server translates our texts itself (`docs/architecture.md`,
+  principle 2); only rebound keys show wrong. Partial posting (plan 2) touches these messages anyway. Review, 28.10.2026: messages
+  are spread over `ItemLedger`, `ItemInvoice`, `ModNetwork` and `EmptyHandGesture`; one `Outcome` packet (handing out new items
+  is one helper since F2 of the fixes plan, `HandOut`). Code review of
+  0.1.1: the messages after making a list (`invoice-made`, `wantlist-made`) name "Shift" as written, while the tooltip follows a
+  rebinding; research how the client could name the key there.
+- **A hotkey for the book's window** (review, 28.10.2026): today it opens only on right click into the air, which is hard to
+  find in a cellar or at a workbench.
+
+**Plan 4. The release** (written last: it gathers the steps of the other three):
+- **The golden stacks of 0.2.0, first** (the author, 11.11.2026): captured from the release zip of 0.2.0 before the sum type changes
+  how books are stored, with what the code review of the backward-compatibility plan (B6, 04.11.2026) left for that capture:
+  - **One file for the golden format:** the capture's records and id walk (`Golden.cs`) and the reader's (`GoldenStacks.cs`)
+    use only the game's types, so they can be one shared file; decided when the capture is rewritten for 0.2.0.
+  - **The tooltip of every golden stack** built by a test (`GetHeldItemInfo`, as `TooltipTests`): today U3 and U4 check the data
+    the tooltip and the window show, not that they are built from an old item without an error.
+  - **The capture built by CI** (not run): one cached download of the release zip, so that a change to a shared fixture file
+    that breaks the capture shows in the pull request, not at the release.
+- **A refactor by principle 8 before plans 1 and 2** (code review of 0.2, R1, G7): `AlbumDialog`, `AlbumPageElement`,
+  `DefinedCollection`, `AlbumPages` and the helpers of `ItemInvoice` have grown past what is read whole; split them (one job
+  each) as their own change, before recipes and invoices land in them. The server's config line in the log names the album
+  header too (a small change in the same pass).
+- **A clean log over the whole test run** (code review of the server tests, T18, 03.11.2026): today the server tests check the log of the
+  start and of a few actions; an error the mod logs in the middle of another test (e.g. `InvoicePoster`'s "Planned to move …") goes
+  unseen. A check at the end of the run, with the tests that make the mod log on purpose declaring their lines. First find out how xUnit
+  reports a failure in a collection fixture's `Dispose` and whether `dotnet test` turns red on it.
+- **The guide's config keys checked** (G6 of the mod description plan, 12.11.2026): `docs/guide/` lists every key of
+  `ModConfig/curiocatalogue.json`, written by hand; a test that the keys named there are the fields of the config class, so a new or
+  renamed setting cannot go unseen.
+- **Wrappers in `docs/tests.md`** (22.11.2026): it says concrete game classes without virtual members are wrapped "behind a small
+  interface of our own", but the only such wrapper is a delegate (`ModSystemBlockReinforcement.IsLockedForInteract` passed as
+  `Func<BlockPos, IPlayer, bool>` into `ContainerAccess`). Fix the doc, or the code if an interface is the intended rule.
+- **The dedicated server pass of 0.2** (R4f of the 0.2 release plan, skipped): the main gestures with a `uk` client, a switched-off
+  collection, a claimed chest as a real access check; taken into the functional pass of 0.3.
+- Then as for 0.2: code review, texts, screenshots, the in-game pass, the players' round, the release.
+
+### After 0.3
+
+1. **Custom collections.** The player writes what a full set is (search in the book's window, the handbook) and turns the book into
    an album of that collection: progress, taking only new items, want lists. Covers everything the mod has no built-in collection
    for. New: the collection lives in the item, not in `CollectionRegistry`. Brings **search in the book's window** with it.
    To decide before its core (code review of 0.2, R1, G8): a want list stores only the collection id and the member ids, so one
    made from a custom album loses "any of" at another player, whose game lacks that collection (decide the want list's format
    first); and a collection builder out of `CollectionRegistry.Build`, which builds only from a registered definition today.
-   Also by item 3: the by-id lookups (title, source, layout key, tooltip) are rerouted to the collection the item carries (G7).
-4. **Chests on boats** (an entity's inventory). The author loves boats. Costlier than it looks (review, 28.10.2026): "a container"
+   Also by item 1: the by-id lookups (title, source, layout key, tooltip) are rerouted to the collection the item carries (G7).
+2. **Chests on boats** (an entity's inventory). The author loves boats. Costlier than it looks (review, 28.10.2026): "a container"
    is a block position everywhere (the network request, `InvoiceMaker` / `InvoicePoster`, `ContainerAccess`, hints as a
    `BlockBehavior`, the invoice's saved position). First a `ContainerTarget` (block | entity) behind `ContainerReader` and
    `ContainerAccess`; the access rule for an entity's inventory needs research.
-5. **Settings in ConfigLib's window** (the author, 04.11.2026; research in the collections design plan, C5). A soft integration
-   with no code dependency: an asset `config/configlib-patches.json` with `"file": "curiocatalogue.json"` (ConfigLib edits our
-   file in place), the scalars first (`MaxSheets`, `SoftEntryLimit`, `ConsumeSheets`, `Diagnostics`), and a listener on the game's
-   event bus (`configlib:curiocatalogue:config-saved`) that rebuilds what the config feeds. After the server's config sent to
-   clients (Later, Technical): ConfigLib does not change the file a client reads. A test that every path in the asset exists in
-   the config class. To check first: two writers of one file (our write-back on start, ConfigLib's) and what ConfigLib does
-   with a file that does not parse. Needs one `Reconfigure()` that rebuilds what the config feeds, and a second look at what a
-   restart still has to do: `Disabled`, `Exclude` and `Add` of a collection need one today (the recipes are changed once, at
-   `AssetsFinalize`), and the settings packet would be sent again to the players online (R1, G8).
 
 ## Later
 
@@ -85,10 +127,13 @@ sent to clients, messages built by the client), then recipes into a bill of mate
   04.11.2026; the collections design plan, C4).
 - **More collections,** from players' feedback. Noted by the author (31.10.2026): **fish**, **fruit trees** and **berry
   bushes**. Open for each: what one piece is (a species? a fruit or a sapling?) and whether it can lie in a chest at all.
+  Suggested in the ModDB comments of 0.2 (20.11.2026): **clothing sets** (open: what a set is, a vanilla one or a mod's, and whether
+  the collection is the set's pieces or the sets) and **flowers** (open: which flowers, and whether a picked flower is an item
+  that keeps its kind, as the cutting of a plant does, see Exhibits above).
 - **Can the tapestry collection be completed?** (review, 28.10.2026) Some pieces in the game's `sizes` have index `-1` and are not
   in `tapestryGroups` (lore tapestries: `aid-*`, `glider`, `symptoms` and others). If survival never gives them, "the collection
   is complete" is out of reach, while README promises 88 pieces. Research in game and in the worldgen schematics, together with
-  butterflies (Next, 0.2) and decorating a complete album.
+  butterflies (done in 0.2) and decorating a complete album.
 - **Tapestries of other mods** (found 02.11.2026, plan 2026-11-02-server-tests, T17). The album counts what extends `sizes` of
   `game:tapestry`, but the mods that add tapestries today add blocks of their own, class `BlockTapestry` with their own `sizes`:
   Craftable Companion (`craftablecompanion:tapestry-*`, one 2×2 picture sold by the artisan) and Astria Porta
@@ -100,7 +145,6 @@ sent to clients, messages built by the client), then recipes into a bill of mate
   picture, maybe steps (25 / 50 / 100 %). On the book itself it depends on our own book model (see Spin-off ideas); in the window it does not.
 
 **Books**
-- **Editing a bill of materials in its window:** add, remove, change counts. An album is never edited (its collection decides).
 - **The ledger's last operations, with undo,** instead of editing it by hand. Open: undo forgets that an invoice was posted; items
   that moved stay where they are.
 
@@ -129,11 +173,6 @@ sent to clients, messages built by the client), then recipes into a bill of mate
 - **A new window for the ledger** (the album view plan, A2, 07.11.2026): the album gets a window of its own in 0.2, the ledger
   keeps today's. Its turn: a compact header as the album's (the name with a pencil, the sheets as parchment, facts as elements),
   and what else a ledger's window needs, designed for it.
-- **A new window for the bill of materials** (the same): as the ledger's, with what a bill of materials needs (counts, sorting by
-  count, editing: Books above).
-
-- **A hotkey for the book's window** (review, 28.10.2026): today it opens only on right click into the air, which is hard to
-  find in a cellar or at a workbench.
 
 **Access and ownership**
 - **Locks on books.** Protect the book itself, e.g. a guild ledger on a shelf: everyone reads, only the owner and those allowed post
@@ -141,39 +180,15 @@ sent to clients, messages built by the client), then recipes into a bill of mate
   it on, as with chests), how the lock looks.
 
 **Technical**
-- **The server's config sent to clients** (review, 28.10.2026). Each side reads its own `ModConfig` file and the game does not
-  sync them (vsapi `ICoreAPI.cs:146#StoreModConfig`). The client then builds its own tapestry collection, item identity and sheet limits: album
-  progress, missing lists, tooltips and the recharge recipe differ from what the server does. Fix: one packet on join with the
-  gameplay settings, used by the client instead of its file. Until then README asks admins to hand out the same file.
-- **All player messages built by the client,** in its language and with its key bindings: the server sends a code, numbers and
-  stacks (as `ModNetwork.MissingItemsRefusal` does). Today the server translates our texts itself (`docs/architecture.md`,
-  principle 2); only rebound keys show wrong. Do it when a feature touches these messages anyway. Review, 28.10.2026: messages
-  are spread over `ItemLedger`, `ItemInvoice`, `ModNetwork` and `EmptyHandGesture`; one `Outcome` packet (handing out new items
-  is one helper since F2 of the fixes plan, `HandOut`). Code review of
-  0.1.1: the messages after making a list (`invoice-made`, `wantlist-made`) name "Shift" as written, while the tooltip follows a
-  rebinding; research how the client could name the key there.
-- **Books as a sum type** (28.10.2026): `LedgerBook | MaterialsBook | Album` instead of one `Ledger` with a `Mode` and an `AlbumInfo`
-  that only an album has. An album then cannot be asked for an invoice at all, and the `InvalidOperationException`s in `Ledger`
-  go. A deep change of the core and of how books are stored: do it together with template entries (Next, after 0.2), which change
-  the data model anyway (README warns that the model may change). Review, 28.10.2026: then also the variant (`book-album-*`) as the
-  only sign of an album (today the `album` attribute tree says it too, `docs/architecture.md` rejected two sources), and a typed
-  sample instead of `Entry.Sample` as `object` with casts to `ItemStack` all over the adapters.
 - **Tests for the client code** (review, 28.10.2026; narrowed by the coverage review, 03.11.2026: the gestures, crafting hooks and tooltips
   of the item classes now have server tests): the windows (`Gui/`), the hints over containers (`LedgerHintsBehavior`), `HandbookIndexFix` and
   the client side of the gestures run only in game (A1, A8, A9, C7–C9, T1 of `functional.md`). Pull their decisions out into testable code
   first (as the invoice's fate in the 0.1.0 fixes).
-- **A clean log over the whole test run** (code review of the server tests, T18, 03.11.2026): today the server tests check the log of the
-  start and of a few actions; an error the mod logs in the middle of another test (e.g. `InvoicePoster`'s "Planned to move …") goes
-  unseen. A check at the end of the run, with the tests that make the mod log on purpose declaring their lines. First find out how xUnit
-  reports a failure in a collection fixture's `Dispose` and whether `dotnet test` turns red on it.
 - **Known log noise per test project** (the same review): `LogProblems.KnownNoise` is shared by the server and the compatibility tests.
   When a second pinned mod brings noise of its own, give each fixture its own list, so another mod's pattern cannot hide our warning.
 - **`HandbookIndexFix` touches shared index entries** (review, 28.10.2026): it replaces the sample stack of every ingredient entry
   that one of our recipes uses, so another mod's clutter-based recipe may show a plain sample in the handbook. A known risk; look
   at it when someone reports it or when the game changes the index.
-- **The guide's config keys checked** (G6 of the mod description plan, 12.11.2026): `docs/guide/` lists every key of
-  `ModConfig/curiocatalogue.json`, written by hand; a test that the keys named there are the fields of the config class, so a new or
-  renamed setting cannot go unseen.
 - **The review procedure, next ideas** (`docs/review.md`): tests from the C# expert as proof of a bug; a security role first in
   line for outside pull requests (calls out of the game, processes, build scripts, new dependencies) before anyone builds them;
   a check that the code does what `DESIGN.md`, the READMEs and the lang texts say.
@@ -214,7 +229,7 @@ sent to clients, messages built by the client), then recipes into a bill of mate
 - **Album copies** (album + parchment) or **a shared album** synced by the server; the want list covers co-op. A shared album
   would also break "the data lives in the item".
 - **Better Crates.** A crate holds one kind of item, which is too little for collections. Revisit after partial posting, template
-  entries and recipes from the handbook (Next): taking a bill of materials from such crates may then be in big demand. A possible
+  entries and recipes from the handbook (0.3): taking a bill of materials from such crates may then be in big demand. A possible
   way: a list of storage classes in the config (default `BEBetterCrate`), so server admins add storage without a release.
 - **Our items in a vanilla crate.** Shift+RMB on a container is ours, and the crate takes items with that gesture. Giving it back to
   the game for crates would make our gestures inconsistent.

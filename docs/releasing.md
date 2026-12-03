@@ -21,6 +21,9 @@ The repository: github.com/dankosedin/CurioCatalogue. Its rulesets enforce the r
   After the build it runs the generator `ModDbPage` (`--ref` is the commit): a description that breaks the contract fails CI; the page is
   uploaded as the artifact `moddb-page` (14 days), so it can be looked at before a merge.
   It downloads the game's server archive for the version in `modinfo.json` to get the DLLs, cached between runs (saved right after the download, so a red run does not download it again).
+  - **The golden capture** (`CurioCatalogue.GoldenCapture`, not in the solution's build) is built, not run, so a change to a shared
+    fixture file that breaks it shows in the PR. The release zip it compiles against is cached with the key
+    `golden-release-<hash of its csproj>`; a wrong hash fails the build.
   - **The pinned mods** (`CurioCatalogue.CompatTests/mods/`) are cached with the key `pinned-mods-<hash of mods.json>`, saved also when a test fails; a changed pin
     downloads again, a wrong hash still fails.
   - **When a test fails**, the step "Server logs of a failed run" uploads the artifact `server-logs` (14 days): the fixture copies the

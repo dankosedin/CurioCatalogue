@@ -232,6 +232,8 @@ Decided at the code review of 0.2 (17.11.2026, R1, G7): what the windows of the 
   current build, and compiles against that zip's DLLs. So the fixture is split in two props: `TestServer.Game.props` (the game's
   references and the fixture files that use only the game's types, named one by one) is what the capture imports;
   `TestServer.props` adds xUnit, the current build and the files that use our types (`BookTestBase`, the reader `GoldenStacks`).
+  The format of a set (`GoldenFormat`: its records and the walk over the ids) is one file on the game's side, shared by the capture
+  and the reader, so the capture writes what the tests read (12-03, Q1a of `2026-12-03-release-0.3.md`; until then twin records).
   The capture is in the solution without a Build entry, so neither `dotnet build`, `dotnet test` nor CI builds it or downloads a
   release; it is run by hand once per release, and its code is frozen with its set. The sets (bytes plus the code of every id,
   and the inputs as expected values) are in the repo; the world it lays out is kept outside. Rejected: a dump tool run in game

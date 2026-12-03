@@ -62,6 +62,27 @@ jobs:
       - name: Build
         run: dotnet build curiocatalogue.sln
 
+      # The capture of golden stacks is not in the solution's build and is not run, only built, so a change to a fixture file it
+      # shares that breaks it shows in the pull request (docs/tests.md, Golden stacks). Its build takes the release zip from this
+      # cache or downloads it; only the zip is cached, so its hash is checked on every run.
+      - name: Restore the release zip of the capture
+        id: release-zip
+        uses: actions/cache/restore@v6
+        with:
+          path: CurioCatalogue.GoldenCapture/obj/release/*.zip
+          key: golden-release-${{ hashFiles('CurioCatalogue.GoldenCapture/CurioCatalogue.GoldenCapture.csproj') }}
+
+      - name: Build the golden capture
+        run: dotnet build CurioCatalogue.GoldenCapture
+
+      # Saved also when the build failed: a zip with a wrong hash is deleted by the build, so what is left has been checked.
+      - name: Save the release zip of the capture
+        if: always() && steps.release-zip.outputs.cache-hit != 'true' && hashFiles('CurioCatalogue.GoldenCapture/obj/release/*.zip') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: CurioCatalogue.GoldenCapture/obj/release/*.zip
+          key: ${{ steps.release-zip.outputs.cache-primary-key }}
+
       # The page generator fails on a broken description contract (docs/releasing.md, ModDB). Images point to this commit, so the
       # uploaded page can be looked at before the merge; the page of a release is made again in the job `release`.
       - name: ModDB page

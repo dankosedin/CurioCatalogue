@@ -10,7 +10,7 @@ using CurioCatalogue.GoldenCapture;
 string outDir = args.Length == 2 && args[0] == "--out" ? Path.GetFullPath(args[1])
     : args.Length == 0 ? TestPaths.Get("GoldenFolder")
     : throw new ArgumentException("usage: [--out <folder>]");
-if (File.Exists(Path.Combine(outDir, Golden.StacksFile)))
+if (File.Exists(Path.Combine(outDir, GoldenFiles.Stacks)))
     throw new InvalidOperationException($"{outDir} already holds a golden set; a set is never captured again (pass --out to write elsewhere)");
 
 var release = new OtherMod("curiocatalogue", TestPaths.Get("ReleaseVersion"), TestPaths.Get("ReleaseZip"));
@@ -23,7 +23,7 @@ try
     if (mod.Info.Version != release.Version) throw new InvalidOperationException($"the server runs our mod {mod.Info.Version}, not the release {release.Version}");
 
     // The config as the release wrote it on its first start, before anything could change it (Decisions, "The scenario").
-    byte[] config = File.ReadAllBytes(Path.Combine(dataPath, "ModConfig", Golden.ConfigFile));
+    byte[] config = File.ReadAllBytes(Path.Combine(dataPath, "ModConfig", GoldenFiles.Config));
 
     var scenario = new Scenario(server);
     var stacks = scenario.Run();

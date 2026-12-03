@@ -20,6 +20,9 @@ in `docs/test-server.md`.
 - `IPlayer` (and `IServerPlayer`) cannot be mocked or implemented outside the game: it has an `internal` member. Code under test
   only passes the player on, so tests use `null!`. Prefer code that takes what it needs (e.g. a list of player slots, see
   `InvoicePoster.Post`) over code that takes an `IPlayer`. A real player is in the server tests (`FakeClient`, below).
+- Texts in the player's language (`Lang`, static) need no game: `MemberNamesTests` gives `Lang` the game's own
+  `TranslationService`, preloaded from a temporary folder with our `en.json` and keys of the test, so wildcard keys match as in
+  the game. Only that class sets `Lang`; a test of another class that needs it goes there, or the setup moves to a shared fixture.
 - Real slot operations (`TryPutInto`, `MarkDirty`, stack `Equals`) need an api: give inventories `game.Api` (the test helper
   `GameWorld`), call `LateInitialize(id, game.Api)` on inventories made by a block entity constructor; `GameWorld` also sets the
   collectibles' protected `api` field.

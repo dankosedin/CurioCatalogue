@@ -86,6 +86,9 @@ A mutant of an adapter that only a server test could kill is not a gap of the un
 ## Noise
 
 - Messages of exceptions are cut in the configs (`ignore-methods`: `*Exception.ctor`).
+- Diagnostics are cut in the mod's config (`ignore-methods`: `ModLog.Debug`): the call and its text. They are lines for the
+  author with `Diagnostics` on, not behaviour; problems a player or an admin reads go through `ProblemLog` and are mutated
+  (X4b, 04.12.2026).
 - Texts of the collection checks' errors cannot be cut there: `ignore-methods` with `errors.Add` also drops the mutant that
   removes the call, i.e. the check itself (tried 03.12.2026). A test of such an error checks its whole text (the author of a
   definition reads it), which kills the `String` mutants too (X2, 03.12.2026); disable one on its line only when it cannot.

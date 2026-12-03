@@ -49,6 +49,9 @@ public class CollectionRegistryTests
 
     private List<string> Warnings() => Logged(nameof(ILogger.Warning));
 
+    /// <summary>A problem's text as <see cref="Errors"/> and <see cref="Warnings"/> give it (ProblemLog's format, then the text).</summary>
+    private static string Line(string text) => "[CurioCatalogue] {0} " + text;
+
     private List<string> Logged(string method) => game.Api.Logger.ReceivedCalls()
         .Where(c => c.GetMethodInfo().Name == method)
         .Select(c => string.Join(" ", c.GetArguments().SelectMany(a => a is object?[] arguments ? arguments : [a]).Select(a => a?.ToString())))
@@ -139,7 +142,8 @@ public class CollectionRegistryTests
     [Fact]
     public void Another_mods_collection_brings_its_album_recipe_by_json_alone()
     {
-        Add("othermod", "ores", Ores.Replace("\"exclude\"", "\"albumRecipe\": \"othermod:album-ores\", \"exclude\""));
+        Add("othermod", "moths", Moths); // no album recipe of its own, before one that has it
+        Add("othermod", "ores",Ores.Replace("\"exclude\"", "\"albumRecipe\": \"othermod:album-ores\", \"exclude\""));
 
         Assert.Equal("ores", Registry().AlbumOf(new AssetLocation("othermod", "album-ores")));
     }
@@ -150,7 +154,8 @@ public class CollectionRegistryTests
         Add("othermod", "ores", Ores.Replace("\"exclude\"", "\"albumRecipe\": \"curiocatalogue:ledger-album-tapestries\", \"exclude\""));
 
         Assert.Equal(CollectionRegistry.TapestriesId, Registry().AlbumOf(new AssetLocation("curiocatalogue", "ledger-album-tapestries")));
-        Assert.Contains(Errors(), e => e.Contains("collection 'ores'") && e.Contains("already 'tapestries''s"));
+        Assert.Equal([Line("collection 'ores' (othermod:config/curiocatalogue/collections/ores.json) names the album recipe "
+            + "curiocatalogue:ledger-album-tapestries, which is already 'tapestries''s; it gets none")], Errors());
     }
 
     [Fact]
@@ -233,6 +238,61 @@ public class CollectionRegistryTests
         // The marks in the file's order, #RRGGBB opaque, #AARRGGBB as written, the name optional (L3).
         Assert.Equal([new MarkDef("rarity", "rare", unchecked((int)0xFFE0B040), "k:rare"), new MarkDef("rarity", "odd", unchecked((int)0x80FF0000))],
             ores.Definition.Marks!);
+        // Every code that starts as the pattern does fits it: nothing to say.
+        Assert.Empty(Warnings());
+    }
+
+    [Fact]
+    public void A_stack_is_a_member_if_it_fills_one_at_any_level()
+    {
+        // A poor quartz fills its own member of "all" but not quartz of "ores", which takes the richest grade only.
+        Add("othermod", "ores", Ores);
+        Codes("crystalizedore-poor-quartz-andesite", "crystalizedore-rich-quartz-andesite");
+        var registry = Registry();
+        var ores = registry.Defined("ores")!;
+        var poor = new ItemStack(game.World.GetItem(new AssetLocation("game", "crystalizedore-poor-quartz-andesite")));
+
+        Assert.Null(ores.Level("ores")!.MemberOf(keys.KeyOf(poor)));
+        Assert.True(registry.HasMember(ores, poor));
+    }
+
+    [Fact]
+    public void Only_the_patterns_domain_makes_variants_and_a_collectible_without_a_code_is_passed_over()
+    {
+        Add("othermod", "ores", Ores);
+        // Built before Returns: NSubstitute cannot configure a call while another is being configured.
+        List<CollectibleObject> all = [game.Item("crystalizedore-rich-quartz-basalt"), game.Item("othermod:crystalizedore-rich-galena-basalt"), new Item(), null!];
+        game.World.Collectibles.Returns(all);
+
+        var ores = Registry().Defined("ores")!;
+
+        Assert.Equal(["quartz"], ores.Level("ores")!.Members.Select(m => m.Id));
+        Assert.Empty(Errors());
+    }
+
+    [Fact]
+    public void Codes_that_start_as_the_pattern_but_do_not_fit_it_are_warned_about_with_three_of_them()
+    {
+        // R1, G3.8: a dash in a value. ingot-iron does not start as the pattern: not one of them.
+        Add("othermod", "ores", Ores);
+        Codes("crystalizedore-rich-quartz-basalt", "crystalizedore-rich-native-copper-basalt", "crystalizedore-poor-native-copper-andesite",
+            "crystalizedore-rich-native-gold-basalt", "crystalizedore-medium-native-silver-chalk");
+
+        Assert.Equal(["quartz"], Registry().Defined("ores")!.Level("ores")!.Members.Select(m => m.Id));
+        Assert.Equal([Line("collection 'ores': 4 codes start with 'crystalizedore-' but do not fit the pattern 'game:crystalizedore-{grade}-{ore}-{rock}' "
+            + "(a value has no dash), so they are not in it: crystalizedore-medium-native-silver-chalk, crystalizedore-poor-native-copper-andesite, "
+            + "crystalizedore-rich-native-copper-basalt")], Warnings());
+    }
+
+    [Fact]
+    public void A_pattern_that_starts_with_a_name_warns_of_no_code()
+    {
+        // With no text before the first name every code of the domain would "start as the pattern does".
+        Add("othermod", "shells", """{ "source": { "kind": "variants", "code": "game:{type}-shell" }, "dimensions": [ { "code": "type" } ], "levels": [ { "id": "l", "keep": ["type"] } ] }""");
+        Codes("conch-shell");
+
+        Assert.Equal(["conch"], Registry().Defined("shells")!.Levels.Single().Members.Select(m => m.Id));
+        Assert.Empty(Warnings());
     }
 
     [Fact]
@@ -407,8 +467,120 @@ public class CollectionRegistryTests
 
         Registry(settings: new() { ["tapestry"] = new(), ["ores"] = new() { Add = ["crystalizedore-rich-gold-basalt"] } }).Defined("ores");
 
-        Assert.Contains(Warnings(), w => w.Contains("Collections.tapestry in the config: no collection has this id"));
-        Assert.Contains(Warnings(), w => w.Contains("Collections.ores.Add in the config is ignored"));
+        Assert.Equal([
+            Line("Collections.tapestry in the config: no collection has this id (a mod removed, or a typo?)"),
+            Line("Collections.ores.Add in the config is ignored: only a tapestry collection can add a member by name"),
+        ], Warnings());
+    }
+
+    [Fact]
+    public void The_config_of_collections_that_are_there_is_not_warned_about()
+    {
+        // Each id has a collection, the tapestries add by name, the ores add nothing.
+        Add("othermod", "ores", Ores);
+        Codes("crystalizedore-rich-quartz-basalt");
+
+        var registry = Registry(settings: new() { [CollectionRegistry.TapestriesId] = new() { Add = ["mymod-banner"] }, ["ores"] = new() });
+
+        Assert.Equal(["ores", "tapestries"], registry.All.Keys.Order());
+        Assert.Empty(Warnings());
+    }
+
+    [Fact]
+    public void A_piece_the_config_adds_twice_is_warned_about_and_kept_once()
+    {
+        // The core's warning, with the collection's id.
+        var pieces = Pieces(Registry(new() { Add = ["notice"] }))!;
+
+        Assert.Equal(6, pieces.Members.Count);
+        Assert.Equal([Line("collection 'tapestries': Point 'notice' is given twice; the first is kept")], Warnings());
+    }
+
+    [Fact]
+    public void A_definition_the_core_cannot_build_is_logged_with_all_its_errors()
+    {
+        // The reader cannot know which dimensions a tapestry gives: a "color" no piece has a value of fails only in the core.
+        game.Block("smallblock").Attributes = new JsonObject(JToken.Parse("{ sizes: { notice: '1x1', aid: '1x2' } }"));
+        Add("othermod", "odd", """{ "source": { "kind": "tapestry", "block": "game:smallblock" }, "dimensions": [ { "code": "piece" }, { "code": "color" } ], "levels": [ { "id": "l", "keep": ["piece"], "drop": { "color": "any" } } ] }""");
+
+        var registry = Registry();
+
+        Assert.Null(registry.Defined("odd"));
+        Assert.Equal([Line("collection 'odd' (othermod:config/curiocatalogue/collections/odd.json) cannot be used: "
+            + "Point 'notice' has no value for color; Point 'aid1' has no value for color; Point 'aid2' has no value for color")], Errors());
+    }
+
+    [Fact]
+    public void A_tapestry_block_without_sizes_makes_no_collection_and_no_error()
+    {
+        game.Block("plainblock");
+        Add("othermod", "plain", """{ "source": { "kind": "tapestry", "block": "game:plainblock" }, "dimensions": [ { "code": "piece" } ], "levels": [ { "id": "l", "keep": ["piece"] } ] }""");
+
+        var registry = Registry();
+
+        Assert.Null(registry.Defined("plain"));
+        Assert.NotNull(Pieces(registry));
+        Assert.Empty(Errors());
+    }
+
+    // ---- reading the definitions once, and what the registry tells of them
+
+    [Fact]
+    public void The_definitions_are_read_and_the_collections_built_once()
+    {
+        int reads = 0;
+        var registry = new CollectionRegistry(game.World, keys, new Dictionary<string, CollectionSettings>(), () => { reads++; return assets; });
+
+        var first = registry.Defined(CollectionRegistry.TapestriesId);
+        registry.AlbumOf(new AssetLocation("curiocatalogue", "ledger-album-tapestries"));
+        registry.SourceOf(CollectionRegistry.TapestriesId);
+
+        Assert.Same(first, registry.Defined(CollectionRegistry.TapestriesId));
+        Assert.Equal(1, reads);
+    }
+
+    [Fact]
+    public void Only_json_files_are_definitions()
+    {
+        assets.Add(new DefinitionAsset(new AssetLocation("othermod", $"{CollectionRegistry.DefinitionsPath}readme.txt"), "not a definition"));
+
+        var registry = Registry();
+
+        Assert.Null(registry.Defined("readme"));
+        Assert.Empty(Errors());
+    }
+
+    [Fact]
+    public void A_bad_definition_is_logged_with_all_its_errors()
+    {
+        Add("badmod", "broken", """{ "source": { "kind": "variants", "code": "game:x-{a}" }, "dimensions": [ { "code": "a" } ], "levels": [ { "id": "", "keep": ["b"] } ] }""");
+
+        Registry().Defined("broken");
+
+        Assert.Equal([Line("collection 'broken' (badmod:config/curiocatalogue/collections/broken.json) cannot be used: "
+            + "A level has an empty id; Level '' names an unknown dimension 'b'; Level '' neither keeps nor drops 'a' (say any or max)")], Errors());
+    }
+
+    [Fact]
+    public void The_source_of_a_collection_is_its_definitions()
+    {
+        Add("othermod", "ores", Ores);
+        var registry = Registry();
+
+        // The tapestries come first (our domain): a lookup that took any other id's would give the ores'.
+        Assert.IsType<CollectionSource.Tapestry>(registry.SourceOf(CollectionRegistry.TapestriesId));
+        Assert.IsType<CollectionSource.Variants>(registry.SourceOf("ores"));
+        Assert.Null(registry.SourceOf("vanished"));
+    }
+
+    [Fact]
+    public void A_piece_shows_the_image_the_game_puts_on_the_wall()
+    {
+        var added = Pieces(Registry(new() { Add = ["mymod-banner"] }))!;
+
+        // vssurvivalmod BlockTapestry.cs:40#texturePath: the domain "game", also for a piece the config adds.
+        Assert.Equal(["game:textures/block/cloth/tapestry/ambush1.png", "game:textures/block/cloth/tapestry/mymod-banner.png"],
+            added.Members.Where(m => m.Id is "ambush1" or "mymod-banner").Select(m => m.Attributes[Member.FlatTexture]));
     }
 
     [Fact]

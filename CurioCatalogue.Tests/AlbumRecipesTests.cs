@@ -1,5 +1,7 @@
+using NSubstitute;
 using Vintagestory.API.Common;
 using CurioCatalogue.Adapters;
+using CurioCatalogue.Core;
 
 namespace CurioCatalogue.Tests;
 
@@ -53,6 +55,52 @@ public class AlbumRecipesTests
         Assert.Equal(0, AlbumRecipes.Remove(list, Albums, new HashSet<string> { "vanished" }));
         Assert.Equal([album], list);
         Assert.True(album.Enabled);
+    }
+
+    // ---- at load: the definitions read, the server's recipes changed, what was done logged
+
+    private static readonly DefinitionAsset[] Definitions =
+    [
+        Definition("curiocatalogue", "tapestries", "curiocatalogue:ledger-album-tapestries"),
+        Definition("othermod", "ores", "othermod:album-ores"),
+    ];
+
+    private static DefinitionAsset Definition(string domain, string id, string album) =>
+        new(new AssetLocation(domain, $"{CollectionRegistry.DefinitionsPath}{id}.json"),
+            $$"""{ "albumRecipe": "{{album}}", "source": { "kind": "variants", "code": "game:x-{a}" }, "dimensions": [ { "code": "a" } ], "levels": [ { "id": "l", "keep": ["a"] } ] }""");
+
+    [Fact]
+    public void At_load_the_album_recipes_of_the_switched_off_collections_are_removed_and_logged()
+    {
+        var game = new GameWorld();
+        var tapestries = Recipe("curiocatalogue", "ledger-album-tapestries");
+        var ores = Recipe("othermod", "album-ores");
+        var other = Recipe("curiocatalogue", "ledger-fallback");
+        List<GridRecipe> recipes = [tapestries, other, ores];
+        game.World.GridRecipes.Returns(recipes);
+        var settings = new Dictionary<string, CollectionSettings>
+        {
+            ["tapestries"] = new() { Disabled = true }, ["gems"] = new(), ["ores"] = new() { Disabled = true },
+        };
+
+        AlbumRecipes.RemoveOfDisabled(game.Api, settings, Definitions, new ProblemLog(game.Api.Logger));
+
+        Assert.Equal([other], recipes);
+        game.Api.Logger.Received(1).Notification("[CurioCatalogue] {0}", "collections switched off: tapestries, ores; 2 album recipes removed");
+    }
+
+    [Fact]
+    public void At_load_with_no_collection_switched_off_nothing_is_done_or_logged()
+    {
+        var game = new GameWorld();
+        List<GridRecipe> recipes = [Recipe("curiocatalogue", "ledger-album-tapestries")];
+        game.World.GridRecipes.Returns(recipes);
+
+        AlbumRecipes.RemoveOfDisabled(game.Api, new Dictionary<string, CollectionSettings> { ["tapestries"] = new() }, Definitions,
+            new ProblemLog(game.Api.Logger));
+
+        Assert.Single(recipes);
+        game.Api.Logger.DidNotReceiveWithAnyArgs().Notification(default!, default!);
     }
 
     [Fact]

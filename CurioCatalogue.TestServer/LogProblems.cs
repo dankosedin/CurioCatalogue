@@ -18,9 +18,9 @@ internal static class LogProblems
         new(@"^Server overloaded\. A tick took \d+ms to complete\.$"),
     ];
 
-    static bool IsProblem(LogLine line) => line.Type is EnumLogType.Warning or EnumLogType.Error or EnumLogType.Fatal;
+    public static bool IsProblem(LogLine line) => line.Type is EnumLogType.Warning or EnumLogType.Error or EnumLogType.Fatal;
 
-    static List<LogLine> Of(IEnumerable<LogLine> lines) => lines.Where(IsProblem).Where(l => !KnownNoise.Any(n => n.IsMatch(l.Text))).ToList();
+    public static List<LogLine> Of(IEnumerable<LogLine> lines) => lines.Where(IsProblem).Where(l => !KnownNoise.Any(n => n.IsMatch(l.Text))).ToList();
 
     /// <summary>Every Warning, Error or Fatal line the server logged until RunGame, except the known noise: whatever ran before.</summary>
     public static List<LogLine> AtStart(GameServerFixture game) => Of(game.StartupLog());

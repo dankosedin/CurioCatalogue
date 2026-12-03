@@ -198,7 +198,7 @@ public class ButterfliesTests(GameServerFixture server) : BookTestBase(server)
         var missing = game.OnMain(() => new[] { Butterflies.Definition.NameKey, Butterflies.Definition.Levels.Single().ProgressKey }
             .Concat(Butterflies.Definition.Levels.Single().Layouts.Select(l => l.NameKey))
             .Concat(Butterflies.Definition.Dimensions.Where(d => d.Code != "type").SelectMany(d => d.Values.Select(d.ValueNameKey)))
-            .Where(key => key == null || Lang.Get(key) == key).ToList());
+            .Where(key => key == null || !Lang.HasTranslation(key)).ToList());
         Assert.Empty(missing);
     }
 }

@@ -51,6 +51,15 @@ the engine ran it. How it works and its traps: `docs/test-server.md`.
   same whatever test ran before), except the lines of `LogProblems.KnownNoise`
   (a vanilla line that is not ours goes there with its reason and game version). Server only: textures and shapes are read by the
   client, so a missing one is still found in game.
+- **A clean log:** `AssetLoadTests` covers the loading; the fixture's `Dispose` covers the whole run, in both test projects with a
+  server: any other Warning, Error or Fatal line (a test, between tests, the stop) fails it. A test that makes the server log on
+  purpose declares its lines: `game.ExpectProblems(mark, "part of the text", вЂ¦)`, with `mark = game.LogMark()` taken before the
+  action; each part must be in a problem line logged since the mark (else the test fails: a stale declaration), and only those lines
+  are excused. **How a failure looks:** the summary still says `Passed!`, but the exit code of `dotnet test` is 1; the output has
+  `THE RUN FAILS` with the lines (a diagnostic message, `CurioCatalogue.TestServer/xunit.runner.json`) and
+  `[Test Collection Cleanup Failure]` (xUnit 2.9.3 shows nothing else of an exception from a fixture's `Dispose`; checked 03.12.2026).
+  The data folder is kept, and the message names its server log. The failure names no test: find the line in that log.
+  To check that a lang key exists use `Lang.HasTranslation`: reading a text with `{0}` without arguments logs a warning and an error.
 - **A real player without a client:** `FakeClient.Join(game, "name")` joins through a fake socket with the packets a client
   sends and returns when the player is playing (`IServerPlayer` with inventories, rights, a position); `SendToMod(request)` sends
   a message to our channel, handled by the server at a later tick (wait with `WaitFor`); `Received` holds what the server sent.

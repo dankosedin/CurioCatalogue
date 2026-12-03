@@ -10,15 +10,15 @@ namespace CurioCatalogue.ServerTests;
 /// G1 of <c>docs/testing/functional.md</c>: the wiring of <c>CurioCatalogueModSystem.LoadConfig</c> (the corrections of
 /// <c>Correct()</c> have unit tests). The mod's loader is called again on the running server, by reflection, with a config file
 /// the test wrote; the file is put back afterwards. The mod's own <c>Config</c> is not touched (LoadConfig returns a new object).
-/// The warnings the mod logs on purpose are withdrawn from the log, so <see cref="AssetLoadTests"/> does not see them.
+/// The lines the mod logs on purpose are declared (<see cref="GameServerFixture.ExpectProblems"/>), or the run would fail.
 /// </summary>
 [Collection(ServerCollection.Name)]
 public class ConfigFileTests(GameServerFixture game)
 {
     static string FilePath => Path.Combine(GamePaths.ModConfig, CurioCatalogueModSystem.ConfigFileName);
 
-    /// <summary>Writes <paramref name="text"/> as the config file, runs the mod's loader, and returns what it made, what it logged (all of it, and the problems without the known noise) and what the file says now.</summary>
-    (CurioCatalogueConfig Config, IReadOnlyList<LogLine> Log, List<LogLine> Problems, string File) Load(string text)
+    /// <summary>Writes <paramref name="text"/> as the config file, runs the mod's loader, and returns what it made, what it logged (all of it, and the problems without the known noise) and what the file says now. <paramref name="expected"/>: parts of the warnings and errors the text must make the mod log.</summary>
+    (CurioCatalogueConfig Config, IReadOnlyList<LogLine> Log, List<LogLine> Problems, string File) Load(string text, params string[] expected)
     {
         string? original = File.Exists(FilePath) ? File.ReadAllText(FilePath) : null; // none if the mod's start did not write it
         int mark = game.LogMark();
@@ -28,6 +28,7 @@ public class ConfigFileTests(GameServerFixture game)
             File.WriteAllText(FilePath, text);
             var config = game.OnMain(() => (CurioCatalogueConfig)typeof(CurioCatalogueModSystem)
                 .GetMethod("LoadConfig", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [game.Api])!);
+            game.ExpectProblems(mark, expected);
             return (config, game.LogSince(mark), LogProblems.Since(game, mark), File.ReadAllText(FilePath));
         }
         finally
@@ -40,7 +41,8 @@ public class ConfigFileTests(GameServerFixture game)
     [Fact]
     public void Impossible_values_are_corrected_logged_and_written_back()
     {
-        var (config, log, _, file) = Load("""{ "MaxSheets": 0, "SoftEntryLimit": -5, "ExtraIgnoredAttributes": null, "Collections": { "tapestries": { "Exclude": null } } }""");
+        var (config, log, _, file) = Load("""{ "MaxSheets": 0, "SoftEntryLimit": -5, "ExtraIgnoredAttributes": null, "Collections": { "tapestries": { "Exclude": null } } }""",
+            "MaxSheets 0 is below 1", "SoftEntryLimit -5 is below 1", "ExtraIgnoredAttributes is null", "Collections.tapestries.Exclude is null");
 
         Assert.Equal((1, 1, 0), (config.MaxSheets, config.SoftEntryLimit, config.ExtraIgnoredAttributes.Length));
         var warnings = log.Where(l => l.Type == EnumLogType.Warning).Select(l => l.Text).ToList();
@@ -99,7 +101,7 @@ public class ConfigFileTests(GameServerFixture game)
     {
         // So the player can fix it: one error line that names the file, the defaults, and no write-back over the broken text.
         const string broken = "{ \"MaxSheets\": ";
-        var (config, log, _, file) = Load(broken);
+        var (config, log, _, file) = Load(broken, "Could not read curiocatalogue.json");
 
         Assert.Equal(new CurioCatalogueConfig().MaxSheets, config.MaxSheets);
         var error = Assert.Single(log, l => l.Type == EnumLogType.Error);

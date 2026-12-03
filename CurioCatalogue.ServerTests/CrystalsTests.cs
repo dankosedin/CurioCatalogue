@@ -247,9 +247,9 @@ public class CrystalsTests(GameServerFixture server) : BookTestBase(server)
         var missing = game.OnMain(() =>
         {
             var ore = Crystals.Definition.Dimensions.Single(d => d.Code == "ore");
-            // Lang.Get gives the key back when nothing names it.
+            // Not Lang.Get: a text with {0} read without arguments logs a warning and an error.
             return ore.Values.SelectMany(v => new[] { ore.ValueNameKey(v)!, ore.ValueShortNameKey(v)! })
-                .Where(key => Lang.Get(key) == key).ToList();
+                .Where(key => !Lang.HasTranslation(key)).ToList();
         });
         Assert.Empty(missing);
         Assert.Equal("curiocatalogue:crystals-oreshort-galena", game.OnMain(() =>

@@ -166,7 +166,7 @@ public class SeashellsTests(GameServerFixture server) : BookTestBase(server)
     {
         var missing = game.OnMain(() => Shells.Definition.Dimensions
             .SelectMany(d => d.Values.Select(d.ValueNameKey).Append(d.AnyKey).Append("curiocatalogue:seashells-level-types").Append("curiocatalogue:seashells-member-type"))
-            .Where(key => key != null && Lang.Get(key) == key).ToList());
+            .Where(key => key != null && !Lang.HasTranslation(key)).ToList());
         Assert.Empty(missing);
     }
 }

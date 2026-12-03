@@ -36,6 +36,11 @@
     <Reference Include="Newtonsoft.Json"><HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
 
+  <!-- IMessageSink and DiagnosticMessage: the fixture reports an unclean log through them (the capture gives it no sink). -->
+  <ItemGroup>
+    <PackageReference Include="xunit.extensibility.execution" Version="2.9.3" />
+  </ItemGroup>
+
   <!-- The test SDK brings Newtonsoft.Json 13.0.3; the game is built against 13.0.4. Both have assembly version 13.0.0.0 and
        only one is loaded: with the SDK's, ServerConfig.Save throws MissingMethodException (JToken.WriteTo). Use the game's. -->
   <Target Name="UseGameNewtonsoft" AfterTargets="Build">

@@ -65,7 +65,11 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
      that equals the default (`"R"`); a branch that an invariant of the data never reaches (say which); `+` to `-` of an
      offset that is always 0, `*` to `/` by a constant 1; `Max()` of the same numbers in another order (X3, 03.12.2026);
      `?? ""` where a library never gives null (say how it was checked: a probe test, run and deleted); a default that the
-     reader treats like any unknown value (X3b, 03.12.2026).
+     reader treats like any unknown value (X3b, 03.12.2026); a null (or a guard against one) that comes only together with an
+     error already added, where any error drops the whole result (the definitions' reader); a `catch` kept as a guard that
+     no input reaches (say which inputs were tried); `Block` of a `catch` is disabled by a comment before the `try`, as a
+     comment inside the `catch` does not reach it (X4a, 04.12.2026).
+   - `run.log` shows a reason up to the end of its first line: put the gist there.
    - A disable comment is a claim, and it hides the mutant from the tests: check it before writing it. A fallback "that always
      matches" did not (`StripOuter(…, "li")`, X3b): the run without the comment showed it.
    - `disable once` covers *every* mutant of that mutator in the statement, the ones tests kill too. Take the equivalent part

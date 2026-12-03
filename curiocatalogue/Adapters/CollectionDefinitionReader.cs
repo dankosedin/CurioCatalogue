@@ -54,12 +54,16 @@ public sealed record VariantPattern(string Code, string Domain, System.Text.Regu
 
         var regex = "^" + Placeholder.Replace(System.Text.RegularExpressions.Regex.Escape(location.Path).Replace("\\{", "{"),
             m => $"(?<{m.Groups[1].Value}>[^-]+)") + "$";
+        // A guard: the names are checked above, so no code reaches the catch (12 odd codes tried, 04.12.2026), and a case not
+        // foreseen then costs one collection instead of all.
+        // Stryker disable once Block : the catch is the guard above (without the try's block the method does not compile)
         try
         {
             return new VariantPattern(code, location.Domain, new(regex, System.Text.RegularExpressions.RegexOptions.CultureInvariant), names);
         }
         catch (ArgumentException e)
         {
+            // Stryker disable once Statement,String : the guard above
             errors.Add($"The code '{code}' makes no pattern: {e.Message}");
             return null;
         }
@@ -135,6 +139,8 @@ public static class CollectionDefinitionReader
         if (token is not JObject o) { errors.Add("A dimension is not an object"); return null; }
         var code = Text(o, "code", errors);
         var values = Strings(o["values"], $"dimension '{code}' values", errors);
+        // Stryker disable once Conditional : a missing code is already an error ("'code' is missing"), and a definition with an
+        // error is never built, so this dimension is never read
         return code == null
             ? null
             : new DimensionDef(code, values, Text(o, "nameKey", errors, required: false), Text(o, "icon", errors, required: false),
@@ -194,6 +200,7 @@ public static class CollectionDefinitionReader
         }
         else if (o["drop"] != null) errors.Add($"Level '{id}': 'drop' is not an object");
         var layouts = Items(o, "layouts", errors, required: false).Select(l => ReadLayout(l, id, errors)).ToList();
+        // Stryker disable once Conditional : a missing id is already an error, and a definition with an error is never built
         return id == null
             ? null
             : new LevelDef(id, keep, drop, layouts!, Text(o, "nameKey", errors, required: false), Text(o, "progressKey", errors, required: false),
@@ -214,6 +221,7 @@ public static class CollectionDefinitionReader
                     var rows = Text(a, "rows", errors);
                     var columns = Text(a, "columns", errors);
                     bool reverseRows = Flag(a, "reverseRows", errors);
+                    // Stryker disable once Logical : a missing one is already an error, and a definition with an error is never built
                     if (rows != null && columns != null) arrange = new Arrangement.Table(rows, columns, reverseRows);
                     break;
                 case "shape": arrange = new Arrangement.Shape(); break;
@@ -223,6 +231,8 @@ public static class CollectionDefinitionReader
         }
         else if (o["arrange"] == null) arrange = new Arrangement.InOrder();
         else errors.Add($"Layout '{id}': 'arrange' is not an object");
+        // Stryker disable once Logical,Conditional : each null comes with an error ('id' missing, a wrong 'arrange'), and a
+        // definition with an error is never built
         return id == null || arrange == null ? null : new LayoutDef(id, groupBy, arrange, Text(o, "nameKey", errors, required: false),
             Text(o, "icon", errors, required: false));
     }

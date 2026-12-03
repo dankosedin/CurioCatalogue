@@ -18,6 +18,8 @@ public static class DefinitionIcons
     {
         if (code == null) return null;
         var location = new AssetLocation(code);
+        // Stryker disable once Conditional : covered by VanillaContentTests.Every_icon_a_collection_gives_its_values_levels_and_layouts_is_in_the_game
+        // (the asset manager cannot be mocked); both mutants made by hand fail it (04.12.2026)
         if (DimensionDef.IsSvg(code)) return world.AssetManager.Exists(location) ? location : null;
         if (world.GetItem(location) is { } item) return new ItemStack(item);
         return world.GetBlock(location) is { } block ? new ItemStack(block) : null;

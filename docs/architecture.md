@@ -64,6 +64,12 @@ CurioCatalogueModSystem       composition root: config, lazily created services,
   All immutable; operations return a new value. Refusals are values (`CreateInvoiceResult.Created | Refused`, `LevelChoice`), not
   exceptions.
   Limits (`LedgerLimits`) come from the config, not from the book.
+  **Changing in 0.3** (`docs/plans/2026-12-03-recipes.md`, M2; built in M3–M5): `Ledger` and `LedgerMode` give way to
+  `LedgerBook` (a set; intake and pick lists), `MaterialsBook` (a plan: per line a `Match`, target and gathered, and the
+  setting of which stack a template line takes) and `Album`; `Entry.Kind` to a closed `Match` (`Exact(ItemKey)` |
+  `AnyOf(kind, codes)`); `object Sample` to a marker `Sample`; a new invoice kind, the order (lines with target and gathered).
+  Moving items gets `Transfer.PlanByLine` (moves carry the line they are for; template lines by the book's setting) and
+  `Credit` (what an order or a pick list gathered, into the lines, no moves).
 - **Moving items:** `Transfer.Plan` (all or nothing: `Ready | Missing | NoRoom`) and `Transfer.PlanWhatFits` (partial, in a given order),
   over plain `SourceSlot` / `TargetSlot` descriptions, with merge classes (`Stack`) besides keys.
 - **How an invoice ends:** `InvoiceFates` (`Ended`, `WantListPosted`): the one table of sheet returned / parchment / consumed / kept,

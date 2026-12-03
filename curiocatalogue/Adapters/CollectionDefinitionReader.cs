@@ -112,7 +112,7 @@ public static class CollectionDefinitionReader
         var definition = new CollectionDefinition(id, dimensions!, levels!, rules!, exclude, nameKey, albumRecipe, marks);
         // Good means the core accepts the definition too, whatever the game has: the registry and the recipes choose among the
         // good ones (docs/decisions.md, Collections).
-        var invalid = DefinedCollection.CheckDefinition(definition);
+        var invalid = CollectionChecks.Definition(definition);
         return invalid.Count > 0 ? new DefinitionRead.Bad(id, invalid) : new DefinitionRead.Good(new ParsedDefinition(definition, source));
     }
 

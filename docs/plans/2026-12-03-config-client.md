@@ -34,7 +34,8 @@ own commit, where they apply.
       Done when: the facts with sources and the answer in Decisions; ConfigLib's surprises in `docs/modding.md`.
 - [ ] **N2. The server's settings sent to clients.** One packet on join with the gameplay settings; the client uses it instead
       of its file (album progress, missing lists, tooltips, the recharge recipe as the server has them). README stops asking
-      admins to hand out the same file.
+      admins to hand out the same file. The album header uses the packet's `MaxSheets` (H2 of R1; Decisions of
+      `2026-12-03-release-0.3.md`, Q3).
       Branch: `feat/config-client`. After: N1. Model: sonnet. Author: the in-game check on the dedicated server (a setting
       changed on the server only, seen by the client).
       Done when: server tests of the packet's content pass, mutation-checked (a field not sent); the case in `functional.md`

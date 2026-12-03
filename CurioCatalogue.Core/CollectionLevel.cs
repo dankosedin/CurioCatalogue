@@ -44,6 +44,7 @@ public sealed class CollectionLevel
 
     /// <summary>The members in the default layout's order, group by group: the order of taking new, so that taking part of a
     /// list brings whole groups (domain.md, Albums and collections).</summary>
+    // Stryker disable once Assignment : a cache; computed again it is the same list
     public IReadOnlyList<Member> Order => order ??= Groups(DefaultLayout).SelectMany(g => g.Members).ToList();
 
     private IReadOnlyList<Member>? order;

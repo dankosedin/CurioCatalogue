@@ -63,6 +63,7 @@ internal sealed class Lexicographic : IComparer<int[]>
 
     public int Compare(int[]? a, int[]? b)
     {
+        // Stryker disable once Linq :the keys compared are always of one length (one value per dimension)
         for (int i = 0; i < Math.Min(a!.Length, b!.Length); i++)
             if (a[i] != b[i]) return a[i].CompareTo(b[i]);
         return a.Length.CompareTo(b.Length);

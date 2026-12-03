@@ -31,18 +31,22 @@ public sealed class DefinedCollection
 
     /// <summary>The level of this id; for a collection of one level, that level whatever the id (a level renamed by a patch). What
     /// an album and a want list made at a level find of it now.</summary>
-    public CollectionLevel? LevelOrOnly(string? id) => (id != null ? Level(id) : null) ?? (Levels.Count == 1 ? Levels[0] : null);
+    // Stryker disable once NullCoalescing : with one level both sides give it
+    public CollectionLevel? LevelOrOnly(string? id) => Levels.FirstOrDefault(l => l.Id == id) ?? (Levels.Count == 1 ? Levels[0] : null);
 
     /// <summary>
     /// What a member of several items leaves free: the dimensions the level drops as <see cref="Drop.Any"/> in which the member has
     /// no value of its own (a seashell type: its colour), in the definition's order, for "any colour". Empty for a member of one item.
     /// </summary>
+    // Stryker disable Conditional,Logical : a member has a value in every dimension its level keeps or drops as max (or that follows
+    // from a kept one), so only a member of several items lacks one, and only in a dimension dropped as any
     public IReadOnlyList<DimensionDef> Free(CollectionLevel level, Member member) =>
         member.Fillers.Count < 2
             ? []
             : Definition.Dimensions
                 .Where(d => level.Definition.Drop.TryGetValue(d.Code, out var drop) && drop == Drop.Any && !member.Values.ContainsKey(d.Code))
                 .ToList();
+    // Stryker restore Conditional,Logical
 
     /// <summary>
     /// What a member's name is made of, by its values (docs/archive/plans-0.2/2026-11-09-album-polish.md, L1): its value in each dimension the
@@ -56,6 +60,7 @@ public sealed class DefinedCollection
     public IReadOnlyList<(DimensionDef Dimension, string Value)> NameParts(CollectionLevel level, Member member)
     {
         var keep = level.Definition.Keep;
+        // Stryker disable once Linq : a level keeps only dimensions of the definition (CollectionChecks)
         var kept = keep.Select(code => Definition.Dimensions.First(d => d.Code == code));
         var shared = Definition.Dimensions.Where(d => !keep.Contains(d.Code) && level.Definition.Drop.GetValueOrDefault(d.Code) != Drop.Max);
         return kept.Concat(shared)
@@ -95,6 +100,7 @@ public sealed class DefinedCollection
             if (lacking.Count > 0) errors.Add($"Point '{p.Name}' has no value for {string.Join(", ", lacking)}");
             else kept.Add(p);
         }
+        // Stryker disable once Equality : the build fails at the end anyway; returning here spares errors that follow from these
         if (errors.Count > 0) return new CollectionBuild.Invalid(definition.Id, errors);
         warnings.AddRange(derive.Warnings());
 
@@ -104,18 +110,16 @@ public sealed class DefinedCollection
         var sorted = kept.OrderBy(p => dims.Select(d => orders[d.Code].Index(p.Values[d.Code])).ToArray(), Lexicographic.Instance).ToList();
 
         var levels = new List<CollectionLevel>();
-        foreach (var levelDef in definition.Levels)
-        {
-            var level = BuildLevel(definition, levelDef, sorted, orders, errors);
-            if (level != null) levels.Add(level);
-        }
+        foreach (var levelDef in definition.Levels) levels.Add(BuildLevel(definition, levelDef, sorted, orders, errors));
         if (errors.Count > 0) return new CollectionBuild.Invalid(definition.Id, errors);
 
         var values = dims.ToDictionary(d => d.Code, d => orders[d.Code].Values);
         return new CollectionBuild.Built(new DefinedCollection(definition, levels, values), warnings);
     }
 
-    private static CollectionLevel? BuildLevel(CollectionDefinition definition, LevelDef levelDef, IReadOnlyList<SourcePoint> points,
+    /// <summary>A level of the points. Its errors go to <paramref name="errors"/>, which makes the whole build invalid: the level
+    /// is then never used.</summary>
+    private static CollectionLevel BuildLevel(CollectionDefinition definition, LevelDef levelDef, IReadOnlyList<SourcePoint> points,
         IReadOnlyDictionary<string, DimensionOrder> orders, List<string> errors)
     {
         var dims = definition.Dimensions;
@@ -160,7 +164,7 @@ public sealed class DefinedCollection
             else groups[layout.Id] = Arrange(layout, members, orders);
         }
 
-        return errors.Count > 0 ? null : new CollectionLevel(levelDef, members, layouts, byKey, groups);
+        return new CollectionLevel(levelDef, members, layouts, byKey, groups);
     }
 
     private static Member MakeMember(CollectionDefinition definition, string id, IReadOnlyList<SourcePoint> points)
@@ -201,10 +205,15 @@ public sealed class DefinedCollection
             Arrangement.InOrder _ => _ => [],
             _ => throw ExhaustiveMatch.Failed(layout.Arrange),
         };
+        MemberGroup GroupOf(IGrouping<string, Member> g)
+        {
+            // Stryker disable once Linq : a group is never empty
+            var first = g.First();
+            return new MemberGroup(layout.GroupBy.Select(d => first.Values[d]).ToList(), g.OrderBy(within, Lexicographic.Instance).ToList());
+        }
         return members
             .GroupBy(m => string.Join("\n", layout.GroupBy.Select(d => m.Values[d])), StringComparer.Ordinal)
-            .Select(g => new MemberGroup(layout.GroupBy.Select(d => g.First().Values[d]).ToList(),
-                g.OrderBy(within, Lexicographic.Instance).ToList()))
+            .Select(GroupOf)
             .OrderBy(g => layout.GroupBy.Select((d, i) => orders[d].Index(g.Values[i])).ToArray(), Lexicographic.Instance)
             .ToList();
     }

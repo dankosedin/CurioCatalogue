@@ -55,7 +55,14 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
    // Stryker disable once Statement : the key is in `used`, these sources are never read again
    ```
    The mutator is Stryker's short name, mostly the first word of the one in the report (`Equality`, `Statement`, `String`).
-   Check that the next run lists the mutant as ignored.
+   Not always: `Min() to Max()` (also `Math.Min`) is `Linq`, `??=` is `Assignment`, `Null coalescing` is `NullCoalescing`.
+   Check that the next run lists the mutant as ignored: its reason appears in `run.log` with the count it ignored.
+   - `disable once` covers the next statement or member. A mutant inside a lambda of a fluent chain is not reached by a comment
+     in the chain: take the line out into a statement of its own (a local function), or wrap it in `// Stryker disable <Mutator>`
+     … `// Stryker restore <Mutator>`.
+   - Kinds met so far: a `break` whose removal only adds steps that change nothing (a take of 0); a cache (`??=`); `First()`
+     where the element always exists (checked by `CollectionChecks`); an early return the end of the method repeats; a format
+     that equals the default (`"R"`); a branch that an invariant of the data never reaches (say which).
 
 A survivor that shows a **real bug** (behaviour the player would see) goes to the author; it is not fixed on the way.
 
@@ -66,4 +73,12 @@ A mutant of an adapter that only a server test could kill is not a gap of the un
 
 - Messages of exceptions are cut in the configs (`ignore-methods`: `*Exception.ctor`).
 - Texts of the collection checks' errors cannot be cut there: `ignore-methods` with `errors.Add` also drops the mutant that
-  removes the call, i.e. the check itself (tried 03.12.2026). Disable such a `String` mutant on its line.
+  removes the call, i.e. the check itself (tried 03.12.2026). A test of such an error checks its whole text (the author of a
+  definition reads it), which kills the `String` mutants too (X2, 03.12.2026); disable one on its line only when it cannot.
+- Constants (`const`) are not mutated at all: a mutant on such a line is of something else on it.
+
+## Traps of the report
+
+- **A theory whose rows are not plain values** (`MemberData` of records, e.g. definitions) is one test case to the test runner,
+  and Stryker keeps the coverage of one row only: lines that the other rows reach show as **No coverage**. Key the rows by a
+  string and look the object up in the test (`CollectionChecksTests`): each row is then a case of its own (X2, 03.12.2026).

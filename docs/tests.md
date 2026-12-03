@@ -8,7 +8,8 @@ in `docs/test-server.md`.
 
 # Writing tests
 
-- Whether a test checks what it runs is found by mutating the code: `docs/mutation.md`.
+- Whether a test checks what it runs is found by mutating the code: `docs/mutation.md`. So a theory's rows are plain values
+  (strings, numbers); objects are looked up by such a key in the test, else Stryker misreads the coverage ("Traps of the report").
 - `CurioCatalogue.Core.Tests` tests the pure core: plain values, no mocks needed. Set and multiset logic belongs there.
 - `CurioCatalogue.Tests` tests the adapters. It references `VintagestoryAPI.dll` plus `Lib/protobuf-net.dll` and `Lib/Newtonsoft.Json.dll`
   from the game. Game data types (`TreeAttribute`, `ItemStack`, `new Block { Code = ... }`) work without the engine; the rest is

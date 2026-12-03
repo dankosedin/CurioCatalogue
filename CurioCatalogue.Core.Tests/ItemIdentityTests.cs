@@ -20,6 +20,13 @@ public class ItemIdentityTests
     }
 
     [Fact]
+    public void Item_key_reads_as_an_item()
+    {
+        // LedgerStore writes entries in this order, so items and blocks of one code must differ.
+        Assert.Equal("item:game:flaxfibers", new ItemKey(CollectibleKind.Item, "game:flaxfibers", "").ToString());
+    }
+
+    [Fact]
     public void Same_attributes_give_equal_keys()
     {
         Assert.Equal(Tapestry("ambush1"), Tapestry("ambush1"));
@@ -83,7 +90,7 @@ public class ItemIdentityTests
             Canon(new AttrInt(5)), Canon(new AttrLong(5)), Canon(new AttrFloat(5)),
             Canon(new AttrDouble(5)), Canon(new AttrString("5")),
         ];
-        Assert.Equal(all.Length, all.Distinct().Count());
+        Assert.Equal(["{\"v\":5}", "{\"v\":5L}", "{\"v\":5F}", "{\"v\":5D}", "{\"v\":\"5\"}"], all);
     }
 
     [Fact]
@@ -105,8 +112,8 @@ public class ItemIdentityTests
     [Fact]
     public void Strings_are_escaped()
     {
-        var key = Identity.KeyOf(CollectibleKind.Item, "game:x", Tree(("a\"b", new AttrString("c\\d\n"))));
-        Assert.Equal("{\"a\\\"b\":\"c\\\\d\\u000a\"}", key.Attributes);
+        var key = Identity.KeyOf(CollectibleKind.Item, "game:x", Tree(("a\"b", new AttrString("c\\d \n"))));
+        Assert.Equal("{\"a\\\"b\":\"c\\\\d \\u000a\"}", key.Attributes); // a space is not escaped
     }
 
     [Fact]
@@ -115,7 +122,7 @@ public class ItemIdentityTests
         var key = Identity.KeyOf(CollectibleKind.Item, "game:x", Tree(
             ("arr", new AttrArray([new AttrInt(1), new AttrString("two")])),
             ("bytes", new AttrBytes([0x0a, 0xff])),
-            ("flag", new AttrBool(true))));
-        Assert.Equal("{\"arr\":[1,\"two\"],\"bytes\":0x0aff,\"flag\":true}", key.Attributes);
+            ("flag", new AttrBool(true)), ("off", new AttrBool(false))));
+        Assert.Equal("{\"arr\":[1,\"two\"],\"bytes\":0x0aff,\"flag\":true,\"off\":false}", key.Attributes);
     }
 }

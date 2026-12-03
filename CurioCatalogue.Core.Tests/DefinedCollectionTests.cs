@@ -327,11 +327,21 @@ public class DefinedCollectionTests
     public void A_shape_with_a_coordinate_below_1_is_refused_with_the_members()
     {
         // R1a (G3.6): coordinates count from 1; the page makes a line for each y from 1 up, so a 0 would be dropped without a word.
-        var points = PiecePoints.Append(Piece("odd", "ambush", "3x1", 0, 1)).ToList();
+        var points = PiecePoints.Append(Piece("odd1", "ambush", "3x1", 0, 1)).Append(Piece("odd2", "ambush", "3x1", 1, 0)).ToList();
 
         var errors = Errors(DefinedCollection.Build(Tapestries(), points));
 
-        Assert.Contains(errors, e => e.Contains("count from 1") && e.Contains("odd"));
+        Assert.Contains("Level 'pieces', layout 'by-picture': x and y count from 1, not in members odd1, odd2", errors);
+    }
+
+    [Fact]
+    public void A_shape_needs_both_coordinates_of_every_member()
+    {
+        var onlyX = new SourcePoint("odd", V(("piece", "odd"), ("picture", "ambush"), ("size", "3x1")), PieceKey("odd"), "odd", V(("x", "1")));
+
+        var errors = Errors(DefinedCollection.Build(Tapestries(), PiecePoints.Append(onlyX)));
+
+        Assert.Contains("Level 'pieces', layout 'by-picture': no integer x and y in members odd", errors);
     }
 
     [Fact]
@@ -410,7 +420,7 @@ public class DefinedCollectionTests
         var pieces = Built(DefinedCollection.Build(Tapestries(), points), warnings).Levels.Single();
 
         Assert.Equal("notice", pieces.Find("notice")!.Values["picture"]);
-        Assert.Single(warnings);
+        Assert.Equal(["Point 'notice' is given twice; the first is kept"], warnings);
     }
 
     // --- Butterflies: dimensions derived by a table (the album polish plan, L4a), made-up types ---
@@ -527,6 +537,97 @@ public class DefinedCollectionTests
         var errors = Errors(DefinedCollection.Build(Seashells, points));
 
         Assert.Contains(errors, e => e.Contains("'odd'") && e.Contains("color"));
+    }
+
+    [Fact]
+    public void A_point_without_the_source_of_a_derived_dimension_has_no_value_in_it_either()
+    {
+        // The point gives a species of its own, but no type: the species is taken out too, and the family that follows from it.
+        var odd = new SourcePoint("odd", V(("species", "attacus-atlas")), new ItemKey(CollectibleKind.Item, "game:odd", ""), "odd");
+
+        var errors = Errors(DefinedCollection.Build(Butterflies, ButterflyPoints.Append(odd)));
+
+        Assert.Contains("Point 'odd' has no value for type, species, family, rarity", errors);
+    }
+
+    // --- Small made-up collections, one rule each (the mutation report of the core) ---
+
+    private static CollectionDefinition TypesAndColours(LevelDef level, params AttributeRule[] rules) =>
+        new("c", [new DimensionDef("type", []), new DimensionDef("color", [])], [level], rules, []);
+
+    private static SourcePoint Shell(string type, string colour, Dictionary<string, string>? attributes = null) =>
+        new($"{type}-{colour}", V(("type", type), ("color", colour)), ShellKey(type, colour), $"{type}-{colour}", attributes);
+
+    private static (string, string)[] Attributes(Member m) => m.Attributes.OrderBy(a => a.Key).Select(a => (a.Key, a.Value)).ToArray();
+
+    [Fact]
+    public void A_member_has_the_attributes_its_points_share()
+    {
+        var def = TypesAndColours(new LevelDef("type", ["type"], D(("color", Drop.Any)), []));
+        var points = new[] { Shell("clam", "plain", V(("a", "1"), ("b", "2"))), Shell("clam", "latte", V(("a", "1"), ("b", "3"))) };
+
+        var clam = Built(DefinedCollection.Build(def, points)).Levels.Single().Find("clam")!;
+
+        Assert.Equal([("a", "1")], Attributes(clam));
+    }
+
+    [Fact]
+    public void A_rule_sets_attributes_only_on_members_with_every_value_it_names()
+    {
+        var rule = new AttributeRule(new Dictionary<string, IReadOnlyList<string>> { ["type"] = ["clam"], ["color"] = ["plain"] }, V(("mark", "yes")));
+        var def = TypesAndColours(new LevelDef("all", ["type", "color"], D(), []), rule);
+
+        var all = Built(DefinedCollection.Build(def, [Shell("clam", "plain"), Shell("clam", "latte")])).Levels.Single();
+
+        Assert.Equal([("mark", "yes")], Attributes(all.Find("clam-plain")!));
+        Assert.Empty(Attributes(all.Find("clam-latte")!));
+    }
+
+    [Fact]
+    public void A_level_without_layouts_has_one_in_order()
+    {
+        var level = Built(DefinedCollection.Build(TypesAndColours(new LevelDef("all", ["type", "color"], D(), [])),
+            [Shell("clam", "plain")])).Levels.Single();
+
+        Assert.Equal([("order", "InOrder")], level.Layouts.Select(l => (l.Id, l.Arrange.GetType().Name)));
+    }
+
+    [Fact]
+    public void A_member_of_two_items_leaves_free_what_its_level_drops_as_any()
+    {
+        var c = Built(DefinedCollection.Build(TypesAndColours(new LevelDef("type", ["type"], D(("color", Drop.Any)), [])),
+            [Shell("clam", "plain"), Shell("clam", "latte")]));
+        var level = c.Levels.Single();
+
+        Assert.Equal(["color"], c.Free(level, level.Find("clam")!).Select(d => d.Code));
+    }
+
+    [Fact]
+    public void An_unlisted_value_ranks_below_the_first_listed_one()
+    {
+        var def = new CollectionDefinition("c", [new DimensionDef("type", []), new DimensionDef("color", ["dark"])],
+            [new LevelDef("best", ["type"], D(("color", Drop.Max)), [])], [], []);
+
+        var best = Built(DefinedCollection.Build(def, [Shell("clam", "pale"), Shell("clam", "dark")])).Levels.Single();
+
+        Assert.Equal("dark", best.Find("clam")!.Values["color"]);
+    }
+
+    [Fact]
+    public void Groups_by_several_dimensions_never_run_their_values_together()
+    {
+        // "a" + "bc" and "ab" + "c": joined with nothing between, they would be one group, two members in one cell.
+        var def = new CollectionDefinition("c",
+            [new DimensionDef("type", []), new DimensionDef("color", []), new DimensionDef("size", [])],
+            [new LevelDef("all", ["type", "color", "size"], D(),
+                [new LayoutDef("l", ["type", "color"], new Arrangement.Table("size", "size"))])],
+            [], []);
+        var points = new[] { ("a", "bc"), ("ab", "c") }
+            .Select(p => new SourcePoint($"{p.Item1}-{p.Item2}", V(("type", p.Item1), ("color", p.Item2), ("size", "s")), ShellKey(p.Item1, p.Item2), "s"));
+
+        var level = Built(DefinedCollection.Build(def, points)).Levels.Single();
+
+        Assert.Equal(2, level.Groups(level.Layouts[0]).Count);
     }
 
     [Fact]

@@ -216,7 +216,7 @@ In this order:
   another texture (a tooltip's, a scrollbar's): that one draws garbage or pieces of other windows, or, with `glDebugMode`, the
   client crashes on `GL_INVALID_VALUE` in `LoadOrUpdateCairoTexture` (its `TexSubImage2D` on the lost id). Keep every texture as a
   `LoadedTexture` (its `Dispose` forgets the id, vsapi `LoadedTexture.cs:77#Dispose`; wrap a bare id: `new LoadedTexture(api, id, w, h)`);
-  `GuiTexturesTests` refuses a delete by id. Found 11.11.2026 (L10 of the album polish plan): `AlbumPageElement`.
+  `GuiTexturesTests` refuses a delete by id. Found 11.11.2026 (L10 of the album polish plan): `AlbumPageElement`, its textures in `AlbumPageTextures`.
 - **Closed dialogs stay loaded.** `TryOpen` registers a dialog in `LoadedGuis` (vsapi `GuiDialog.cs:289#LoadedGuis`); on close the game drops it
   only when `UnregisterOnClose` is true (decompiled `GuiManager.OnGuiClosed`), default false, `GuiDialogConfirm` included. A dialog
   made per opening must set it and dispose itself on close (`HeldItemDialog`, `ConfirmDialog`); otherwise it lives until the game quits.
@@ -254,7 +254,7 @@ In this order:
 - **An SVG in its own colours: draw it into a Cairo surface, not with `LoadSvg`.** With no colour given, the game's rasterizer
   swaps red and blue for Cairo's byte order, and `LoadSvg` uploads those bytes as RGBA: yellow comes out blue (decompiled
   `SvgLoader.rasterizeSvg`, `LoadSvg`; seen in game 10.11.2026). With a colour given both are right (the file's shape, one colour).
-  `capi.Gui.DrawSvg` into an `ImageSurface`, then `generateTexture`, as vanilla's icons (vsapi `IconUtil.cs:31#DrawSvg`): `AlbumPageElement.SvgTexture`.
+  `capi.Gui.DrawSvg` into an `ImageSurface`, then `generateTexture`, as vanilla's icons (vsapi `IconUtil.cs:31#DrawSvg`): `AlbumPageTextures.SvgTexture`.
 - **A passive item slot is always 48×48** (vsapi `GuiElementPassiveItemSlot.cs:30#inventory` sets the bounds' size). **A statbar draws a
   segment line every 10** of its range (`GuiElementStatbar.cs:224#lineInterval`); `SetLineInterval` with a large value removes them.
 - **Text textures need whole pixels.** `TextTextureUtil` loads text without smoothing (`TextTextureUtil.cs:85#LoadOrUpdateCairoTexture`, `linearMag`

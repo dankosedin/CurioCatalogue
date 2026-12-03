@@ -6,6 +6,8 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using Vintagestory.Server;
 using VSPlatform;
+using Xunit.Abstractions;
+using Xunit.Sdk;
 
 namespace CurioCatalogue.TestServer;
 
@@ -37,6 +39,8 @@ public class GameServerFixture : IDisposable
     volatile Exception? crash;
     readonly List<LogLine> logLines = [];
     int startupLines; // how many of logLines the server wrote until RunGame
+    readonly HashSet<int> expectedLines = []; // indexes in logLines of the problems a test caused on purpose
+    IMessageSink? diagnostics; // set by xUnit; with it, Dispose fails on a problem in the log
 
     /// <summary>
     /// The throwaway data folder (world, config, logs); deleted after the run unless the server failed to start. A folder kept on
@@ -61,14 +65,15 @@ public class GameServerFixture : IDisposable
     /// <summary>The folder the other mods' files are copied into, a ModPaths entry of its own.</summary>
     string OtherModsPath => Path.Combine(DataPath, "Mods");
 
-    /// <summary>The game's mods and ours.</summary>
-    public GameServerFixture() : this([]) { }
+    /// <summary>The game's mods and ours. xUnit passes <paramref name="diagnostics"/>; the log is checked at the end of the run.</summary>
+    public GameServerFixture(IMessageSink diagnostics) : this([], ourRelease: null, keepData: false) => this.diagnostics = diagnostics;
 
     /// <summary>
     /// The game's mods, ours and <paramref name="otherMods"/>: their files are copied into the data folder's <c>Mods</c>, so
     /// only the files given load (not a whole folder); each must be enabled after start, with the version given.
     /// </summary>
-    protected GameServerFixture(IReadOnlyList<OtherMod> otherMods) : this(otherMods, ourRelease: null, keepData: false) { }
+    protected GameServerFixture(IReadOnlyList<OtherMod> otherMods, IMessageSink diagnostics)
+        : this(otherMods, ourRelease: null, keepData: false) => this.diagnostics = diagnostics;
 
     /// <summary>
     /// As above, but our mod comes from the release zip <paramref name="ourRelease"/> (its version checked after start) instead of
@@ -253,6 +258,42 @@ public class GameServerFixture : IDisposable
     /// </summary>
     internal IReadOnlyList<LogLine> LogSince(int mark) { lock (logLines) return [.. logLines.Skip(mark)]; }
 
+    /// <summary>
+    /// Declares the warnings and errors a test made the server log on purpose: each of <paramref name="fragments"/> must be in at
+    /// least one problem line logged after <paramref name="mark"/>, and every such line is left out of the check at the end of the
+    /// run (<see cref="CheckLog"/>). Any other line, and the same text logged outside this window, still fails the run.
+    /// </summary>
+    internal void ExpectProblems(int mark, params string[] fragments)
+    {
+        lock (logLines)
+        {
+            foreach (string fragment in fragments)
+            {
+                var found = Enumerable.Range(mark, logLines.Count - mark)
+                    .Where(i => LogProblems.IsProblem(logLines[i]) && logLines[i].Text.Contains(fragment)).ToList();
+                if (found.Count == 0) throw new InvalidOperationException($"no warning or error with '{fragment}' was logged");
+                expectedLines.UnionWith(found);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Fails the run if the server logged a warning or an error that is neither known noise nor expected by a test, whenever it
+    /// did: the loading, a test, between tests, the stop. xUnit shows only the type of an exception thrown here, so the lines
+    /// go out as a diagnostic message (xunit.runner.json); the exit code of <c>dotnet test</c> is 1, though its summary says "Passed!".
+    /// </summary>
+    void CheckLog()
+    {
+        if (diagnostics == null) return;
+        List<LogLine> problems;
+        lock (logLines) problems = LogProblems.Of(logLines.Where((_, i) => !expectedLines.Contains(i)));
+        if (problems.Count == 0) return;
+        string report = $"THE RUN FAILS: {problems.Count} unexpected warnings or errors in the server log (docs/tests.md, A clean log); "
+            + $"the whole log: {ServerLog}\n{string.Join("\n", problems)}";
+        diagnostics.OnMessage(new DiagnosticMessage(report));
+        throw new InvalidOperationException(report);
+    }
+
     static void RequirePath(string what, string actual, string expected)
     {
         if (!string.Equals(Path.GetFullPath(actual), Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase))
@@ -305,6 +346,7 @@ public class GameServerFixture : IDisposable
             throw new TimeoutException($"the test server did not stop in {StopTimeout}; its data: {DataPath}", crash); // a crash may be why
         if (crash != null) throw new InvalidOperationException($"the test server crashed, see {ServerLog}", crash);
         KeepLogs();
+        CheckLog(); // before the data goes: a failed check keeps the folder and its log
         if (!KeepData) DeleteData();
     }
 

@@ -17,6 +17,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- diagnosticMessages: without it the lines of an unclean log are not shown (GameServerFixture.CheckLog). -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- The fixture's files that use our types, or are only for the tests of our code (TestServer.Game.props leaves them out). -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)BookTestBase.cs;$(MSBuildThisFileDirectory)GoldenStacks.cs" Link="TestServer\%(Filename)%(Extension)" />

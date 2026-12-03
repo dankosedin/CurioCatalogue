@@ -1,4 +1,5 @@
 using CurioCatalogue.Adapters;
+using Vintagestory.API.Config;
 using Vintagestory.API.Common;
 
 namespace CurioCatalogue.ServerTests;
@@ -76,6 +77,7 @@ public class VanillaContentTests(GameServerFixture server) : BookTestBase(server
         var warning = Assert.Single(warnings);
         Assert.Contains("crystalizedore-", warning.Text);
         Assert.Contains("do not fit the pattern", warning.Text);
+        game.ExpectProblems(mark, "collection 'pairs'");
     }
 
     [Fact]
@@ -84,7 +86,7 @@ public class VanillaContentTests(GameServerFixture server) : BookTestBase(server
         // A key the lang lacks shows as the key itself in the window, the tooltip and the want list (Lang.Get), silently.
         // The per-collection tests check some keys; this checks every key every definition names: the collection, its levels
         // (name, progress, member), layouts, marks, and each value that occurs (name, short name) with the "any" phrase.
-        // Wildcard keys (game:tapestry-{value}) as the window matches them (MemberNames.Translated).
+        // Wildcard keys (game:tapestry-{value}) match, as in the window; not read, as a text with {0} read without arguments logs.
         var missing = game.OnMain(() => Mod.Collections.All.Values.SelectMany(c =>
                 new[] { c.Definition.NameKey }
                 .Concat(c.Definition.Levels.SelectMany(l => new[] { l.NameKey, l.ProgressKey, l.MemberKey }))
@@ -92,7 +94,7 @@ public class VanillaContentTests(GameServerFixture server) : BookTestBase(server
                 .Concat((c.Definition.Marks ?? []).Select(m => m.NameKey))
                 .Concat(c.Definition.Dimensions.SelectMany(d => c.Values[d.Code]
                     .SelectMany(v => new[] { d.ValueNameKey(v), d.ValueShortNameKey(v) }).Append(d.AnyKey)))
-                .OfType<string>().Where(key => MemberNames.Translated(key) == null).Select(key => $"{c.Id}: {key}"))
+                .OfType<string>().Where(key => !Lang.HasTranslation(key)).Select(key => $"{c.Id}: {key}"))
             .Distinct()
             // A picture of one piece is named by the piece alone: no key for its section, on purpose (album polish plan, L1).
             .Except(["tapestries: curiocatalogue:tapestries-section-1x1"]).ToList());

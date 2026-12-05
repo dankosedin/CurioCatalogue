@@ -4,15 +4,18 @@
 # Each mutated project has its stryker-config.json in the folder of the test project that tests it (scope and noise filters there).
 # The mod needs the game's DLLs (VINTAGE_STORY); the core and PageGen do not.
 #
-# Usage: tools/mutation.ps1 [-Project core|pagegen|mod] [-Since <git ref>] [-Out <folder>]
+# Usage: tools/mutation.ps1 [-Project core|pagegen|mod] [-Since <git ref>] [-Out <folder>] [-Threshold <percent>]
 #   -Since  mutates only the .cs files changed since the merge base with the ref (uncommitted and new files included).
 #   -Out    default: TestResults/mutation (git-ignored).
-# Writes <Out>/<project>/ (Stryker's reports and run.log) and <Out>/report.md. Exit code 1 if a Stryker run fails.
+#   -Threshold  also exit code 1 if a project's score is below it (100: no mutant survived or uncovered). CI's gate.
+# Writes <Out>/<project>/ (Stryker's reports and run.log) and <Out>/report.md. Exit code 1 if a Stryker run fails or a score
+# is below the threshold.
 
 param(
     [ValidateSet('core', 'pagegen', 'mod')][string[]]$Project = @('core', 'pagegen', 'mod'),
     [string]$Since,
-    [string]$Out
+    [string]$Out,
+    [ValidateRange(0, 100)][double]$Threshold = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,6 +45,7 @@ try {
 
     New-Item -ItemType Directory -Force $Out | Out-Null
     $failed = $false
+    $below = @()
     $summary = @('| Project | File | Score % | Killed | Timeout | Survived | No coverage | Ignored | Compile error |',
                  '|---|---|---:|---:|---:|---:|---:|---:|---:|')
     $details = @()
@@ -107,6 +111,10 @@ try {
             "| $label | $file | $score | $([int]$count['Killed']) | $([int]$count['Timeout']) | $([int]$count['Survived']) | $([int]$count['NoCoverage']) | $([int]$count['Ignored']) | $([int]$count['CompileError']) |"
         }
         $summary += Row "**$name**" "**all** ($seconds s)" $total
+        $detected = [int]$total['Killed'] + [int]$total['Timeout']
+        $valid = $detected + [int]$total['Survived'] + [int]$total['NoCoverage']
+        # Compared unrounded: one survivor among thousands is below 100.
+        if ($valid -gt 0 -and 100 * $detected / $valid -lt $Threshold) { $below += "$name ($($valid - $detected) of $valid mutants survived or uncovered)" }
         foreach ($r in $rows) { $summary += Row $name $r.File $r.Count }
 
         foreach ($status in 'Survived', 'NoCoverage') {
@@ -138,7 +146,8 @@ try {
     @($title, '') + $summary + $details | Set-Content -Encoding utf8 $reportPath
     $summary | Out-Host
     Write-Host "Report: $reportPath"
-    if ($failed) { exit 1 }
+    if ($below) { Write-Host "Below the threshold of $Threshold %: $($below -join '; ')" }
+    if ($failed -or $below) { exit 1 }
 }
 finally {
     Pop-Location

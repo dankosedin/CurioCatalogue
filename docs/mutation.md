@@ -27,6 +27,7 @@ mutant (X4d, 04.12.2026).
 tools/mutation.ps1                          # all three
 tools/mutation.ps1 -Project core            # one or several of core, pagegen, mod
 tools/mutation.ps1 -Since origin/main       # only the files changed since the merge base, uncommitted and new ones included
+tools/mutation.ps1 -Threshold 100             # exit code 1 if a project's score is below it
 ```
 
 - The tool is `dotnet-stryker`, pinned in `.config/dotnet-tools.json`; the script restores it.
@@ -37,6 +38,13 @@ tools/mutation.ps1 -Since origin/main       # only the files changed since the m
   (`<project>/reports/`) and `<project>/run.log`. A run rewrites `report.md` with only the projects of that run.
 - Stryker puts its mutated assembly into the test project's output for the run. If a run is interrupted, rebuild with
   `dotnet build --no-incremental` before trusting a test result.
+
+## In CI
+
+The job `mutation` of a pull request mutates the core and PageGen whole, with a threshold of 100 %: every mutant is killed or
+has a disable comment with its reason. Whole, not `-Since`: a pull request that only weakens a test changes no source file, and
+`-Since` would mutate nothing. The mod is not in CI: run `tools/mutation.ps1 -Project mod` when its `Adapters/` or config, or
+their tests, change.
 
 ## Reading `report.md`
 

@@ -31,6 +31,10 @@ The repository: github.com/dankosedin/CurioCatalogue. Its rulesets enforce the r
     deletes the temp world; a start that failed or a crash keeps the whole data folder, whose `Logs` are uploaded too.
   - **How long:** locally the four projects take about 1.5 minutes (server tests 70 s, compatibility tests 7 s, measured 03.11.2026; the server starts in about 10 s); on GitHub (ubuntu, game cached) the Test step took 78 s
     and the whole job about 2 minutes (first run, 02.11.2026); the Test step prints each project's duration.
+- **Mutation** (job `mutation`, pull requests only, no game): `tools/mutation.ps1 -Project core,pagegen -Threshold 100`, red when
+  a mutant survives or no test covers it; the report is on the run's summary page, the full reports in the artifact
+  `mutation-reports` of a red run. What to do with a survivor: `docs/mutation.md`. The mod's adapters need the game and stay a
+  manual run.
 - **Release:** `release` only moves forward to a commit of `main` (`git push origin main:release`, by the author). CI then builds,
   tests, makes the zip (CakeBuild), tags `vX.Y.Z` from `modinfo.json` (fails if the tag exists) and creates a GitHub Release
   with the zip and `moddb.html` (the page for that tag, made by `ModDbPage` in the job); the release notes are that version's section of `CHANGELOG.md`. The author uploads the same zip and notes to the

@@ -581,7 +581,24 @@ public class InvoicePosterTests
         Assert.Equal((TapestryKey("a"), 1), (keys.KeyOf(filled).ToString(), filled.StackSize));
     }
 
-    /// <summary>One member "pair", filled by the tapestry "x" or "y": a level that drops the piece as "any", as seashells by type.</summary>
+    [Fact]
+    public void Album_remembers_the_stack_the_item_was_taken_from()
+    {
+        // One key (the config ignores durability) in two stacks: the smaller is taken first (Transfer), not the first one.
+        var first = Tapestry("a", 3);
+        first.Attributes.SetInt("durability", 5);
+        var smaller = Tapestry("a");
+        smaller.Attributes.SetInt("durability", 7);
+        game.Place(pos, new TestChest(game.Api, first, smaller));
+        var albumSlot = HoldAlbum(InvoiceSlot, "a");
+
+        Assert.IsType<CollectResult.Collected>(Collect(albumSlot));
+
+        var filled = Assert.IsType<ItemStack>(store.ReadAlbum(albumSlot.Itemstack!).Collected["a"].Stack);
+        Assert.Equal(7, filled.Attributes.GetInt("durability"));
+    }
+
+    /// <summary>One member "pair",filled by the tapestry "x" or "y": a level that drops the piece as "any", as seashells by type.</summary>
     private DefinedCollection Pair()
     {
         var definition = new CollectionDefinition("tapestries",

@@ -2,6 +2,12 @@
 
 What changed in each version of Curio Catalogue. A version's section is its release notes on GitHub and on the ModDB page.
 
+## 0.3.0 (unreleased)
+
+### Changed and fixed
+
+- **An album remembers the very item it took:** where a container held two stacks of one item that differ in something the mod ignores (durability, temperature), the album could keep a copy of the one left behind.
+
 ## 0.2.0 (2026-11-19)
 
 Four collections instead of one, and an album that shows its whole collection, as a stamp album does. Albums of 0.1 are

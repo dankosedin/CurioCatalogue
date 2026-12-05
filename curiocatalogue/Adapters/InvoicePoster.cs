@@ -235,11 +235,13 @@ public sealed class InvoicePoster
             return new CollectResult.Refused(CollectRefusal.NoRoom, SlotsShort(lines, sources, container, playerSlots, handSlot, merge));
 
         // Only what really moved is collected: an item left in the container is still missing. The album keeps a copy of one item
-        // as the stack that filled the member (a member of several items shows the one put in, A2).
+        // as the stack that filled the member (a member of several items shows the one put in, A2). Copied before the moves, from
+        // the slot the plan takes it from (the smallest stack of the item, not the first one).
+        var from = plan.Moves.ToDictionary(m => sources.Single(s => s.Index == m.Source).Key, m => container.Slots[m.Source].Itemstack!.Clone());
         var moved = Carry(player, plan.Moves, container, playerSlots);
         var taken = FullyMoved(plan.Taken, moved, sources);
         var after = album.Collect(taken.Select(t =>
-            (wanted[t.Line].Member.Id, new FilledBy(t.Entry.Key, store.ToEntry((ItemStack)t.Entry.Sample).Sample))));
+            (wanted[t.Line].Member.Id, new FilledBy(t.Entry.Key, store.ToEntry(from[t.Entry.Key]).Sample))));
         store.WriteAlbum(albumSlot.Itemstack!, after);
         albumSlot.MarkDirty();
         return new CollectResult.Collected(moved.Sum(m => m.Amount), plan.Left.Count + plan.Taken.Count - taken.Count, after.Missing(level).Count);

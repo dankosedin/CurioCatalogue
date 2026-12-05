@@ -138,6 +138,10 @@ DLLs; never start the game.
 Read-only roles use the `Plan` agent type; the worktree roles bring their tests as diffs, and the main session moves the ones
 the author accepts into the repo.
 
+**The mutation report** (X5 of `docs/plans/2026-12-03-mutation.md`). The roles that mutate by hand (Teammate, QA) get
+`report.md` of the branch as an input (`tools/mutation.ps1`, `docs/mutation.md`) and spend their rights on what it cannot
+reach: the server tests and the GUI.
+
 **A change that is mostly tests** (learned in T18 of the server tests plan, 03.11.2026). The scope in the shared block names the defects
 that matter in test code: a test that passes for the wrong reason (a wait or an assertion that something else satisfies), flakiness
 (timing, test order, state shared through one server), leaks, and CI. The worktree roles check every suspicious wait and assertion by a

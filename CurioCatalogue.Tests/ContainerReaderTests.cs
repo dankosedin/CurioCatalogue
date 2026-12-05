@@ -1,5 +1,6 @@
 using NSubstitute;
 using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 using CurioCatalogue.Adapters;
 
@@ -37,9 +38,21 @@ public class ContainerReaderTests
     [Fact]
     public void Chest_gives_its_non_empty_slots()
     {
-        var chest = new TestChest(new ItemStack(ingot, 3), null, new ItemStack(ingot, 5));
+        // A stack of 0 is empty too: a slot is emptied by hand after its StackSize is lowered (vsapi ItemSlot.cs:196#TakeOut),
+        // and code that forgets it (another mod's) leaves one behind.
+        var chest = new TestChest(new ItemStack(ingot, 3), null, new ItemStack(ingot, 0), new ItemStack(ingot, 5));
         Assert.Equal(ContainerKind.Supported, reader.Classify(chest));
         Assert.Equal([3, 5], reader.Read(chest)!.Select(s => s.StackSize));
+    }
+
+    [Fact]
+    public void What_the_player_aims_at_is_classified_and_nothing_aimed_at_is_none()
+    {
+        var pos = new BlockPos(1, 2, 3);
+        game.Place(pos, new TestChest(new ItemStack(ingot, 3)));
+
+        Assert.Equal(ContainerKind.Supported, reader.Classify(game.World, new BlockSelection { Position = pos }));
+        Assert.Equal(ContainerKind.None, reader.Classify(game.World, null));
     }
 
     [Fact]
@@ -113,6 +126,39 @@ public class ContainerReaderTests
     {
         // E.g. a pile of ingots: Shift + right-click must still add to the pile.
         Assert.Equal(ContainerKind.None, reader.Classify(GroundWith(new ItemStack(ingot, 10))));
+    }
+
+    [Fact]
+    public void Bags_on_the_ground_open_by_their_slot_and_save_into_it()
+    {
+        // Assumption: a bag's slots come from GetOrCreateSlots with the index of the slot the bag lies in, made in the inventory
+        // passed to it (vsapi BagInventory.cs:163-173#ReloadBagInventory: bagIndex is the slot's; vsessentialsmod
+        // CollectibleBehaviorHeldBag.cs:125#GetOrCreateSlots); a changed slot is written back with Store (vsapi BagInventory.cs:128#SaveSlotIntoBag).
+        var first = new ItemStack(backpack);
+        var second = new ItemStack(backpack);
+        var ground = GroundWith(first, new ItemStack(ingot, 4), second);
+        ground.Pos = new BlockPos(1, 2, 3);
+        ground.Inventory.LateInitialize("groundstorage-test", game.Api); // in game Initialize(api) does it
+        bag.GetOrCreateSlots(Arg.Any<ItemStack>(), Arg.Any<InventoryBase>(), Arg.Any<int>(), game.World).Returns(call =>
+            [new ItemSlotBagContent(call.Arg<InventoryBase>(), call.ArgAt<int>(2), 0, EnumItemStorageFlags.General) { Itemstack = new ItemStack(ingot, 2) }]);
+        var modified = new List<int>();
+        // A changed slot reports to its inventory, which tells the block entity to save and send it (vsapi ItemSlot.cs:472#MarkDirty,
+        // InventoryBase.cs:482#DidModifyItemSlot).
+        ground.Inventory.SlotModified += modified.Add;
+
+        var opened = reader.Open(ground)!;
+
+        Assert.Equal([0, 2], opened.Slots.Select(s => ((ItemSlotBagContent)s).BagIndex));
+        // The bags' slots in an inventory of their own, named after the place (seen in the game's audit log of a shift-click,
+        // vsapi InventoryBase.cs:450#ActivateSlot). Its class name was doubled until X4c of the mutation plan.
+        Assert.All(opened.Slots, s => Assert.Equal("curiocataloguebag-1, 2, 3", s.Inventory.InventoryID));
+
+        var slot = opened.Slots[1];
+        slot.TakeOut(1);
+        opened.Save(slot);
+
+        bag.Received().Store(second, (ItemSlotBagContent)slot);
+        Assert.Equal([2], modified);
     }
 
     [Fact]

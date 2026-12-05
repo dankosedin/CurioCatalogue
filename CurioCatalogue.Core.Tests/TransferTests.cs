@@ -117,6 +117,14 @@ public class TransferTests
     }
 
     [Fact]
+    public void A_slot_filled_from_one_source_has_that_much_less_room_for_the_next()
+    {
+        // 40 from slot 0 into the empty slot 1; slot 1 then has room for 24 of slot 1's 40, the rest goes to slot 2.
+        var moves = Moves(Plan([Line("a", 80)], [S(0, "a", 40), S(1, "a", 40)], [Empty(1), Empty(2)]));
+        Assert.Equal([new Move(0, 1, 40), new Move(1, 1, 24), new Move(1, 2, 16)], moves);
+    }
+
+    [Fact]
     public void Empty_invoice_plans_nothing()
     {
         Assert.Empty(Moves(Plan([], [S(0, "a", 1)], [Empty(1)])));
@@ -159,6 +167,14 @@ public class TransferTests
     }
 
     [Fact]
+    public void What_fits_takes_from_partial_stacks_first_then_in_slot_order()
+    {
+        var plan = WhatFits([Line("a", 10)], [S(0, "a", 64), S(1, "a", 5), S(2, "a", 64)], [Empty(9)]);
+
+        Assert.Equal([new Move(1, 9, 5), new Move(0, 9, 5)], plan.Moves);
+    }
+
+    [Fact]
     public void What_fits_neither_takes_nor_leaves_a_line_the_container_does_not_have()
     {
         var plan = WhatFits([Line("a", 1), Line("b", 1)], [S(0, "b", 1)], [Empty(1), Empty(2)]);
@@ -186,9 +202,11 @@ public class TransferTests
     [Fact]
     public void What_fits_prefers_the_options_order_when_several_fit()
     {
-        var plan = WhatFits([[Line("a", 1), Line("b", 1)]], [S(0, "b", 1), S(1, "a", 1)], [Empty(4)]);
+        // Room for both: the line still takes one option only.
+        var plan = WhatFits([[Line("a", 1), Line("b", 1)]], [S(0, "b", 1), S(1, "a", 1)], [Empty(4), Empty(5)]);
 
         Assert.Equal([K("a")], plan.Taken.Select(t => t.Entry.Key));
+        Assert.Equal([new Move(1, 4, 1)], plan.Moves);
     }
 
     [Fact]

@@ -99,10 +99,10 @@ public sealed class LedgerStore
     {
         if (stack.Attributes.GetTreeAttribute(RootKey) is not TreeAttribute tree) return 0;
         var buffer = fingerprintBuffer ??= new MemoryStream();
+        // Stryker disable once Assignment : a cache; a new writer over the same buffer writes the same bytes
         var writer = fingerprintWriter ??= new BinaryWriter(buffer);
         buffer.SetLength(0);
-        tree.ToBytes(writer);
-        writer.Flush();
+        tree.ToBytes(writer); // a BinaryWriter keeps no buffer of its own: the bytes are in the stream already
         unchecked
         {
             int hash = (int)2166136261;
@@ -145,6 +145,7 @@ public sealed class LedgerStore
     {
         var root = NewRoot(ledger);
         // Sorted so that the same ledger always gives the same bytes.
+        // Stryker disable once Linq : any fixed order gives the same bytes for the same ledger, and reading does not depend on it
         WriteEntries(root, ledger.Entries.Values.OrderBy(e => e.Key.ToString(), System.StringComparer.Ordinal));
         book.Attributes[RootKey] = root;
     }
@@ -160,12 +161,13 @@ public sealed class LedgerStore
         int sheets = root?.GetAsInt("sheets") ?? 0;
         string name = root?.GetString("name", "") ?? "";
         string id = albumTree?.GetString("id", "") ?? "";
+        // Stryker disable once Equality,Conditional : no collection has the empty id (only a definition file named ".json" would)
         var collection = id.Length > 0 ? Known(id) : null;
 
         if (root == null || root.GetAsInt("v", 1) < 2)
         {
             // Format 1: the snapshot, re-keyed like the entries (so the two agree), and the missing entries.
-            var missing = root == null ? [] : ReadEntries(root).Select(e => e.Key).ToList();
+            var missing = ReadEntries(root).Select(e => e.Key).ToList();
             return Album.FromFormat1(id, sheets, name, albumTree == null ? [] : ReadSnapshot(albumTree), missing, collection);
         }
 
@@ -274,7 +276,7 @@ public sealed class LedgerStore
     private static IEnumerable<ITreeAttribute> Lines(ITreeAttribute? tree, string key) =>
         tree?[key] is TreeArrayAttribute { value: { } array } ? array : [];
 
-    private IEnumerable<Entry> ReadEntries(ITreeAttribute root)
+    private IEnumerable<Entry> ReadEntries(ITreeAttribute? root)
     {
         foreach (var line in Lines(root, "entries"))
         {

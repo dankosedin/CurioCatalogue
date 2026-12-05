@@ -51,8 +51,10 @@ public static class AttrCanonical
             case AttrString s: WriteString(sb, s.Value); break;
             case AttrInt i: sb.Append(i.Value.ToString(inv)); break;
             case AttrLong l: sb.Append(l.Value.ToString(inv)).Append('L'); break;
+            // Stryker disable String : since .NET Core 3.0 the default format is "R" too (the shortest text that reads back the same)
             case AttrFloat f: sb.Append(f.Value.ToString("R", inv)).Append('F'); break;
             case AttrDouble d: sb.Append(d.Value.ToString("R", inv)).Append('D'); break;
+            // Stryker restore String
             case AttrBool b: sb.Append(b.Value ? "true" : "false"); break;
             case AttrBytes bytes: sb.Append("0x").Append(Convert.ToHexStringLower(bytes.Value)); break;
             case AttrArray array:

@@ -57,6 +57,7 @@ public sealed class CollectionRegistry
 
     /// <summary>The id of the collection whose album <paramref name="recipe"/> makes (the definition's <c>albumRecipe</c>), switched
     /// off or not; null for any other recipe. Needs no collection built, only the definitions.</summary>
+    // Stryker disable once Assignment : a cache; made again from the same chosen definitions it is the same map, its problems logged once (ProblemLog)
     public string? AlbumOf(AssetLocation? recipe) =>
         recipe != null && (albumRecipes ??= AlbumRecipeMap(Chosen, problems)).TryGetValue(recipe, out var id) ? id : null;
 

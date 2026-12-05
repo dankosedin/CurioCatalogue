@@ -1,0 +1,7 @@
+{
+  "stryker-config": {
+    "project": "CurioCatalogue.PageGen.csproj",
+    "reporters": ["json", "html", "progress"],
+    "ignore-methods": ["*Exception.ctor"]
+  }
+}

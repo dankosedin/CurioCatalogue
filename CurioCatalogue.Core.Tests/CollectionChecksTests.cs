@@ -9,24 +9,32 @@ namespace CurioCatalogue.Core.Tests;
 /// </summary>
 public class CollectionChecksTests
 {
-    public static TheoryData<string, CollectionDefinition> BadDefinitions => new()
+    // Keyed by the text the errors must contain. The theory takes only the key: a row of plain strings is a test case of its
+    // own, so Stryker sees which lines each row covers (rows of definitions made one test case, its coverage of one row).
+    private static readonly Dictionary<string, CollectionDefinition> BadDefinitions = new()
     {
         { "unknown dimension 'colour'", Seashells with { Levels = [new LevelDef("x", ["type"], D(("colour", Drop.Any)), [])] } },
         { "neither keeps nor drops 'color'", Seashells with { Levels = [new LevelDef("x", ["type"], D(), [])] } },
-        { "keeps no dimension", Seashells with { Levels = [new LevelDef("x", [], D(("type", Drop.Any), ("color", Drop.Any)), [])] } },
+        { "Level 'x' keeps no dimension", Seashells with { Levels = [new LevelDef("x", [], D(("type", Drop.Any), ("color", Drop.Any)), [])] } },
         { "both keeps and drops 'type'", Seashells with { Levels = [new LevelDef("x", ["type", "color"], D(("type", Drop.Max)), [])] } },
         { "No levels", Seashells with { Levels = [] } },
+        { "No dimensions", Seashells with { Dimensions = [] } },
+        { "Dimension 'type' is defined twice", Seashells with { Dimensions = [.. Seashells.Dimensions, Seashells.Dimensions[0]] } },
+        { "Level 'type' is defined twice", Seashells with { Levels = [.. Seashells.Levels, Seashells.Levels[0]] } },
+        { "Level 'x': layout 'l' is defined twice", Seashells with
+            { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", [], new Arrangement.InOrder()), new LayoutDef("l", [], new Arrangement.InOrder())])] } },
         { "unknown dimension 'shape'", Seashells with
             { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", ["shape"], new Arrangement.InOrder())])] } },
-        { "'color' is not one value", Seashells with
+        // Five members at most, in the level's order.
+        { "Level 'x', layout 'l': 'color' is not one value in members scallop, sundial, turritella, clam, conch", Seashells with
             { Levels = [new LevelDef("x", ["type"], D(("color", Drop.Any)), [new LayoutDef("l", [], new Arrangement.Table("type", "color"))])] } },
-        { "no integer x and y", Seashells with
+        { "no integer x and y in members scallop-latte, scallop-plain, scallop-seafoam, scallop-darkpurple, scallop-cinnamon", Seashells with
             { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", [], new Arrangement.Shape())])] } },
         // R1a (G3.5): the table must tell the members of a group apart, else two share a cell and one is unseen.
-        { "fall into one cell of the table 'type' x 'type'", Seashells with
+        { "members scallop-latte, scallop-plain, scallop-seafoam, scallop-darkpurple, scallop-cinnamon fall into one cell of the table 'type' x 'type'", Seashells with
             { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", [], new Arrangement.Table("type", "type"))])] } },
         { "lists 'plain' twice", Seashells with { Dimensions = [new DimensionDef("type", ShellTypes), new DimensionDef("color", ["plain", "plain"])] } },
-        { "unknown dimension 'colour'", Seashells with
+        { "A rule names an unknown dimension 'colour'", Seashells with
             { Rules = [new AttributeRule(new Dictionary<string, IReadOnlyList<string>> { ["colour"] = ["plain"] }, V())] } },
         // K7 (T3): max with no list of values would follow the source's order, for variants the world's item ids.
         { "drops 'color' as max, but the dimension lists no values", Seashells with
@@ -46,7 +54,7 @@ public class CollectionChecksTests
             { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = "family" }, Butterflies.Dimensions[2]] } },
         { "derives from 'species', which does not come before it", Butterflies with
             { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = "species" }] } },
-        { "derives from 'type' but has no map", Butterflies with
+        { "Dimension 'species' derives from 'type' but has no map", Butterflies with
             { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { Map = null }] } },
         { "has a map but derives from no dimension", Butterflies with
             { Dimensions = [Butterflies.Dimensions[0], ButterflySpecies with { From = null }] } },
@@ -55,12 +63,26 @@ public class CollectionChecksTests
             { Levels = [new LevelDef("x", ["family"], D(("type", Drop.Any), ("rarity", Drop.Any)), [])] } },
     };
 
+    public static TheoryData<string> Whys => new(BadDefinitions.Keys);
+
     [Theory]
-    [MemberData(nameof(BadDefinitions))]
-    public void A_bad_definition_is_invalid_and_says_why(string why, CollectionDefinition definition)
+    [MemberData(nameof(Whys))]
+    public void A_bad_definition_is_invalid_and_says_why(string why)
     {
-        var errors = Errors(DefinedCollection.Build(definition, ShellPoints));
+        var errors = Errors(DefinedCollection.Build(BadDefinitions[why], ShellPoints));
 
         Assert.Contains(errors, e => e.Contains(why));
+    }
+
+    [Fact]
+    public void Members_sharing_a_cell_are_told_once_not_in_every_group()
+    {
+        // Grouped by type, every group of colours falls into one cell of type x type.
+        var definition = Seashells with
+            { Levels = [new LevelDef("x", ["type", "color"], D(), [new LayoutDef("l", ["type"], new Arrangement.Table("type", "type"))])] };
+
+        var errors = Errors(DefinedCollection.Build(definition, ShellPoints));
+
+        Assert.Single(errors, e => e.Contains("fall into one cell"));
     }
 }

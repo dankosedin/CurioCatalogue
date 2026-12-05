@@ -193,6 +193,7 @@ public sealed record Album(
     public static Album FromFormat1(string collectionId, int sheets, string name, IReadOnlyList<FilledBy>? snapshot,
         IEnumerable<ItemKey> missing, DefinedCollection? collection)
     {
+        // Stryker disable once Linq : a built collection has a level (CollectionChecks)
         var first = collection?.Levels.FirstOrDefault();
         var members = snapshot ?? first?.Members.Select(m => new FilledBy(m.Fillers[0], m.Stacks[0])).ToList() ?? [];
         var stillMissing = missing.ToHashSet();

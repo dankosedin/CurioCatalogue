@@ -131,11 +131,9 @@ public sealed class InvoicePoster
         bool invoiceSlotFrees = fate is InvoiceFate.SheetReturned or InvoiceFate.Consumed;
 
         var targets = Targets(playerSlots, invoiceSlot, invoiceSlotFrees, merge);
-        int Capacity(int target, SourceSlot source) =>
-            CapacityOf(playerSlots[target], container.Slots[source.Index].Itemstack!, slot => slot == invoiceSlot && invoiceSlotFrees);
         int MaxStack(ItemKey key) => Math.Max(1, samples[key].Collectible.MaxStackSize);
 
-        var plan = Transfer.Plan(invoice.Entries, sources, targets, Capacity, MaxStack);
+        var plan = Transfer.Plan(invoice.Entries, sources, targets, Capacity(playerSlots, container), MaxStack);
         IReadOnlyList<Move> moves;
         switch (plan)
         {
@@ -189,7 +187,7 @@ public sealed class InvoicePoster
 
         var plan = PlanWhatFits(lines, sources, container, playerSlots, invoiceSlot, merge);
         if (plan.Taken.Count == 0)
-            return new PostInvoiceResult.Refused(PostRefusal.NoRoom, SlotsShort: SlotsShort(lines, sources, samples, container, playerSlots, invoiceSlot, merge));
+            return new PostInvoiceResult.Refused(PostRefusal.NoRoom, SlotsShort: SlotsShort(lines, sources, container, playerSlots, invoiceSlot, merge));
 
         // A want list takes as much as fits anyway: what the game did not move just stays on the list.
         var moved = Carry(player, plan.Moves, container, playerSlots);
@@ -234,14 +232,16 @@ public sealed class InvoicePoster
 
         var plan = PlanWhatFits(lines, sources, container, playerSlots, handSlot, merge);
         if (plan.Taken.Count == 0)
-            return new CollectResult.Refused(CollectRefusal.NoRoom, SlotsShort(lines, sources, samples, container, playerSlots, handSlot, merge));
+            return new CollectResult.Refused(CollectRefusal.NoRoom, SlotsShort(lines, sources, container, playerSlots, handSlot, merge));
 
         // Only what really moved is collected: an item left in the container is still missing. The album keeps a copy of one item
-        // as the stack that filled the member (a member of several items shows the one put in, A2).
+        // as the stack that filled the member (a member of several items shows the one put in, A2). Copied before the moves, from
+        // the slot the plan takes it from (the smallest stack of the item, not the first one).
+        var from = plan.Moves.ToDictionary(m => sources.Single(s => s.Index == m.Source).Key, m => container.Slots[m.Source].Itemstack!.Clone());
         var moved = Carry(player, plan.Moves, container, playerSlots);
         var taken = FullyMoved(plan.Taken, moved, sources);
         var after = album.Collect(taken.Select(t =>
-            (wanted[t.Line].Member.Id, new FilledBy(t.Entry.Key, store.ToEntry((ItemStack)t.Entry.Sample).Sample))));
+            (wanted[t.Line].Member.Id, new FilledBy(t.Entry.Key, store.ToEntry(from[t.Entry.Key]).Sample))));
         store.WriteAlbum(albumSlot.Itemstack!, after);
         albumSlot.MarkDirty();
         return new CollectResult.Collected(moved.Sum(m => m.Amount), plan.Left.Count + plan.Taken.Count - taken.Count, after.Missing(level).Count);
@@ -302,17 +302,18 @@ public sealed class InvoicePoster
     /// <summary>As much of the list as fits, each line by the first of its options that fits; no player slot is freed.</summary>
     private PartialPlan PlanWhatFits(IEnumerable<IReadOnlyList<Entry>> lines, List<SourceSlot> sources, ContainerSlots container,
         IReadOnlyList<ItemSlot> playerSlots, ItemSlot? last, MergeClasses merge) =>
-        Transfer.PlanWhatFits(lines, sources, Targets(playerSlots, last, lastFrees: false, merge),
-            (target, source) => CapacityOf(playerSlots[target], container.Slots[source.Index].Itemstack!, _ => false));
+        Transfer.PlanWhatFits(lines, sources, Targets(playerSlots, last, lastFrees: false, merge), Capacity(playerSlots, container));
 
-    /// <summary>How many more free slots would take the whole list (each line by its first option): for the message when nothing fits.</summary>
-    private int SlotsShort(IEnumerable<IReadOnlyList<Entry>> options, List<SourceSlot> sources, Dictionary<ItemKey, ItemStack> samples,
+    /// <summary>
+    /// How many more free slots would take the whole list (each line by its first option): for the message when nothing fits.
+    /// A line takes one item, so each item left over needs a slot of its own, whatever its stack size.
+    /// </summary>
+    private int SlotsShort(IEnumerable<IReadOnlyList<Entry>> options, List<SourceSlot> sources,
         ContainerSlots container, IReadOnlyList<ItemSlot> playerSlots, ItemSlot? last, MergeClasses merge) =>
         Transfer.Plan(options.Select(o => o[0]).DistinctBy(e => e.Key), sources, Targets(playerSlots, last, lastFrees: false, merge),
-            (target, source) => CapacityOf(playerSlots[target], container.Slots[source.Index].Itemstack!, _ => false),
-            key => Math.Max(1, samples[key].Collectible.MaxStackSize)) is TransferPlan.NoRoom noRoom ? noRoom.SlotsShort : 1;
+            Capacity(playerSlots, container), _ => 1) is TransferPlan.NoRoom noRoom ? noRoom.SlotsShort : 1;
 
-    /// <summary>Carries out the planned moves; returns what really moved, move by move (a move that moved nothing is left out).</summary>
+    /// <summary>Carries out the planned moves; returns what really moved, move by move (a move that moved nothing, with 0).</summary>
     private List<Move> Carry(IPlayer player, IReadOnlyList<Move> moves, ContainerSlots container, IReadOnlyList<ItemSlot> playerSlots)
     {
         var moved = new List<Move>();
@@ -320,13 +321,16 @@ public sealed class InvoicePoster
         {
             var from = container.Slots[move.Source];
             var to = playerSlots[move.Target];
-            string name = from.Itemstack?.Collectible?.Code?.ToString() ?? "an item"; // the code: names need Lang, absent in tests
+            // A planned source holds its item until moved (Sources). The code: names need Lang, absent in tests.
+            string name = from.Itemstack!.Collectible.Code.ToString();
+            // Stryker disable once Initializer : for the game's and other mods' hooks (per-player slots, an item's merge); vanilla
+            // chests and bags do not read it, and the unit tests have no player (IPlayer cannot be made outside the game)
             var op = new ItemStackMoveOperation(world, EnumMouseButton.Left, 0, EnumMergePriority.DirectMerge, move.Amount)
             {
                 ActingPlayer = player,
             };
             int amount = from.TryPutInto(to, ref op);
-            if (amount > 0) moved.Add(move with { Amount = amount });
+            moved.Add(move with { Amount = amount });
             if (amount != move.Amount)
             {
                 // The plan follows the game's own checks, so this should not happen; the caller decides what to do.
@@ -343,19 +347,23 @@ public sealed class InvoicePoster
     private static List<TakenLine> FullyMoved(IEnumerable<TakenLine> planned, IEnumerable<Move> moved, List<SourceSlot> sources)
     {
         var keyOf = sources.ToDictionary(s => s.Index, s => s.Key);
-        var amounts = moved.GroupBy(m => keyOf[m.Source]).ToDictionary(g => g.Key, g => g.Sum(m => m.Amount));
+        var amounts = moved.GroupBy(m => keyOf[m.Source]).ToDictionary(g => g.Key, Moved);
         return planned.Where(t => amounts.GetValueOrDefault(t.Entry.Key) >= t.Entry.Count).ToList();
+
+        // Stryker disable once Linq : a line takes one item (Options), so an item has one move and the sum is that move
+        static int Moved(IGrouping<ItemKey, Move> moves) => moves.Sum(m => m.Amount);
     }
 
     /// <summary>Copies of every slot the moves touch, and of <paramref name="extra"/>, to put back with <see cref="Restore"/>.</summary>
     private static List<(ItemSlot Slot, ItemStack? Stack, bool InContainer)> Snapshot(IReadOnlyList<Move> moves, ContainerSlots container,
         IReadOnlyList<ItemSlot> playerSlots, ItemSlot extra)
     {
-        var slots = moves.Select(m => (container.Slots[m.Source], true))
-            .Concat(moves.Select(m => (playerSlots[m.Target], false)))
-            .Append((extra, false))
-            .DistinctBy(s => s.Item1);
-        return slots.Select(s => (s.Item1, s.Item1.Itemstack?.Clone(), s.Item2)).ToList();
+        // Stryker disable once Linq : the extra slot is a player slot as the targets are, and the order of putting back does not matter
+        var playerSide = moves.Select(m => playerSlots[m.Target]).Append(extra);
+        var slots = moves.Select(m => (Slot: container.Slots[m.Source], InContainer: true))
+            .Concat(playerSide.Select(slot => (Slot: slot, InContainer: false)))
+            .DistinctBy(s => s.Slot);
+        return slots.Select(s => (s.Slot, s.Slot.Itemstack?.Clone(), s.InContainer)).ToList();
     }
 
     /// <summary>
@@ -376,19 +384,18 @@ public sealed class InvoicePoster
         new(world.GetItem(ParchmentCode) ?? throw new InvalidOperationException($"No item {ParchmentCode}"));
 
     /// <summary>
-    /// How many of the source's item the player slot can hold, following the game's own rules: CanHold (storage
-    /// flags of bags), the slot's own stack limit, and for an occupied slot whether the game would merge at all
-    /// (vsapi ItemSlot.cs:137#CanHold, ItemSlot.cs:110#CanTakeFrom; <see cref="MergeClasses.Merges"/>).
+    /// How many of the source's item a player slot can hold, following the game's own rules: CanHold (storage flags of bags)
+    /// and the slot's own stack limit (vsapi ItemSlot.cs:137#CanHold). Whether the game would merge it with what the slot
+    /// holds is the targets' merge class (<see cref="Targets"/>): <see cref="Transfer"/> asks only of a slot it sees empty
+    /// or holding the same item of the same class.
     /// </summary>
-    private static int CapacityOf(ItemSlot slot, ItemStack source, System.Func<ItemSlot, bool> treatAsEmpty)
-    {
-        var probe = new DummySlot(source);
-        if (!slot.CanHold(probe)) return 0;
-
-        int stackLimit = Math.Min(source.Collectible.MaxStackSize, slot.MaxSlotStackSize);
-        if (slot.Itemstack == null || treatAsEmpty(slot)) return stackLimit;
-        return MergeClasses.Merges(slot.Itemstack, source) ? stackLimit : 0;
-    }
+    private static System.Func<int, SourceSlot, int> Capacity(IReadOnlyList<ItemSlot> playerSlots, ContainerSlots container) =>
+        (target, source) =>
+        {
+            var slot = playerSlots[target];
+            var stack = container.Slots[source.Index].Itemstack!;
+            return slot.CanHold(new DummySlot(stack)) ? Math.Min(stack.Collectible.MaxStackSize, slot.MaxSlotStackSize) : 0;
+        };
 
     /// <summary>
     /// Numbers stacks by what the game would merge (<see cref="SourceSlot.Stack"/>): our keys ignore attributes the
@@ -413,7 +420,7 @@ public sealed class InvoicePoster
         /// a single item, so that a full stack still answers (vsapi Collectible.cs:2538#GetMergableQuantity). An item that
         /// does not stack (MaxStackSize 1) merges with nothing, which is right too.
         /// </summary>
-        public static bool Merges(ItemStack sink, ItemStack source)
+        private static bool Merges(ItemStack sink, ItemStack source)
         {
             var one = sink.Clone();
             one.StackSize = 1;

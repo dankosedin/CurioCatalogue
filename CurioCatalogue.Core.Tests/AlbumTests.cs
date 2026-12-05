@@ -294,6 +294,10 @@ public class AlbumTests
 
         var stranger = album with { Collected = Album.NoneCollected.Add("wolf1", By("wolf1")) };
         Assert.Same(stranger, stranger.Place(Seashells));
+
+        // An album at a level the collection has stays there, though the first level takes as much.
+        var mine = new Album("seashells", "all", Album.NoneCollected.Add("scallop-latte", shell), [], 3);
+        Assert.Same(mine, mine.Place(Seashells));
     }
 
     [Fact]
@@ -353,6 +357,9 @@ public class AlbumTests
         // Albums of the development builds before 0.1.0 kept the snapshot as key strings, read as none (0.1 did the same).
         var album = Album.FromFormat1("tapestries", 1, "", null, [K("ambush2")], Tapestries());
         Assert.Equal(["ambush1", "ambush3", "notice"], album.Collected.Keys);
+
+        // Nor a collection to count from: nothing collected.
+        Assert.True(Album.FromFormat1("tapestries", 1, "", null, [K("ambush2")], null).IsEmpty);
     }
 
     [Fact]

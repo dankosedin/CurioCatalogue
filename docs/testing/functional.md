@@ -184,3 +184,5 @@ which build, who ran it, and each `❌` with its reason.
   whose `sizes` is of another shape, a null in the config's lists) is logged once and skipped; the other collections work, and a
   good copy of the same id from another mod is used. Another mod's album recipe, named by its definition, makes its album and is
   taken out when its collection is switched off. ⚙ `CollectionRegistryTests`, `AlbumRecipesTests`, `ConfigTests`, `RecipeTests` (0.2.0, K7).
+- An album taking new from two stacks of one item that differ in an ignored attribute keeps a copy of the stack it took from (the
+  smallest). ⚙ `InvoicePosterTests` (0.3).

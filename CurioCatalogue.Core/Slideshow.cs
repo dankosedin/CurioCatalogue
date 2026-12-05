@@ -19,7 +19,10 @@ public readonly record struct Slideshow(int Index, double Shown)
     {
         if (hovered || count < 2) return this;
         double shown = Shown + seconds;
+        // Stryker disable once Arithmetic : SecondsPerStack is 1, so dividing and multiplying by it are the same
         int steps = (int)(shown / SecondsPerStack);
-        return new Slideshow((Index + steps) % count, shown - steps * SecondsPerStack);
+        // Stryker disable once Arithmetic : SecondsPerStack is 1, so dividing and multiplying by it are the same
+        double passed = steps * SecondsPerStack;
+        return new Slideshow((Index + steps) % count, shown - passed);
     }
 }

@@ -46,7 +46,8 @@ public static class Transfer
 {
     /// <param name="lines">The invoice lines; the same item on several lines is summed.</param>
     /// <param name="capacity">How many of the source's item the player slot can hold in total; 0 when it may not hold it
-    /// at all (bags with storage flags) or, for an occupied slot, when the game would not merge it with what is there.</param>
+    /// at all (bags with storage flags). Asked only of a slot that is empty or holds the same item of the same merge class
+    /// (<see cref="TargetSlot.Stack"/>), so whether the game would merge is not its question.</param>
     /// <param name="maxStack">How many of this item fit in an ordinary slot; only for estimating the slots short.</param>
     public static TransferPlan Plan(
         IEnumerable<Entry> lines,
@@ -65,6 +66,7 @@ public static class Transfer
             int left = line.Count;
             foreach (var source in sources.Where(s => s.Key == line.Key).OrderBy(s => s.Count).ThenBy(s => s.Index))
             {
+                // Stryker disable once Statement : a take of 0 places nothing
                 if (left == 0) break;
                 int amount = Math.Min(left, source.Count);
                 takes.Add((source, amount));
@@ -119,7 +121,6 @@ public static class Transfer
         IReadOnlyList<TargetSlot> targets,
         Func<int, SourceSlot, int> capacity)
     {
-        var available = sources.ToDictionary(s => s.Index, s => s.Count);
         var content = targets.ToDictionary(t => t.Index, t => new Held(t.Key, t.Stack, t.Count));
         var order = targets.Select(t => t.Index).ToList();
         var moves = new List<Move>();
@@ -137,10 +138,11 @@ public static class Transfer
                 if (used.Contains(line.Key)) continue;
                 var takes = new List<(SourceSlot From, int Amount)>();
                 int needed = line.Count;
-                foreach (var source in sources.Where(s => s.Key == line.Key && available[s.Index] > 0).OrderBy(s => available[s.Index]).ThenBy(s => s.Index))
+                foreach (var source in sources.Where(s => s.Key == line.Key).OrderBy(s => s.Count).ThenBy(s => s.Index))
                 {
+                    // Stryker disable once Statement : a take of 0 places nothing
                     if (needed == 0) break;
-                    int amount = Math.Min(needed, available[source.Index]);
+                    int amount = Math.Min(needed, source.Count);
                     takes.Add((source, amount));
                     needed -= amount;
                 }
@@ -153,7 +155,6 @@ public static class Transfer
                 if (!takes.All(t => Place(t.From, t.Amount, tryContent, order, capacity, tryMoves) == 0)) continue;
                 content = tryContent;
                 moves.AddRange(tryMoves);
-                foreach (var (from, amount) in takes) available[from.Index] -= amount;
                 used.Add(line.Key);
                 taken.Add(new TakenLine(index, line));
                 break;

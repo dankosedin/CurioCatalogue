@@ -122,7 +122,8 @@ public sealed class ContainerReader
             }
             bagIndex++;
         }
-        wrapper.Init(slots.Count, "curiocataloguebag", "curiocataloguebag-" + ground.Pos?.ToString(), (i, _) => slots[i]);
+        // The inventory's id is "<class name>-<instance id>" (vsapi InventoryBase.cs:87#InventoryID).
+        wrapper.Init(slots.Count, "curiocataloguebag", ground.Pos?.ToString(), (i, _) => slots[i]);
         return new ContainerSlots(slots, slot =>
         {
             var (bagSlot, bag) = saveTo[slot];

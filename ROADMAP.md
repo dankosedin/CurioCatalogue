@@ -38,6 +38,10 @@ window, every player message built by the client, a hotkey for the book's window
 `docs/tests.md`), then as for 0.2: code review, texts, screenshots, the in-game pass with the dedicated server pass that 0.2
 skipped, the players' round, the release.
 
+**Plan 5. [Mutation testing](docs/plans/2026-12-03-mutation.md)** (added 03.12.2026, the author): Stryker.NET over the core,
+PageGen and the mod's adapters, the survivors triaged, a CI job on pull requests; before the code review (Q7), which gets its
+report as an input.
+
 ### After 0.3
 
 1. **Custom collections.** The player writes what a full set is (search in the book's window, the handbook) and turns the book into

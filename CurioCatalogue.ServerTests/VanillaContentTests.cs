@@ -52,6 +52,8 @@ public class VanillaContentTests(GameServerFixture server) : BookTestBase(server
         Assert.Contains(("crystals grade rich", "curiocatalogue:textures/icons/grade-rich.svg", true), seen);
         Assert.Contains(("crystals layout all byrock", "game:stone-granite", true), seen);
         Assert.Contains(("seashells level colors", "game:seashell-scallop-turquoise", true), seen);
+        // A file the game lacks is no icon, as an item it lacks (DefinitionIconsTests): the window falls back to words.
+        Assert.Null(game.OnMain(() => DefinitionIcons.Find(World, "curiocatalogue:textures/icons/grade-none.svg")));
     }
 
     [Fact]

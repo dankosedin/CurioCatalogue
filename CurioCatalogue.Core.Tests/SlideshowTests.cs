@@ -27,6 +27,13 @@ public class SlideshowTests
     }
 
     [Fact]
+    public void Two_stacks_take_turns()
+    {
+        Assert.Equal(1, Slideshow.Start.Tick(1, 2, false).Index);
+        Assert.Equal(0, new Slideshow(1, 0).Tick(1, 2, false).Index);
+    }
+
+    [Fact]
     public void Under_the_mouse_it_holds_and_a_single_stack_never_moves()
     {
         var show = new Slideshow(1, 0.9);

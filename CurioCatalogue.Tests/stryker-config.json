@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "project": "curiocatalogue.csproj",
+    "mutate": ["Adapters/**/*.cs", "CurioCatalogueConfig.cs"],
+    "reporters": ["json", "html", "progress"],
+    "ignore-methods": ["*Exception.ctor", "ModLog.Debug"]
+  }
+}

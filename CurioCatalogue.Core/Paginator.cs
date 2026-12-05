@@ -15,6 +15,7 @@ internal static class Paginator
         int shelfY = 0, shelfX = 0, shelfH = 0;
         string? key = null;
 
+        // Nothing on an empty page: its shelf is at the top already.
         void NewPage()
         {
             if (page.Count > 0) pages.Add(new AlbumPage(page));
@@ -22,6 +23,7 @@ internal static class Paginator
             shelfY = shelfX = shelfH = 0;
         }
 
+        // Nothing on an empty shelf: it is the new one.
         void NewShelf()
         {
             if (shelfX == 0) return;
@@ -40,10 +42,10 @@ internal static class Paginator
         {
             var box = boxes[i];
             var k = pageKey(box.Group);
-            if (i > 0 && k != key) NewPage();
+            if (k != key) NewPage();
             key = k;
 
-            if (shelfX > 0 && shelfX + m.Gap + box.Width > width) NewShelf();
+            if (shelfX + m.Gap + box.Width > width) NewShelf();
             int x = shelfX == 0 ? 0 : shelfX + m.Gap;
 
             if (shelfY + box.Height <= m.Height)
@@ -54,7 +56,7 @@ internal static class Paginator
             if (box.Height <= m.Height || box.Lines.Count < 2)
             {
                 // It fits a page of its own (or cannot be cut): never split, it starts the next page.
-                if (page.Count > 0) NewPage();
+                NewPage();
                 Put(Place(box, false, 0, 0, 0, box.Lines.Count));
                 continue;
             }
@@ -90,12 +92,14 @@ internal static class Paginator
         for (int i = from; i < to; i++)
         {
             var line = box.Lines[i];
+            // Stryker disable once Arithmetic : a line's cells stand at its top (Y 0, GroupMeasure), so + and - are the same
             cells.AddRange(line.Cells.Select(c => c with { X = x + c.X, Y = lineY + c.Y }));
+            // Stryker disable once Arithmetic : a line's row heading stands at its top left (0, 0, GroupMeasure), so + and - are the same
             headings.AddRange(line.Headings.Select(h => h with { X = x + h.X, Y = lineY + h.Y }));
             lineY += line.Height;
         }
-        return new GroupBox(box.Group, continued, x, y, box.Width, lineY - y, box.HeadingHeight, cells, headings,
-            new Box(x, y, box.Width, lineY - y));
+        int height = lineY - y;
+        return new GroupBox(box.Group, continued, x, y, box.Width, height, box.HeadingHeight, cells, headings, new Box(x, y, box.Width, height));
     }
 
     // --- Frames: stretched over the page, so that it has no light patches between them (L11, the author) ---
@@ -110,6 +114,7 @@ internal static class Paginator
     /// </summary>
     internal static AlbumPage Stretched(AlbumPage page, int width, int height, int? centre)
     {
+        // Stryker disable once Linq : the groups of a page are of one layout, so all or none of them have a heading
         if (page.Groups.All(g => g.HeadingHeight == 0)) return page;
         var shelves = page.Groups.GroupBy(g => g.Y).OrderBy(s => s.Key).ToList();
         var result = new List<GroupBox>();
@@ -117,7 +122,8 @@ internal static class Paginator
         {
             var shelf = shelves[s].OrderBy(g => g.X).ToList();
             int top = shelves[s].Key;
-            int bottom = s == shelves.Count - 1 ? Math.Max(height, shelf.Max(g => g.Y + g.Height)) : shelf.Max(g => g.Y + g.Height);
+            // The height is the tallest page's (AlbumPages.Height), so no group of the last shelf ends below it.
+            int bottom = s == shelves.Count - 1 ? height : shelf.Max(g => g.Y + g.Height);
             int room = Math.Max(0, width - shelf[^1].X - shelf[^1].Width);
             int moved = 0;
             for (int i = 0; i < shelf.Count; i++)

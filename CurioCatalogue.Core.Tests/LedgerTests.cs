@@ -190,6 +190,19 @@ public class LedgerTests
         Assert.Same(mine.Sample, result.Ledger.Entries[K("a")].Sample);
     }
 
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(5, true)]
+    public void Posting_a_want_list_changes_nothing_and_warns_as_the_book_stands(int entries, bool overLimit)
+    {
+        // domain.md, Albums and collections: a want list is for another player's collection. The limit here is 5.
+        var ledger = LedgerOf(LedgerMode.Types, 0, [.. "abcde"[..entries].Select(c => E(c.ToString(), 1))]);
+        var result = ledger.Post(InvoiceOf(InvoiceKind.WantList, E("z", 1)), Limits);
+
+        Assert.Same(ledger, result.Ledger);
+        Assert.Equal(overLimit, result.OverLimit);
+    }
+
     [Fact]
     public void Posting_over_the_soft_limit_adds_everything_and_warns()
     {

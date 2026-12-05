@@ -21,6 +21,7 @@ public sealed record PageInput
     public required string Version { get; init; }
     public required string GameVersion { get; init; }
     /// <summary>"Universal", "Server" or "Client" (modinfo.json has no side: Universal).</summary>
+    // Stryker disable once String : the template shows any side but "Server" and "Client" as Universal
     public string Side { get; init; } = "Universal";
     /// <summary>Codes of lang/*.json.</summary>
     public required IReadOnlyList<string> LangCodes { get; init; }
@@ -43,14 +44,14 @@ public static class ModDbPage
         var problems = new List<string>();
         var links = new Links(input.RawBase, input.BlobBase, input.DescriptionDir);
         var en = Description.Parse(input.DescriptionEn, "en", links, problems);
-        var uk = Description.Parse(input.DescriptionUk, "uk", links, problems, en.Keys.IndexOf(Contract.InsideKey));
+        var uk = Description.Parse(input.DescriptionUk, "uk", links, problems, en.Keys);
         CrossCheck(en, uk, problems);
         CheckGuideAnchors(en, uk, input, problems);
         CheckTemplateCss(input.Template, problems);
         if (problems.Count > 0) throw new ContractException(problems);
 
         var html = Fill(input, en, uk, problems);
-        if (problems.Count > 0) throw new ContractException(problems);
+        if (html == null) throw new ContractException(problems);
 
         // file:/// links pass only when the run looks at a local copy (--rawBase=file:///...): the page is for the preview then, see CakeBuild.
         html = Inline(html, problems, allowFileLinks: input.RawBase.StartsWith("file:///") || input.BlobBase.StartsWith("file:///"));
@@ -75,19 +76,7 @@ public static class ModDbPage
             return;
         }
 
-        // Ukrainian sections get the key of the English one at the same position.
-        var ukByKey = new Dictionary<string, Section>();
-        var ukSections = uk.Keys.Select(k => uk.Sections[k]).ToList();
-        for (int i = 0; i < en.Keys.Count; i++)
-        {
-            var s = ukSections[i];
-            ukByKey[en.Keys[i]] = new Section { Key = en.Keys[i], Title = s.Title, Html = s.Html, Subs = s.Subs };
-        }
-        uk.Sections.Clear();
-        foreach (var (k, v) in ukByKey) uk.Sections[k] = v;
-        uk.Keys.Clear();
-        uk.Keys.AddRange(en.Keys);
-
+        // The Ukrainian sections have the keys of the English ones at the same positions (Description.Parse).
         foreach (var k in en.Keys)
             if (en.Sections[k].Subs.Count != uk.Sections[k].Subs.Count)
                 problems.Add($"The descriptions differ: '{en.Sections[k].Title}' has {en.Sections[k].Subs.Count} ### subsections in en and {uk.Sections[k].Subs.Count} in uk");
@@ -133,19 +122,21 @@ public static class ModDbPage
     static void CheckTemplateCss(string template, List<string> problems)
     {
         var m = Regex.Match(template, "<style[^>]*>(.*?)</style>", RegexOptions.Singleline);
-        if (!m.Success) { problems.Add("The template has no <style>"); return; }
+        if (!m.Success) problems.Add("The template has no <style>");
+        // A failed match gives an empty CSS, which passes.
         foreach (var bad in new[] { "@media", ":hover", ":focus", ":active", "::", ":before", ":after", ":first-letter", ":first-line" })
             if (m.Groups[1].Value.Contains(bad))
                 problems.Add($"The template's CSS uses '{bad}', which cannot be inlined (ModDB drops <style>)");
     }
 
-    static string Fill(PageInput input, DescriptionData en, DescriptionData uk, List<string> problems)
+    /// <summary>The page from the template; null if the template is broken, with the problems added.</summary>
+    static string? Fill(PageInput input, DescriptionData en, DescriptionData uk, List<string> problems)
     {
         var template = Template.Parse(input.Template, "template.html");
         if (template.HasErrors)
         {
             problems.AddRange(template.Messages.Select(m => "Template: " + m));
-            return "";
+            return null;
         }
 
         var model = new ScriptObject();
@@ -175,7 +166,7 @@ public static class ModDbPage
         catch (Exception ex) when (ex is Scriban.Syntax.ScriptRuntimeException)
         {
             problems.Add("Template: " + ex.Message);
-            return "";
+            return null;
         }
     }
 
@@ -201,21 +192,18 @@ public static class ModDbPage
 
     static string Inline(string html, List<string> problems, bool allowFileLinks)
     {
+        // PreMailer drops every <style> (in the head, the body, an svg, a noscript, data-premailer="ignore" too) and every comment
+        // (checked 03.12.2026), and writes a whole document, so the body is always there.
         var result = PreMailer.Net.PreMailer.MoveCssInline(html, removeStyleElements: true, removeComments: true);
         foreach (var w in result.Warnings) problems.Add("CSS could not be inlined: " + w);
 
-        var body = Regex.Match(result.Html, "<body[^>]*>(.*)</body>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-        var page = body.Success ? body.Groups[1].Value : result.Html;
-
-        page = Regex.Replace(page, "<!--.*?-->", "", RegexOptions.Singleline);
+        var page = Regex.Match(result.Html, "<body[^>]*>(.*)</body>", RegexOptions.Singleline | RegexOptions.IgnoreCase).Groups[1].Value;
         // Only ModDB's own spoiler keeps its classes (the site's CSS and script style it); ours are inlined and dropped.
         page = Regex.Replace(page, "\\sclass=\"([^\"]*)\"", m => SiteClasses.Contains(m.Groups[1].Value) ? m.Value : "");
         // PreMailer writes "prop: value;prop: value"; the space after the colon is 23 KB of bytes on the real page and means nothing.
         page = Regex.Replace(page, "\\sstyle=\"([^\"]*)\"", m => " style=\"" + Shorten(m.Groups[1].Value) + "\"");
         page = page.Trim() + Environment.NewLine;
 
-        if (Regex.IsMatch(page, "<style", RegexOptions.IgnoreCase))
-            problems.Add("The page still has a <style>: some CSS of the template cannot be inlined");
         foreach (Match m in Regex.Matches(page, "\\s(?:href|src)=\"([^\"]*)\""))
         {
             var url = m.Groups[1].Value;

@@ -88,6 +88,21 @@ public class StackKeysTests
     }
 
     [Fact]
+    public void A_null_value_counts_as_empty()
+    {
+        // Read from bytes a value is never null (vsapi StringAttribute.cs:30#FromBytes reads a string), but a mod may set one in code.
+        var tree = new TreeAttribute();
+        tree["s"] = new StringAttribute(null);
+        tree["bytes"] = new ByteArrayAttribute((byte[])null!);
+        tree["sa"] = new StringArrayAttribute(["a", null!]);
+        tree["ia"] = new IntArrayAttribute((int[])null!);
+
+        var key = new ItemIdentity([]).KeyOf(CollectibleKind.Item, "game:x", keys.ToAttrTree(tree));
+
+        Assert.Equal("{\"bytes\":0x,\"ia\":[],\"s\":\"\",\"sa\":[\"a\",\"\"]}", key.Attributes);
+    }
+
+    [Fact]
     public void An_attribute_type_of_another_mod_counts_by_its_type_and_json()
     {
         var tree = new TreeAttribute();

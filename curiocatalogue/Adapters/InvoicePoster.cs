@@ -237,6 +237,7 @@ public sealed class InvoicePoster
         // Only what really moved is collected: an item left in the container is still missing. The album keeps a copy of one item
         // as the stack that filled the member (a member of several items shows the one put in, A2). Copied before the moves, from
         // the slot the plan takes it from (the smallest stack of the item, not the first one).
+        // Stryker disable once Linq : the plan is made from these sources, so every move's source is there exactly once
         var from = plan.Moves.ToDictionary(m => sources.Single(s => s.Index == m.Source).Key, m => container.Slots[m.Source].Itemstack!.Clone());
         var moved = Carry(player, plan.Moves, container, playerSlots);
         var taken = FullyMoved(plan.Taken, moved, sources);
